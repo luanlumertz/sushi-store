@@ -65,6 +65,13 @@ export default async function Page() {
                             >
                                 {dateFormatter.format(order.createdAt)}
                             </time>
+
+                            <Link
+                                href={`/demo/admin/pedidos/${order.id}`}
+                                className="inline-block text-sm underline"
+                            >
+                                Ver detalhes
+                            </Link>
                         </li>
                     ))}
                 </ul>
