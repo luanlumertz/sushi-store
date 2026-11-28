@@ -7,6 +7,7 @@ import { orderTrackingStateSchema, type OrderTrackingState } from "@/schemas/ord
 
 type Props = {
     initialState: OrderTrackingState;
+    endpoint?: string;
 };
 
 function getSignature(state: OrderTrackingState | null): string {
@@ -40,13 +41,13 @@ async function fetchTrackingState(url: string): Promise<OrderTrackingState | nul
     return orderTrackingStateSchema.parse(await response.json());
 }
 
-export function OrderTrackingRefresh({ initialState }: Props) {
+export function OrderTrackingRefresh({ initialState, endpoint }: Props) {
     const router = useRouter();
     const lastRefresh = useRef<string | null>(null);
     const initialSignature = getSignature(initialState);
 
     const { data, error } = useSWR<OrderTrackingState | null, Error>(
-        `/api/demo/pedidos/${initialState.id}`,
+        endpoint ?? `/api/demo/pedidos/${initialState.id}`,
         fetchTrackingState,
         {
             fallbackData: initialState,

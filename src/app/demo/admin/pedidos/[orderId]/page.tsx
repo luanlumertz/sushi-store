@@ -12,6 +12,7 @@ import { GeoapifyAttribution } from "@/components/geoapify-attribution";
 import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
 import { getNextOrderStatus } from "@/lib/order-transitions";
 import { AdvanceOrderButton } from "@/components/demo/admin/advance-order-button";
+import { OrderTrackingRefresh } from "@/components/demo/order-tracking-refresh";
 
 type Props = {
     params: Promise<{ orderId: string }>;
@@ -55,6 +56,18 @@ async function Page({ params }: Props) {
                 <h1 className="text-2xl font-semibold">Detalhes do pedido Demo</h1>
 
                 <p className="text-sm text-muted-foreground break-all">Pedido Demo: {order.id}</p>
+
+                <OrderTrackingRefresh
+                    key={order.id}
+                    endpoint={`/api/demo/admin/pedidos/${order.id}`}
+                    initialState={{
+                        id: order.id,
+                        status: order.status,
+                        paymentStatus: order.paymentStatus,
+                        version: order.version,
+                        updatedAt: order.updatedAt.toISOString(),
+                    }}
+                />
             </header>
 
             <section className="space-y-2">
