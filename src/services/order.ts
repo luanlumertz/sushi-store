@@ -2,11 +2,12 @@ import "server-only";
 
 import z from "zod";
 import { getCurrentDemoGuestSession } from "@/lib/guest-session-cookie";
-import { createOrderInputSchema } from "@/schemas/order";
+import { advanceDemoOrderInputSchema, createOrderInputSchema } from "@/schemas/order";
 import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
 import { getDemoCheckoutReview } from "./checkout";
 import { Prisma } from "@/generated/prisma/client";
 import { calculateDeliveryFee } from "@/lib/calculate-delivery-fee";
+import { getNextOrderStatus } from "@/lib/order-transitions";
 
 const orderLookupSchema = createOrderInputSchema.pick({
     contextId: true,
@@ -544,5 +545,97 @@ export async function getDemoAdminOrders() {
             createdAt: true,
         },
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    });
+}
+
+export async function advanceDemoOrder(input: unknown) {
+    const data = advanceDemoOrderInputSchema.parse(input);
+    const session = await getCurrentDemoSession();
+
+    if (!session || session.contextId !== data.contextId) {
+        throw new Error("A sessão Demo é inválida ou foi alterada.");
+    }
+
+    const { prisma } = await import("@/lib/prisma");
+
+    return prisma.$transaction(async (tx) => {
+        const order = await tx.order.findUnique({
+            where: {
+                id_contextId: {
+                    id: data.orderId,
+                    contextId: session.contextId,
+                },
+                version: data.expectedVersion,
+                context: {
+                    type: "DEMO",
+                    demoSession: {
+                        is: {
+                            id: session.id,
+                            expiresAt: { gt: new Date() },
+                        },
+                    },
+                },
+            },
+            select: {
+                id: true,
+                contextId: true,
+                version: true,
+                status: true,
+                paymentStatus: true,
+                fulfillmentType: true,
+            },
+        });
+
+        if (!order) {
+            throw new Error("O pedido não foi encontrado ou mudou. Atualize os detalhes.");
+        }
+
+        const nextStatus = getNextOrderStatus(order);
+
+        if (!nextStatus) {
+            throw new Error("A situação atual do pedido não permite avançar.");
+        }
+
+        return tx.order.update({
+            where: {
+                id_contextId: {
+                    id: order.id,
+                    contextId: order.contextId,
+                },
+                version: data.expectedVersion,
+                status: order.status,
+                paymentStatus: "PAID",
+                fulfillmentType: order.fulfillmentType,
+                context: {
+                    type: "DEMO",
+                    demoSession: {
+                        is: {
+                            id: session.id,
+                            expiresAt: { gt: new Date() },
+                        },
+                    },
+                },
+            },
+            data: {
+                status: nextStatus,
+                version: { increment: 1 },
+                statusHistory: {
+                    create: {
+                        orderVersion: order.version + 1,
+                        fromStatus: order.status,
+                        toStatus: nextStatus,
+                        source: "ADMIN",
+                    },
+                },
+            },
+            select: {
+                id: true,
+                contextId: true,
+                status: true,
+                paymentStatus: true,
+                version: true,
+                updatedAt: true,
+            },
+        });
     });
 }

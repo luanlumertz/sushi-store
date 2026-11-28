@@ -10,6 +10,8 @@ import {
 } from "@/schemas/order";
 import { GeoapifyAttribution } from "@/components/geoapify-attribution";
 import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
+import { getNextOrderStatus } from "@/lib/order-transitions";
+import { AdvanceOrderButton } from "@/components/demo/admin/advance-order-button";
 
 type Props = {
     params: Promise<{ orderId: string }>;
@@ -34,6 +36,8 @@ async function Page({ params }: Props) {
     if (!order) {
         notFound();
     }
+
+    const nextStatus = getNextOrderStatus(order);
 
     const storeLocation = orderStoreLocationSnapshotSchema.safeParse(order.storeLocationSnapshot);
 
@@ -69,6 +73,18 @@ async function Page({ params }: Props) {
                         : "Retirada no estabelecimento"}
                 </p>
             </section>
+
+            {nextStatus && (
+                <AdvanceOrderButton
+                    key={`${order.id}:${order.version}`}
+                    input={{
+                        contextId: order.contextId,
+                        orderId: order.id,
+                        expectedVersion: order.version,
+                    }}
+                    nextStatus={nextStatus}
+                />
+            )}
 
             <section className="space-y-4">
                 <h2 className="font-semibold">Endereços</h2>
