@@ -436,3 +436,38 @@ export async function getDemoOrderById(orderId: string) {
         },
     });
 }
+
+export async function getDemoAdminOrders() {
+    const session = await getCurrentDemoSession();
+
+    if (!session) {
+        throw new Error("Nenhuma sessão Demo válida encontrada.");
+    }
+
+    const { prisma } = await import("@/lib/prisma");
+
+    return prisma.order.findMany({
+        where: {
+            contextId: session.contextId,
+            context: {
+                type: "DEMO",
+                demoSession: {
+                    is: {
+                        id: session.id,
+                        expiresAt: { gt: new Date() },
+                    },
+                },
+            },
+        },
+        select: {
+            id: true,
+            customerName: true,
+            fulfillmentType: true,
+            status: true,
+            paymentStatus: true,
+            totalInCents: true,
+            createdAt: true,
+        },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    });
+}
