@@ -543,6 +543,8 @@ export async function getDemoAdminOrders() {
             paymentStatus: true,
             totalInCents: true,
             createdAt: true,
+            version: true,
+            updatedAt: true,
         },
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     });
@@ -638,4 +640,45 @@ export async function advanceDemoOrder(input: unknown) {
             },
         });
     });
+}
+
+export async function getDemoAdminOrdersState() {
+    const session = await getCurrentDemoSession();
+
+    if (!session) {
+        return null;
+    }
+
+    const { prisma } = await import("@/lib/prisma");
+
+    const orders = await prisma.order.findMany({
+        where: {
+            contextId: session.contextId,
+            context: {
+                type: "DEMO",
+                demoSession: {
+                    is: {
+                        id: session.id,
+                        expiresAt: { gt: new Date() },
+                    },
+                },
+            },
+        },
+        select: {
+            id: true,
+            status: true,
+            paymentStatus: true,
+            version: true,
+            updatedAt: true,
+        },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    });
+
+    return {
+        contextId: session.contextId,
+        orders: orders.map((order) => ({
+            ...order,
+            updatedAt: order.updatedAt.toISOString(),
+        })),
+    };
 }

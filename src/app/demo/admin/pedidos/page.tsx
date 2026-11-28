@@ -4,6 +4,7 @@ import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
 import { formatCurrency } from "@/lib/format-currency";
 import { getDemoAdminOrders } from "@/services/order";
 import { orderStatusLabels, paymentStatusLabels } from "@/data/order-status";
+import { OrdersListRefresh } from "@/components/demo/admin/orders-list-refresh";
 
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
     dateStyle: "short",
@@ -28,6 +29,20 @@ export default async function Page() {
                 <p className="text-sm text-muted-foreground">
                     Pedidos exclusivos desta demonstração. Horários de Brasília.
                 </p>
+
+                <OrdersListRefresh
+                    key={session.contextId}
+                    initialState={{
+                        contextId: session.contextId,
+                        orders: orders.map((order) => ({
+                            id: order.id,
+                            status: order.status,
+                            paymentStatus: order.paymentStatus,
+                            version: order.version,
+                            updatedAt: order.updatedAt.toISOString(),
+                        })),
+                    }}
+                />
 
                 <Link href="/demo" className="inline-block text-sm underline">
                     Voltar para a Demo
