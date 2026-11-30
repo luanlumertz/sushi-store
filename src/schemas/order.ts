@@ -50,6 +50,15 @@ export const cancelUnpaidDemoOrderInputSchema = advanceDemoOrderInputSchema.pick
     expectedVersion: true,
 });
 
+export const requestPaidDemoOrderCancellationInputSchema = advanceDemoOrderInputSchema.pick({
+    contextId: true,
+    orderId: true,
+    expectedVersion: true,
+});
+
+export type RequestPaidDemoOrderCancellationInput = z.infer<
+    typeof requestPaidDemoOrderCancellationInputSchema
+>;
 export type CancelUnpaidDemoOrderInput = z.infer<typeof cancelUnpaidDemoOrderInputSchema>;
 export type DemoAdminOrdersState = z.infer<typeof demoAdminOrdersStateSchema>;
 export type AdvanceDemoOrderInput = z.infer<typeof advanceDemoOrderInputSchema>;
