@@ -44,6 +44,13 @@ export const advanceDemoOrderInputSchema = z.object({
         .nonnegative({ error: "A versão do pedido não pode ser negativa." }),
 });
 
+export const cancelUnpaidDemoOrderInputSchema = advanceDemoOrderInputSchema.pick({
+    contextId: true,
+    orderId: true,
+    expectedVersion: true,
+});
+
+export type CancelUnpaidDemoOrderInput = z.infer<typeof cancelUnpaidDemoOrderInputSchema>;
 export type DemoAdminOrdersState = z.infer<typeof demoAdminOrdersStateSchema>;
 export type AdvanceDemoOrderInput = z.infer<typeof advanceDemoOrderInputSchema>;
 export type OrderTrackingState = z.infer<typeof orderTrackingStateSchema>;

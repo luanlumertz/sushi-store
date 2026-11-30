@@ -19,3 +19,14 @@ export const paymentStatusLabels = {
     REFUND_PENDING: "Reembolso pendente",
     REFUNDED: "Reembolsado",
 } satisfies Record<PaymentStatus, string>;
+
+export function getOrderPaymentStatusLabel(order: {
+    status: OrderStatus;
+    paymentStatus: PaymentStatus;
+}): string {
+    if (order.status === "CANCELLED" && order.paymentStatus === "PENDING") {
+        return "Não realizado";
+    }
+
+    return paymentStatusLabels[order.paymentStatus];
+}
