@@ -434,6 +434,11 @@ export async function getDemoOrderById(orderId: string) {
                     createdAt: true,
                 },
             },
+            cancellationRequests: {
+                where: { status: "PENDING" },
+                take: 1,
+                select: { id: true },
+            },
         },
     });
 }
@@ -508,6 +513,11 @@ export async function getDemoAdminOrderById(orderId: string) {
                     toStatus: true,
                     createdAt: true,
                 },
+            },
+            cancellationRequests: {
+                where: { status: "PENDING" },
+                take: 1,
+                select: { id: true },
             },
         },
     });
@@ -585,11 +595,22 @@ export async function advanceDemoOrder(input: unknown) {
                 status: true,
                 paymentStatus: true,
                 fulfillmentType: true,
+                cancellationRequests: {
+                    where: { status: "PENDING" },
+                    take: 1,
+                    select: { id: true },
+                },
             },
         });
 
         if (!order) {
             throw new Error("O pedido não foi encontrado ou mudou. Atualize os detalhes.");
+        }
+
+        if (order.cancellationRequests.length > 0) {
+            throw new Error(
+                "Existe uma solicitação de cancelamento pendente. Resolva-a antes de avançar o pedido.",
+            );
         }
 
         const nextStatus = getNextOrderStatus(order);
@@ -607,6 +628,9 @@ export async function advanceDemoOrder(input: unknown) {
                 version: data.expectedVersion,
                 status: order.status,
                 paymentStatus: "PAID",
+                cancellationRequests: {
+                    none: { status: "PENDING" },
+                },
                 fulfillmentType: order.fulfillmentType,
                 context: {
                     type: "DEMO",

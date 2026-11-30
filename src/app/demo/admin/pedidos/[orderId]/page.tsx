@@ -38,7 +38,9 @@ async function Page({ params }: Props) {
         notFound();
     }
 
-    const nextStatus = getNextOrderStatus(order);
+    const hasPendingCancellationRequest = order.cancellationRequests.length > 0;
+
+    const nextStatus = hasPendingCancellationRequest ? null : getNextOrderStatus(order);
 
     const storeLocation = orderStoreLocationSnapshotSchema.safeParse(order.storeLocationSnapshot);
 
@@ -86,6 +88,13 @@ async function Page({ params }: Props) {
                         : "Retirada no estabelecimento"}
                 </p>
             </section>
+
+            {hasPendingCancellationRequest && (
+                <p role="status" className="text-sm text-muted-foreground">
+                    Solicitação de cancelamento pendente. O avanço do pedido está bloqueado até a
+                    decisão.
+                </p>
+            )}
 
             {nextStatus && (
                 <AdvanceOrderButton
