@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { CartReview } from "@/components/checkout/cart-review";
-import { orderStatusLabels, paymentStatusLabels } from "@/data/order-status";
+import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status";
 import { formatCurrency } from "@/lib/format-currency";
 import { getDemoAdminOrderById } from "@/services/order";
 import {
@@ -77,7 +77,7 @@ async function Page({ params }: Props) {
 
                 <p>Status: {orderStatusLabels[order.status]}</p>
 
-                <p>Pagamento: {paymentStatusLabels[order.paymentStatus]}</p>
+                <p>Pagamento: {getOrderPaymentStatusLabel(order)}</p>
 
                 <p>
                     Modalidade:{" "}

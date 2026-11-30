@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CartReview } from "@/components/checkout/cart-review";
-import { orderStatusLabels, paymentStatusLabels } from "@/data/order-status";
+import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status";
 import { formatCurrency } from "@/lib/format-currency";
 import { getDemoOrderById } from "@/services/order";
 import {
@@ -11,6 +11,8 @@ import {
 import { GeoapifyAttribution } from "@/components/geoapify-attribution";
 import { OrderTrackingRefresh } from "@/components/demo/order-tracking-refresh";
 import { StartPaymentButton } from "@/components/demo/start-payment-button";
+import { canCancelUnpaidOrder } from "@/lib/order-cancellation";
+import { CancelUnpaidOrderButton } from "@/components/demo/cancel-unpaid-order-button";
 
 type Props = {
     params: Promise<{ orderId: string }>;
@@ -70,7 +72,7 @@ async function Page({ params }: Props) {
 
                 <p>Status: {orderStatusLabels[order.status]}</p>
 
-                <p>Pagamento: {paymentStatusLabels[order.paymentStatus]}</p>
+                <p>Pagamento: {getOrderPaymentStatusLabel(order)}</p>
 
                 <p>
                     Modalidade:{" "}
@@ -86,6 +88,17 @@ async function Page({ params }: Props) {
                     input={{
                         contextId: order.contextId,
                         orderId: order.id,
+                    }}
+                />
+            )}
+
+            {canCancelUnpaidOrder(order) && (
+                <CancelUnpaidOrderButton
+                    key={`${order.id}:${order.version}`}
+                    input={{
+                        contextId: order.contextId,
+                        orderId: order.id,
+                        expectedVersion: order.version,
                     }}
                 />
             )}

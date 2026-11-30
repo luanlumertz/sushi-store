@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
 import { formatCurrency } from "@/lib/format-currency";
 import { getDemoAdminOrders } from "@/services/order";
-import { orderStatusLabels, paymentStatusLabels } from "@/data/order-status";
+import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status";
 import { OrdersListRefresh } from "@/components/demo/admin/orders-list-refresh";
 
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
@@ -63,7 +63,7 @@ export default async function Page() {
 
                             <p>Status: {orderStatusLabels[order.status]}</p>
 
-                            <p>Pagamento: {paymentStatusLabels[order.paymentStatus]}</p>
+                            <p>Pagamento: {getOrderPaymentStatusLabel(order)}</p>
 
                             <p>
                                 Modalidade:{" "}
