@@ -57,6 +57,12 @@ enum StripeWebhookEventOutcome {
   IGNORED
 }
 
+enum CancellationRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model DataContext {
   id        String      @id() @default(uuid())
   type      ContextType
@@ -193,9 +199,10 @@ model Order {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  items         OrderItem[]
-  payments      Payment[]
-  statusHistory OrderStatusHistory[]
+  items                OrderItem[]
+  payments             Payment[]
+  statusHistory        OrderStatusHistory[]
+  cancellationRequests OrderCancellationRequest[]
 
   context      DataContext   @relation(fields: [contextId], references: [id], onDelete: Cascade)
   guestSession GuestSession? @relation(fields: [guestSessionId, contextId], references: [id, contextId], onDelete: NoAction, onUpdate: NoAction)
@@ -267,6 +274,24 @@ model OrderStatusHistory {
   order Order @relation(fields: [orderId, contextId], references: [id, contextId], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([orderId, orderVersion])
+}
+
+model OrderCancellationRequest {
+  id        String @id @default(uuid())
+  orderId   String
+  contextId String
+
+  status CancellationRequestStatus @default(PENDING)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  decidedAt DateTime?
+
+  order Order @relation(fields: [orderId, contextId], references: [id, contextId], onDelete: Cascade)
+
+  @@unique([id, contextId])
+  @@index([orderId, contextId, status])
+  @@index([contextId, status, createdAt])
 }
 
 model StripeWebhookEvent {
