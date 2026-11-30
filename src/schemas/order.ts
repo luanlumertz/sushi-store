@@ -29,5 +29,22 @@ export const orderTrackingStateSchema = z.object({
     updatedAt: z.iso.datetime(),
 });
 
+export const demoAdminOrdersStateSchema = z.object({
+    contextId: z.uuid(),
+    orders: z.array(orderTrackingStateSchema),
+});
+
+export const advanceDemoOrderInputSchema = z.object({
+    contextId: z.uuid({ error: "Contexto inválido." }),
+
+    orderId: z.uuid({ error: "Pedido inválido." }),
+
+    expectedVersion: z
+        .int32({ error: "Versão do pedido inválida." })
+        .nonnegative({ error: "A versão do pedido não pode ser negativa." }),
+});
+
+export type DemoAdminOrdersState = z.infer<typeof demoAdminOrdersStateSchema>;
+export type AdvanceDemoOrderInput = z.infer<typeof advanceDemoOrderInputSchema>;
 export type OrderTrackingState = z.infer<typeof orderTrackingStateSchema>;
 export type CreateOrderInput = z.infer<typeof createOrderInputSchema>;

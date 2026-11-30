@@ -54,6 +54,10 @@ const Page = async () => {
                         Configurações da Demo
                     </Link>
 
+                    <Link href="/demo/admin/pedidos" className="text-sm underline">
+                        Gerenciar pedidos
+                    </Link>
+
                     <RestoreDemoButton contextId={settings.contextId} />
                 </div>
 
