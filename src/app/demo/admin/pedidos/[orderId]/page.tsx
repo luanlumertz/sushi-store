@@ -13,6 +13,7 @@ import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
 import { getNextOrderStatus } from "@/lib/order-transitions";
 import { AdvanceOrderButton } from "@/components/demo/admin/advance-order-button";
 import { OrderTrackingRefresh } from "@/components/demo/order-tracking-refresh";
+import { RejectCancellationRequestButton } from "@/components/demo/admin/reject-cancellation-request-button";
 
 type Props = {
     params: Promise<{ orderId: string }>;
@@ -38,7 +39,9 @@ async function Page({ params }: Props) {
         notFound();
     }
 
-    const hasPendingCancellationRequest = order.cancellationRequests.length > 0;
+    const pendingCancellationRequest = order.cancellationRequests[0] ?? null;
+
+    const hasPendingCancellationRequest = pendingCancellationRequest !== null;
 
     const nextStatus = hasPendingCancellationRequest ? null : getNextOrderStatus(order);
 
@@ -89,11 +92,23 @@ async function Page({ params }: Props) {
                 </p>
             </section>
 
-            {hasPendingCancellationRequest && (
-                <p role="status" className="text-sm text-muted-foreground">
-                    Solicitação de cancelamento pendente. O avanço do pedido está bloqueado até a
-                    decisão.
-                </p>
+            {pendingCancellationRequest && (
+                <div className="space-y-3">
+                    <p role="status" className="text-sm text-muted-foreground">
+                        Solicitação de cancelamento pendente. O avanço do pedido está bloqueado até
+                        a decisão.
+                    </p>
+
+                    <RejectCancellationRequestButton
+                        key={`reject:${pendingCancellationRequest.id}:${order.version}`}
+                        input={{
+                            contextId: order.contextId,
+                            orderId: order.id,
+                            cancellationRequestId: pendingCancellationRequest.id,
+                            expectedVersion: order.version,
+                        }}
+                    />
+                </div>
             )}
 
             {nextStatus && (
