@@ -56,6 +56,15 @@ export const requestPaidDemoOrderCancellationInputSchema = advanceDemoOrderInput
     expectedVersion: true,
 });
 
+export const decideDemoOrderCancellationInputSchema = advanceDemoOrderInputSchema.extend({
+    cancellationRequestId: z.uuid({
+        error: "Solicitação de cancelamento inválida.",
+    }),
+});
+
+export type DecideDemoOrderCancellationInput = z.infer<
+    typeof decideDemoOrderCancellationInputSchema
+>;
 export type RequestPaidDemoOrderCancellationInput = z.infer<
     typeof requestPaidDemoOrderCancellationInputSchema
 >;
