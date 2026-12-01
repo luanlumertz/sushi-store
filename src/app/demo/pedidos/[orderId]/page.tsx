@@ -14,6 +14,7 @@ import { StartPaymentButton } from "@/components/demo/start-payment-button";
 import { canCancelUnpaidOrder, canRequestPaidOrderCancellation } from "@/lib/order-cancellation";
 import { CancelUnpaidOrderButton } from "@/components/demo/cancel-unpaid-order-button";
 import { RequestOrderCancellationButton } from "@/components/demo/request-order-cancellation-button";
+import { CancellationRequestHistory } from "@/components/demo/cancellation-request-history";
 
 type Props = {
     params: Promise<{ orderId: string }>;
@@ -43,7 +44,9 @@ async function Page({ params }: Props) {
         order.status === "AWAITING_PAYMENT" &&
         ["PENDING", "FAILED", "EXPIRED"].includes(order.paymentStatus);
 
-    const hasPendingCancellationRequest = order.cancellationRequests.length > 0;
+    const hasPendingCancellationRequest = order.cancellationRequests.some(
+        (request) => request.status === "PENDING",
+    );
 
     const canRequestCancellation = canRequestPaidOrderCancellation({
         ...order,
@@ -244,6 +247,8 @@ async function Page({ params }: Props) {
 
                 <p className="text-xs text-muted-foreground">Horários de Brasília.</p>
             </section>
+
+            <CancellationRequestHistory requests={order.cancellationRequests} />
         </main>
     );
 }

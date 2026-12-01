@@ -435,9 +435,13 @@ export async function getDemoOrderById(orderId: string) {
                 },
             },
             cancellationRequests: {
-                where: { status: "PENDING" },
-                take: 1,
-                select: { id: true },
+                orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+                select: {
+                    id: true,
+                    status: true,
+                    createdAt: true,
+                    decidedAt: true,
+                },
             },
         },
     });
@@ -515,9 +519,13 @@ export async function getDemoAdminOrderById(orderId: string) {
                 },
             },
             cancellationRequests: {
-                where: { status: "PENDING" },
-                take: 1,
-                select: { id: true },
+                orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+                select: {
+                    id: true,
+                    status: true,
+                    createdAt: true,
+                    decidedAt: true,
+                },
             },
         },
     });
