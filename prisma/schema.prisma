@@ -63,6 +63,14 @@ enum CancellationRequestStatus {
   REJECTED
 }
 
+enum RefundStatus {
+  PENDING
+  REQUIRES_ACTION
+  SUCCEEDED
+  FAILED
+  CANCELED
+}
+
 model DataContext {
   id        String      @id() @default(uuid())
   type      ContextType
@@ -253,11 +261,45 @@ model Payment {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
-  order Order @relation(fields: [orderId, contextId], references: [id, contextId], onDelete: Cascade, onUpdate: NoAction)
+  order   Order    @relation(fields: [orderId, contextId], references: [id, contextId], onDelete: Cascade, onUpdate: NoAction)
+  refunds Refund[]
 
   @@unique([id, contextId])
   @@unique([orderId, attemptNumber])
+  @@unique([id, orderId, contextId])
   @@index([contextId, status, createdAt])
+}
+
+model Refund {
+  id                    String @id @default(uuid())
+  orderId               String
+  contextId             String
+  paymentId             String
+  cancellationRequestId String
+  attemptNumber         Int
+
+  status        RefundStatus @default(PENDING)
+  amountInCents Int
+  currency      String       @default("brl")
+  livemode      Boolean      @default(false)
+  refundParams  Json
+
+  stripeRefundId        String? @unique
+  stripePaymentIntentId String
+  failureReason         String?
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  processedAt DateTime?
+
+  payment Payment @relation(fields: [paymentId, orderId, contextId], references: [id, orderId, contextId], onDelete: Cascade, onUpdate: NoAction)
+
+  cancellationRequest OrderCancellationRequest @relation(fields: [cancellationRequestId, orderId, contextId], references: [id, orderId, contextId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([id, contextId])
+  @@unique([paymentId, attemptNumber])
+  @@index([contextId, status, createdAt])
+  @@index([cancellationRequestId, contextId])
 }
 
 model OrderStatusHistory {
@@ -287,9 +329,11 @@ model OrderCancellationRequest {
   updatedAt DateTime  @updatedAt
   decidedAt DateTime?
 
-  order Order @relation(fields: [orderId, contextId], references: [id, contextId], onDelete: Cascade)
+  order   Order    @relation(fields: [orderId, contextId], references: [id, contextId], onDelete: Cascade)
+  refunds Refund[]
 
   @@unique([id, contextId])
+  @@unique([id, orderId, contextId])
   @@index([orderId, contextId, status])
   @@index([contextId, status, createdAt])
 }
