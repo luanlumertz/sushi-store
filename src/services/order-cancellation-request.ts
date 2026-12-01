@@ -229,6 +229,12 @@ export async function getCurrentDemoCancellationRequestForDecision(
                     status: true,
                     paymentStatus: true,
                     version: true,
+                    totalInCents: true,
+                    payments: {
+                        where: { status: "PAID" },
+                        orderBy: { attemptNumber: "desc" },
+                        take: 2,
+                    },
                 },
             },
         },
