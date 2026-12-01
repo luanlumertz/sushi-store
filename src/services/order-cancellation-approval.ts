@@ -5,6 +5,9 @@ import {
     prepareDemoOrderCancellationDecision,
 } from "@/services/order-cancellation-request";
 import { getStripe } from "@/lib/stripe";
+import { stripeRefundParamsSchema } from "@/schemas/refund";
+import { Prisma } from "@/generated/prisma/client";
+import { randomUUID } from "node:crypto";
 
 export function validateDemoPaymentForCancellationApproval(
     request: Awaited<ReturnType<typeof getCurrentDemoCancellationRequestForDecision>>,
@@ -180,4 +183,223 @@ export async function assertNoBlockingDemoRefundsForApproval(
             throw new Error("O pagamento já possui um reembolso que impede uma nova tentativa.");
         }
     }
+}
+
+export function buildDemoRefundParamsForApproval(
+    prepared: Awaited<ReturnType<typeof prepareDemoOrderCancellationApproval>>,
+    refundId: string,
+) {
+    const { payment, request } = prepared;
+
+    return stripeRefundParamsSchema.parse({
+        payment_intent: payment.stripePaymentIntentId,
+        amount: payment.amountInCents,
+        reason: "requested_by_customer",
+        metadata: {
+            contextId: payment.contextId,
+            orderId: payment.orderId,
+            paymentId: payment.id,
+            cancellationRequestId: request.id,
+            refundId,
+        },
+    });
+}
+
+export async function getCurrentDemoStateForCancellationApproval(
+    tx: Prisma.TransactionClient,
+    prepared: Awaited<ReturnType<typeof prepareDemoOrderCancellationApproval>>,
+) {
+    const request = await getCurrentDemoCancellationRequestForDecision(tx, prepared);
+
+    const payment = validateDemoPaymentForCancellationApproval(request);
+    const previousPayment = prepared.payment;
+
+    if (
+        payment.id !== previousPayment.id ||
+        payment.stripePaymentIntentId !== previousPayment.stripePaymentIntentId ||
+        payment.stripeCheckoutSessionId !== previousPayment.stripeCheckoutSessionId ||
+        payment.amountInCents !== previousPayment.amountInCents ||
+        payment.currency !== previousPayment.currency ||
+        payment.paidAt?.getTime() !== previousPayment.paidAt?.getTime() ||
+        payment.expiresAt?.getTime() !== previousPayment.expiresAt?.getTime()
+    ) {
+        throw new Error("O pagamento mudou durante a aprovação. Atualize os detalhes do pedido.");
+    }
+
+    const refunds = await tx.refund.findMany({
+        where: {
+            paymentId: payment.id,
+            contextId: payment.contextId,
+        },
+        orderBy: { attemptNumber: "desc" },
+        select: {
+            attemptNumber: true,
+            status: true,
+        },
+    });
+
+    if (refunds.some((refund) => !["FAILED", "CANCELED"].includes(refund.status))) {
+        throw new Error(
+            "Já existe uma tentativa de reembolso ativa ou concluída para esse pagamento.",
+        );
+    }
+
+    return {
+        request,
+        payment,
+        attemptNumber: (refunds[0]?.attemptNumber ?? 0) + 1,
+    };
+}
+
+export async function applyDemoOrderCancellationApproval(
+    tx: Prisma.TransactionClient,
+    prepared: Awaited<ReturnType<typeof prepareDemoOrderCancellationApproval>>,
+) {
+    const { request, payment, attemptNumber } = await getCurrentDemoStateForCancellationApproval(
+        tx,
+        prepared,
+    );
+
+    const refundId = randomUUID();
+    const now = new Date();
+
+    const refundParams = buildDemoRefundParamsForApproval(
+        { ...prepared, request, payment },
+        refundId,
+    );
+
+    await tx.payment.update({
+        where: {
+            id_contextId: {
+                id: payment.id,
+                contextId: payment.contextId,
+            },
+            status: "PAID",
+            stripePaymentIntentId: payment.stripePaymentIntentId,
+        },
+        data: {
+            status: "REFUND_PENDING",
+        },
+    });
+
+    const order = await tx.order.update({
+        where: {
+            id_contextId: {
+                id: request.order.id,
+                contextId: request.contextId,
+            },
+            version: request.order.version,
+            status: "RECEIVED",
+            paymentStatus: "PAID",
+            cancellationRequests: {
+                some: {
+                    id: request.id,
+                    status: "PENDING",
+                    decidedAt: null,
+                },
+            },
+            context: {
+                type: "DEMO",
+                demoSession: {
+                    is: {
+                        id: prepared.session.id,
+                        expiresAt: { gt: now },
+                    },
+                },
+            },
+        },
+        data: {
+            status: "CANCELLED",
+            paymentStatus: "REFUND_PENDING",
+            version: { increment: 1 },
+            cancellationRequests: {
+                update: {
+                    where: {
+                        id_contextId: {
+                            id: request.id,
+                            contextId: request.contextId,
+                        },
+                        status: "PENDING",
+                        decidedAt: null,
+                    },
+                    data: {
+                        status: "APPROVED",
+                        decidedAt: now,
+                    },
+                },
+            },
+            statusHistory: {
+                create: {
+                    orderVersion: request.order.version + 1,
+                    fromStatus: request.order.status,
+                    toStatus: "CANCELLED",
+                    source: "ADMIN",
+                },
+            },
+        },
+        select: {
+            id: true,
+            contextId: true,
+            status: true,
+            paymentStatus: true,
+            version: true,
+            updatedAt: true,
+        },
+    });
+
+    const refund = await tx.refund.create({
+        data: {
+            id: refundId,
+            orderId: order.id,
+            contextId: order.contextId,
+            paymentId: payment.id,
+            cancellationRequestId: request.id,
+            attemptNumber,
+            status: "PENDING",
+            amountInCents: payment.amountInCents,
+            currency: payment.currency,
+            livemode: false,
+            refundParams,
+            stripePaymentIntentId: payment.stripePaymentIntentId,
+        },
+    });
+
+    return {
+        order,
+        refund,
+    };
+}
+
+export async function reserveDemoOrderCancellationApproval(input: unknown) {
+    const prepared = await prepareDemoOrderCancellationApproval(input);
+
+    await getDemoCheckoutForCancellationApproval(prepared);
+    await getDemoPaymentIntentForCancellationApproval(prepared);
+    await assertNoBlockingDemoRefundsForApproval(prepared);
+
+    const { prisma } = await import("@/lib/prisma");
+    const maxAttempts = 3;
+
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        try {
+            return await prisma.$transaction(
+                (tx) => applyDemoOrderCancellationApproval(tx, prepared),
+                {
+                    isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+                },
+            );
+        } catch (error) {
+            if (
+                error instanceof Prisma.PrismaClientKnownRequestError &&
+                error.code === "P2034" &&
+                attempt < maxAttempts - 1
+            ) {
+                continue;
+            }
+
+            throw error;
+        }
+    }
+
+    throw new Error("Não foi possível registrar a aprovação do cancelamento.");
 }
