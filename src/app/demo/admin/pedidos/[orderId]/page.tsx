@@ -13,6 +13,8 @@ import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
 import { getNextOrderStatus } from "@/lib/order-transitions";
 import { AdvanceOrderButton } from "@/components/demo/admin/advance-order-button";
 import { OrderTrackingRefresh } from "@/components/demo/order-tracking-refresh";
+import { RejectCancellationRequestButton } from "@/components/demo/admin/reject-cancellation-request-button";
+import { CancellationRequestHistory } from "@/components/demo/cancellation-request-history";
 
 type Props = {
     params: Promise<{ orderId: string }>;
@@ -38,7 +40,12 @@ async function Page({ params }: Props) {
         notFound();
     }
 
-    const nextStatus = getNextOrderStatus(order);
+    const pendingCancellationRequest =
+        order.cancellationRequests.find((request) => request.status === "PENDING") ?? null;
+
+    const hasPendingCancellationRequest = pendingCancellationRequest !== null;
+
+    const nextStatus = hasPendingCancellationRequest ? null : getNextOrderStatus(order);
 
     const storeLocation = orderStoreLocationSnapshotSchema.safeParse(order.storeLocationSnapshot);
 
@@ -86,6 +93,25 @@ async function Page({ params }: Props) {
                         : "Retirada no estabelecimento"}
                 </p>
             </section>
+
+            {pendingCancellationRequest && (
+                <div className="space-y-3">
+                    <p role="status" className="text-sm text-muted-foreground">
+                        Solicitação de cancelamento pendente. O avanço do pedido está bloqueado até
+                        a decisão.
+                    </p>
+
+                    <RejectCancellationRequestButton
+                        key={`reject:${pendingCancellationRequest.id}:${order.version}`}
+                        input={{
+                            contextId: order.contextId,
+                            orderId: order.id,
+                            cancellationRequestId: pendingCancellationRequest.id,
+                            expectedVersion: order.version,
+                        }}
+                    />
+                </div>
+            )}
 
             {nextStatus && (
                 <AdvanceOrderButton
@@ -215,6 +241,8 @@ async function Page({ params }: Props) {
 
                 <p className="text-xs text-muted-foreground">Horários de Brasília.</p>
             </section>
+
+            <CancellationRequestHistory requests={order.cancellationRequests} />
         </main>
     );
 }

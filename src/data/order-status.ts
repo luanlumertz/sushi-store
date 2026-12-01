@@ -1,4 +1,8 @@
-import type { OrderStatus, PaymentStatus } from "@/generated/prisma/client";
+import type {
+    CancellationRequestStatus,
+    OrderStatus,
+    PaymentStatus,
+} from "@/generated/prisma/client";
 
 export const orderStatusLabels = {
     AWAITING_PAYMENT: "Aguardando pagamento",
@@ -19,6 +23,12 @@ export const paymentStatusLabels = {
     REFUND_PENDING: "Reembolso pendente",
     REFUNDED: "Reembolsado",
 } satisfies Record<PaymentStatus, string>;
+
+export const cancellationRequestStatusLabels = {
+    PENDING: "Aguardando decisão",
+    APPROVED: "Aprovada",
+    REJECTED: "Rejeitada",
+} satisfies Record<CancellationRequestStatus, string>;
 
 export function getOrderPaymentStatusLabel(order: {
     status: OrderStatus;

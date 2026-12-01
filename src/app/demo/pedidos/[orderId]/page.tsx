@@ -11,8 +11,10 @@ import {
 import { GeoapifyAttribution } from "@/components/geoapify-attribution";
 import { OrderTrackingRefresh } from "@/components/demo/order-tracking-refresh";
 import { StartPaymentButton } from "@/components/demo/start-payment-button";
-import { canCancelUnpaidOrder } from "@/lib/order-cancellation";
+import { canCancelUnpaidOrder, canRequestPaidOrderCancellation } from "@/lib/order-cancellation";
 import { CancelUnpaidOrderButton } from "@/components/demo/cancel-unpaid-order-button";
+import { RequestOrderCancellationButton } from "@/components/demo/request-order-cancellation-button";
+import { CancellationRequestHistory } from "@/components/demo/cancellation-request-history";
 
 type Props = {
     params: Promise<{ orderId: string }>;
@@ -41,6 +43,15 @@ async function Page({ params }: Props) {
     const canStartPayment =
         order.status === "AWAITING_PAYMENT" &&
         ["PENDING", "FAILED", "EXPIRED"].includes(order.paymentStatus);
+
+    const hasPendingCancellationRequest = order.cancellationRequests.some(
+        (request) => request.status === "PENDING",
+    );
+
+    const canRequestCancellation = canRequestPaidOrderCancellation({
+        ...order,
+        hasPendingCancellationRequest,
+    });
 
     return (
         <main className="w-full max-w-4xl mx-auto px-4 py-8 space-y-6">
@@ -101,6 +112,23 @@ async function Page({ params }: Props) {
                         expectedVersion: order.version,
                     }}
                 />
+            )}
+
+            {canRequestCancellation && (
+                <RequestOrderCancellationButton
+                    key={`request:${order.id}:${order.version}`}
+                    input={{
+                        contextId: order.contextId,
+                        orderId: order.id,
+                        expectedVersion: order.version,
+                    }}
+                />
+            )}
+
+            {hasPendingCancellationRequest && (
+                <p role="status" className="text-sm text-muted-foreground">
+                    Solicitação de cancelamento enviada. Aguardando decisão do administrador.
+                </p>
             )}
 
             <section className="space-y-4">
@@ -219,6 +247,8 @@ async function Page({ params }: Props) {
 
                 <p className="text-xs text-muted-foreground">Horários de Brasília.</p>
             </section>
+
+            <CancellationRequestHistory requests={order.cancellationRequests} />
         </main>
     );
 }
