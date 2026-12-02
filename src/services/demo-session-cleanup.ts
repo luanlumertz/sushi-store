@@ -4,6 +4,11 @@ import {
     expireDemoCheckoutsForCleanup,
     getDemoPendingPaymentsForCleanup,
 } from "./demo-checkout-cleanup";
+import {
+    hasPendingDemoRefundsForCleanup,
+    processDemoRefundsForCleanup,
+} from "./demo-refund-cleanup";
+import { Prisma } from "@/generated/prisma/client";
 
 export async function getExpiredDemoSessions(cutoff: Date, limit = 50) {
     const cutoffTime = cutoff.getTime();
@@ -64,47 +69,58 @@ export async function deleteExpiredDemoSession(
         return false;
     }
 
+    await processDemoRefundsForCleanup(expectedContextId);
+
     const pendingPayments = await getDemoPendingPaymentsForCleanup(expectedContextId);
 
     await expireDemoCheckoutsForCleanup(pendingPayments);
 
-    return prisma.$transaction(async (tx) => {
-        const sessionsDeleted = await tx.demoSession.deleteMany({
-            where: {
-                id: sessionId,
-                contextId: expectedContextId,
-                contextType: "DEMO",
-                expiresAt: { lte: cutoff },
-            },
-        });
+    return prisma.$transaction(
+        async (tx) => {
+            if (await hasPendingDemoRefundsForCleanup(tx, expectedContextId)) {
+                return false;
+            }
 
-        if (sessionsDeleted.count === 0) {
-            return false;
-        }
-
-        await tx.order.deleteMany({
-            where: {
-                contextId: expectedContextId,
-            },
-        });
-
-        await tx.product.deleteMany({
-            where: {
-                contextId: expectedContextId,
-            },
-        });
-
-        await tx.dataContext.delete({
-            where: {
-                id_type: {
-                    id: expectedContextId,
-                    type: "DEMO",
+            const sessionsDeleted = await tx.demoSession.deleteMany({
+                where: {
+                    id: sessionId,
+                    contextId: expectedContextId,
+                    contextType: "DEMO",
+                    expiresAt: { lte: cutoff },
                 },
-            },
-        });
+            });
 
-        return true;
-    });
+            if (sessionsDeleted.count === 0) {
+                return false;
+            }
+
+            await tx.order.deleteMany({
+                where: {
+                    contextId: expectedContextId,
+                },
+            });
+
+            await tx.product.deleteMany({
+                where: {
+                    contextId: expectedContextId,
+                },
+            });
+
+            await tx.dataContext.delete({
+                where: {
+                    id_type: {
+                        id: expectedContextId,
+                        type: "DEMO",
+                    },
+                },
+            });
+
+            return true;
+        },
+        {
+            isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+        },
+    );
 }
 
 export async function cleanupExpiredDemoSessions(limit = 50) {
@@ -116,12 +132,30 @@ export async function cleanupExpiredDemoSessions(limit = 50) {
     let skipped = 0;
 
     for (const session of sessions) {
-        const wasDeleted = await deleteExpiredDemoSession(session.id, session.contextId, cutoff);
+        try {
+            const wasDeleted = await deleteExpiredDemoSession(
+                session.id,
+                session.contextId,
+                cutoff,
+            );
 
-        if (wasDeleted) {
-            deleted++;
-        } else {
+            if (wasDeleted) {
+                deleted++;
+            } else {
+                skipped++;
+            }
+        } catch (error) {
             skipped++;
+
+            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034") {
+                continue;
+            }
+
+            console.error("Falha ao limpar sessão Demo expirada:", {
+                sessionId: session.id,
+                contextId: session.contextId,
+                error,
+            });
         }
     }
 

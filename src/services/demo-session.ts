@@ -8,6 +8,10 @@ import {
     expireDemoCheckoutsForCleanup,
     getDemoPendingPaymentsForCleanup,
 } from "./demo-checkout-cleanup";
+import {
+    hasPendingDemoRefundsForCleanup,
+    processDemoRefundsForCleanup,
+} from "./demo-refund-cleanup";
 
 export async function createDemoSession(expiresAt: Date) {
     const expirationTime = expiresAt.getTime();
@@ -152,6 +156,8 @@ export async function resetDemoSession(sessionId: string, expectedContextId: str
         );
     }
 
+    await processDemoRefundsForCleanup(expectedContextId);
+
     const pendingPayments = await getDemoPendingPaymentsForCleanup(expectedContextId);
 
     if (pendingPayments.some((payment) => !payment.stripeCheckoutSessionId)) {
@@ -188,6 +194,12 @@ export async function resetDemoSession(sessionId: string, expectedContextId: str
             ) {
                 throw new Error(
                     "Não foi possível restaurar a Demo: sessão inválida, expirada ou com contexto alterado.",
+                );
+            }
+
+            if (await hasPendingDemoRefundsForCleanup(tx, expectedContextId)) {
+                throw new Error(
+                    "Existem reembolsos pendentes. Aguarde a confirmação antes de restaurar a Demo.",
                 );
             }
 
