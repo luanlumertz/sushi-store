@@ -1,6 +1,7 @@
 import Stripe from "stripe";
 import { constructStripeWebhookEvent } from "@/lib/stripe-webhook";
 import { processDemoCheckoutWebhook } from "@/services/stripe-webhook";
+import { processDemoRefundWebhook } from "@/services/stripe-refund-webhook";
 
 export const runtime = "nodejs";
 
@@ -31,7 +32,9 @@ export async function POST(request: Request) {
     }
 
     try {
-        const result = await processDemoCheckoutWebhook(event);
+        const result = event.type.startsWith("refund.")
+            ? await processDemoRefundWebhook(event)
+            : await processDemoCheckoutWebhook(event);
 
         return Response.json({
             received: true,
