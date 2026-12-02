@@ -4,7 +4,7 @@ import z from "zod";
 import { getCurrentDemoGuestSession } from "@/lib/guest-session-cookie";
 import { advanceDemoOrderInputSchema, createOrderInputSchema } from "@/schemas/order";
 import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
-import { getDemoCheckoutReview } from "./checkout";
+import { getDemoCheckoutReview } from "@/services/checkout";
 import { Prisma } from "@/generated/prisma/client";
 import { calculateDeliveryFee } from "@/lib/calculate-delivery-fee";
 import { getNextOrderStatus } from "@/lib/order-transitions";

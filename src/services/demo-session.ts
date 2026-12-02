@@ -7,11 +7,11 @@ import { demoStoreLocation } from "@/data/demo-store-location";
 import {
     expireDemoCheckoutsForCleanup,
     getDemoPendingPaymentsForCleanup,
-} from "./demo-checkout-cleanup";
+} from "@/services/demo-checkout-cleanup";
 import {
     hasPendingDemoRefundsForCleanup,
     processDemoRefundsForCleanup,
-} from "./demo-refund-cleanup";
+} from "@/services/demo-refund-cleanup";
 
 export async function createDemoSession(expiresAt: Date) {
     const expirationTime = expiresAt.getTime();

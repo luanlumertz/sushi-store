@@ -12,10 +12,10 @@ import { CheckoutAddressForm } from "@/components/checkout/address-form";
 import { CartReview } from "@/components/checkout/cart-review";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/format-currency";
-import { GeoapifyAttribution } from "../geoapify-attribution";
+import { GeoapifyAttribution } from "@/components/geoapify-attribution";
 import { createDemoOrderAction } from "@/app/actions/demo-order";
 import { CreateOrderInput } from "@/schemas/order";
-import { CreateOrderButton } from "./create-order-button";
+import { CreateOrderButton } from "@/components/checkout/create-order-button";
 import Link from "next/link";
 
 type Props = {
