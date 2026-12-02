@@ -2,6 +2,7 @@ import type {
     CancellationRequestStatus,
     OrderStatus,
     PaymentStatus,
+    RefundStatus,
 } from "@/generated/prisma/client";
 
 export const orderStatusLabels = {
@@ -29,6 +30,14 @@ export const cancellationRequestStatusLabels = {
     APPROVED: "Aprovada",
     REJECTED: "Rejeitada",
 } satisfies Record<CancellationRequestStatus, string>;
+
+export const refundStatusLabels = {
+    PENDING: "Aguardando confirmação",
+    REQUIRES_ACTION: "Exige ação adicional",
+    SUCCEEDED: "Reembolso confirmado",
+    FAILED: "Reembolso falhou",
+    CANCELED: "Tentativa cancelada",
+} satisfies Record<RefundStatus, string>;
 
 export function getOrderPaymentStatusLabel(order: {
     status: OrderStatus;
