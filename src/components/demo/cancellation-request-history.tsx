@@ -1,6 +1,8 @@
 import type { OrderCancellationRequest, Refund } from "@/generated/prisma/client";
 import { cancellationRequestStatusLabels, refundStatusLabels } from "@/data/order-status";
 import { formatCurrency } from "@/lib/format-currency";
+import type { ResumeDemoRefundInput } from "@/schemas/refund";
+import { ResumeRefundButton } from "./admin/resume-refund-button";
 
 type RefundEntry = Pick<
     Refund,
@@ -16,6 +18,7 @@ type CancellationRequestEntry = Pick<
 
 type Props = {
     requests: CancellationRequestEntry[];
+    refundRecoveryInput?: Omit<ResumeDemoRefundInput, "refundId">;
 };
 
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
@@ -24,7 +27,7 @@ const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
     timeZone: "America/Sao_Paulo",
 });
 
-export function CancellationRequestHistory({ requests }: Props) {
+export function CancellationRequestHistory({ requests, refundRecoveryInput }: Props) {
     if (requests.length === 0) {
         return null;
     }
@@ -92,6 +95,19 @@ export function CancellationRequestHistory({ requests }: Props) {
                                                     </time>
                                                 </p>
                                             )}
+
+                                            {refundRecoveryInput &&
+                                                ["PENDING", "REQUIRES_ACTION"].includes(
+                                                    refund.status,
+                                                ) && (
+                                                    <ResumeRefundButton
+                                                        key={`resume:${refund.id}:${refundRecoveryInput.expectedVersion}`}
+                                                        input={{
+                                                            ...refundRecoveryInput,
+                                                            refundId: refund.id,
+                                                        }}
+                                                    />
+                                                )}
                                         </li>
                                     ))}
                                 </ol>

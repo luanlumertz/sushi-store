@@ -253,7 +253,18 @@ async function Page({ params }: Props) {
                 <p className="text-xs text-muted-foreground">Horários de Brasília.</p>
             </section>
 
-            <CancellationRequestHistory requests={order.cancellationRequests} />
+            <CancellationRequestHistory
+                requests={order.cancellationRequests}
+                refundRecoveryInput={
+                    order.status === "CANCELLED" && order.paymentStatus === "REFUND_PENDING"
+                        ? {
+                              contextId: order.contextId,
+                              orderId: order.id,
+                              expectedVersion: order.version,
+                          }
+                        : undefined
+                }
+            />
         </main>
     );
 }
