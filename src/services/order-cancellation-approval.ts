@@ -8,6 +8,7 @@ import { getStripe } from "@/lib/stripe";
 import { stripeRefundParamsSchema } from "@/schemas/refund";
 import { Prisma } from "@/generated/prisma/client";
 import { randomUUID } from "node:crypto";
+import { processDemoRefund } from "@/services/refund";
 
 export function validateDemoPaymentForCancellationApproval(
     request: Awaited<ReturnType<typeof getCurrentDemoCancellationRequestForDecision>>,
@@ -402,4 +403,34 @@ export async function reserveDemoOrderCancellationApproval(input: unknown) {
     }
 
     throw new Error("Não foi possível registrar a aprovação do cancelamento.");
+}
+
+export async function approveDemoOrderCancellationRequest(input: unknown) {
+    const { order, refund } = await reserveDemoOrderCancellationApproval(input);
+
+    const approval = {
+        contextId: order.contextId,
+        orderId: order.id,
+        refundId: refund.id,
+    };
+
+    try {
+        const result = await processDemoRefund(refund.id, refund.contextId);
+
+        return {
+            ...approval,
+            refundStatus: result.kind === "missing" ? null : result.refund.status,
+        };
+    } catch (error) {
+        console.error("Falha ao processar reembolso após aprovação:", {
+            refundId: refund.id,
+            contextId: refund.contextId,
+            error,
+        });
+
+        return {
+            ...approval,
+            refundStatus: null,
+        };
+    }
 }

@@ -14,6 +14,7 @@ import {
     rejectDemoOrderCancellationRequest,
     requestPaidDemoOrderCancellation,
 } from "@/services/order-cancellation-request";
+import { approveDemoOrderCancellationRequest } from "@/services/order-cancellation-approval";
 
 export async function createDemoOrderAction(input: CreateOrderInput) {
     return createDemoOrder(input);
@@ -55,4 +56,18 @@ export async function rejectDemoOrderCancellationRequestAction(
     revalidatePath("/demo/admin/pedidos");
     revalidatePath(`/demo/admin/pedidos/${order.id}`);
     revalidatePath(`/demo/pedidos/${order.id}`);
+}
+
+export async function approveDemoOrderCancellationRequestAction(
+    input: DecideDemoOrderCancellationInput,
+) {
+    const result = await approveDemoOrderCancellationRequest(input);
+
+    revalidatePath("/demo/admin/pedidos");
+    revalidatePath(`/demo/admin/pedidos/${result.orderId}`);
+    revalidatePath(`/demo/pedidos/${result.orderId}`);
+
+    return {
+        refundStatus: result.refundStatus,
+    };
 }

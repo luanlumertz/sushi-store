@@ -15,6 +15,7 @@ import { AdvanceOrderButton } from "@/components/demo/admin/advance-order-button
 import { OrderTrackingRefresh } from "@/components/demo/order-tracking-refresh";
 import { RejectCancellationRequestButton } from "@/components/demo/admin/reject-cancellation-request-button";
 import { CancellationRequestHistory } from "@/components/demo/cancellation-request-history";
+import { ApproveCancellationRequestButton } from "@/components/demo/admin/approve-cancellation-request-button";
 
 type Props = {
     params: Promise<{ orderId: string }>;
@@ -100,6 +101,16 @@ async function Page({ params }: Props) {
                         Solicitação de cancelamento pendente. O avanço do pedido está bloqueado até
                         a decisão.
                     </p>
+
+                    <ApproveCancellationRequestButton
+                        key={`approve:${pendingCancellationRequest.id}:${order.version}`}
+                        input={{
+                            contextId: order.contextId,
+                            orderId: order.id,
+                            cancellationRequestId: pendingCancellationRequest.id,
+                            expectedVersion: order.version,
+                        }}
+                    />
 
                     <RejectCancellationRequestButton
                         key={`reject:${pendingCancellationRequest.id}:${order.version}`}
