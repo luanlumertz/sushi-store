@@ -26,5 +26,8 @@ export const resumeDemoRefundInputSchema = advanceDemoOrderInputSchema.extend({
     }),
 });
 
+export const retryDemoRefundInputSchema = resumeDemoRefundInputSchema;
+
+export type RetryDemoRefundInput = z.infer<typeof retryDemoRefundInputSchema>;
 export type ResumeDemoRefundInput = z.infer<typeof resumeDemoRefundInputSchema>;
 export type StripeRefundParams = z.infer<typeof stripeRefundParamsSchema>;
