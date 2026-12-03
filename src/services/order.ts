@@ -4,7 +4,7 @@ import z from "zod";
 import { getCurrentDemoGuestSession } from "@/lib/guest-session-cookie";
 import { advanceDemoOrderInputSchema, createOrderInputSchema } from "@/schemas/order";
 import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
-import { getDemoCheckoutReview } from "./checkout";
+import { getDemoCheckoutReview } from "@/services/checkout";
 import { Prisma } from "@/generated/prisma/client";
 import { calculateDeliveryFee } from "@/lib/calculate-delivery-fee";
 import { getNextOrderStatus } from "@/lib/order-transitions";
@@ -441,6 +441,20 @@ export async function getDemoOrderById(orderId: string) {
                     status: true,
                     createdAt: true,
                     decidedAt: true,
+                    refunds: {
+                        orderBy: [{ attemptNumber: "desc" }, { id: "desc" }],
+                        select: {
+                            id: true,
+                            attemptNumber: true,
+                            status: true,
+                            amountInCents: true,
+                            currency: true,
+                            failureReason: true,
+                            createdAt: true,
+                            updatedAt: true,
+                            processedAt: true,
+                        },
+                    },
                 },
             },
         },
@@ -525,6 +539,20 @@ export async function getDemoAdminOrderById(orderId: string) {
                     status: true,
                     createdAt: true,
                     decidedAt: true,
+                    refunds: {
+                        orderBy: [{ attemptNumber: "desc" }, { id: "desc" }],
+                        select: {
+                            id: true,
+                            attemptNumber: true,
+                            status: true,
+                            amountInCents: true,
+                            currency: true,
+                            failureReason: true,
+                            createdAt: true,
+                            updatedAt: true,
+                            processedAt: true,
+                        },
+                    },
                 },
             },
         },

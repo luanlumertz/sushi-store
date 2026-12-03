@@ -13,7 +13,7 @@ import {
     DialogTrigger,
 } from "@/components/ui/dialog";
 import type { CheckoutCartInput } from "@/schemas/checkout";
-import { CheckoutFlow } from "./checkout-flow";
+import { CheckoutFlow } from "@/components/checkout/checkout-flow";
 
 type CheckoutCart = Awaited<ReturnType<typeof getDemoCheckoutCartAction>>;
 

@@ -4,7 +4,7 @@ import { Header } from "@/components/header";
 import { TabsSkeleton } from "@/components/products/skeleton";
 import { ProductsTab } from "@/components/products/tab";
 import { Suspense } from "react";
-import { startDemoSession } from "./actions/demo-session";
+import { startDemoSession } from "@/app/actions/demo-session";
 import { Button } from "@/components/ui/button";
 
 const Page = () => {

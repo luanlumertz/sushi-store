@@ -3,7 +3,7 @@ import "server-only";
 import z from "zod";
 import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
 import { storeSettingsInputSchema } from "@/schemas/store-settings";
-import { resolveAddressLocation } from "./geocoding";
+import { resolveAddressLocation } from "@/services/geocoding";
 
 export async function getDemoStoreSettings() {
     const session = await getCurrentDemoSession();
