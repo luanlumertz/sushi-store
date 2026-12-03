@@ -3,6 +3,7 @@ import { cancellationRequestStatusLabels, refundStatusLabels } from "@/data/orde
 import { formatCurrency } from "@/lib/format-currency";
 import type { ResumeDemoRefundInput } from "@/schemas/refund";
 import { ResumeRefundButton } from "./admin/resume-refund-button";
+import { RetryRefundButton } from "@/components/demo/admin/retry-refund-button";
 
 type RefundEntry = Pick<
     Refund,
@@ -102,6 +103,21 @@ export function CancellationRequestHistory({ requests, refundRecoveryInput }: Pr
                                                 ) && (
                                                     <ResumeRefundButton
                                                         key={`resume:${refund.id}:${refundRecoveryInput.expectedVersion}`}
+                                                        input={{
+                                                            ...refundRecoveryInput,
+                                                            refundId: refund.id,
+                                                        }}
+                                                    />
+                                                )}
+
+                                            {refundRecoveryInput &&
+                                                request.status === "APPROVED" &&
+                                                refund.id === request.refunds[0]?.id &&
+                                                request.refunds.every((attempt) =>
+                                                    ["FAILED", "CANCELED"].includes(attempt.status),
+                                                ) && (
+                                                    <RetryRefundButton
+                                                        key={`retry:${refund.id}:${refundRecoveryInput.expectedVersion}`}
                                                         input={{
                                                             ...refundRecoveryInput,
                                                             refundId: refund.id,

@@ -7,6 +7,7 @@ import { getStripe } from "@/lib/stripe";
 import {
     getDemoRefundForProcessing,
     getDemoRefundStatusFromStripe,
+    processDemoRefund,
     validateDemoRefundParams,
     validateStripeRefundForDemo,
 } from "@/services/refund";
@@ -377,4 +378,34 @@ export async function reserveDemoRefundRetry(input: unknown) {
     }
 
     throw new Error("Não foi possível reservar a nova tentativa de reembolso.");
+}
+
+export async function retryDemoRefund(input: unknown) {
+    const { order, refund } = await reserveDemoRefundRetry(input);
+
+    const reservation = {
+        contextId: order.contextId,
+        orderId: order.id,
+        refundId: refund.id,
+    };
+
+    try {
+        const result = await processDemoRefund(refund.id, refund.contextId);
+
+        return {
+            ...reservation,
+            refundStatus: result.kind === "missing" ? null : result.refund.status,
+        };
+    } catch (error) {
+        console.error("Falha ao processar nova tentativa de reembolso:", {
+            refundId: refund.id,
+            contextId: refund.contextId,
+            error,
+        });
+
+        return {
+            ...reservation,
+            refundStatus: null,
+        };
+    }
 }
