@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
-import { retryDemoRefundInputSchema } from "@/schemas/refund";
+import { retryDemoRefundInputSchema, stripeRefundParamsSchema } from "@/schemas/refund";
 import { Prisma } from "@/generated/prisma/client";
 import { getStripe } from "@/lib/stripe";
 import {
@@ -10,6 +10,7 @@ import {
     validateDemoRefundParams,
     validateStripeRefundForDemo,
 } from "@/services/refund";
+import { randomUUID } from "node:crypto";
 
 export async function prepareDemoRefundRetry(input: unknown) {
     const data = retryDemoRefundInputSchema.parse(input);
@@ -228,4 +229,152 @@ export async function prepareValidatedDemoRefundRetry(input: unknown) {
         state,
         stripeRefund,
     };
+}
+
+export function buildDemoRefundParamsForRetry(
+    state: Awaited<ReturnType<typeof getCurrentDemoRefundForRetry>>,
+    newRefundId: string,
+) {
+    const { refund } = state;
+
+    return stripeRefundParamsSchema.parse({
+        payment_intent: refund.stripePaymentIntentId,
+        amount: refund.amountInCents,
+        reason: "requested_by_customer",
+        metadata: {
+            contextId: refund.contextId,
+            orderId: refund.orderId,
+            paymentId: refund.paymentId,
+            cancellationRequestId: refund.cancellationRequestId,
+            refundId: newRefundId,
+        },
+    });
+}
+
+export async function getCurrentDemoStateForRefundRetry(
+    tx: Prisma.TransactionClient,
+    prepared: Awaited<ReturnType<typeof prepareValidatedDemoRefundRetry>>,
+) {
+    const current = await getCurrentDemoRefundForRetry(tx, prepared);
+    const { refund } = current;
+    const previous = prepared.state.refund;
+
+    if (
+        current.attemptNumber !== prepared.state.attemptNumber ||
+        refund.status !== previous.status ||
+        refund.stripeRefundId !== previous.stripeRefundId ||
+        refund.stripePaymentIntentId !== previous.stripePaymentIntentId ||
+        refund.paymentId !== previous.paymentId ||
+        refund.cancellationRequestId !== previous.cancellationRequestId ||
+        refund.amountInCents !== previous.amountInCents ||
+        refund.currency !== previous.currency ||
+        refund.updatedAt.getTime() !== previous.updatedAt.getTime() ||
+        refund.payment.updatedAt.getTime() !== previous.payment.updatedAt.getTime()
+    ) {
+        throw new Error(
+            "Os dados do reembolso mudaram durante a operação. Atualize os detalhes do pedido.",
+        );
+    }
+
+    validateStripeRefundForDemo(refund, prepared.stripeRefund);
+
+    const stripeStatus = getDemoRefundStatusFromStripe(prepared.stripeRefund.status);
+
+    if (stripeStatus !== refund.status) {
+        throw new Error("O resultado confirmado no Stripe não corresponde à tentativa atual.");
+    }
+
+    return current;
+}
+
+export async function applyDemoRefundRetry(
+    tx: Prisma.TransactionClient,
+    prepared: Awaited<ReturnType<typeof prepareValidatedDemoRefundRetry>>,
+) {
+    const state = await getCurrentDemoStateForRefundRetry(tx, prepared);
+    const previous = state.refund;
+    const previousOrder = previous.payment.order;
+
+    const newRefundId = randomUUID();
+    const refundParams = buildDemoRefundParamsForRetry(state, newRefundId);
+
+    const order = await tx.order.update({
+        where: {
+            id_contextId: {
+                id: previousOrder.id,
+                contextId: previousOrder.contextId,
+            },
+            version: previousOrder.version,
+            status: "CANCELLED",
+            paymentStatus: "REFUND_PENDING",
+            context: {
+                type: "DEMO",
+                demoSession: {
+                    is: {
+                        id: prepared.session.id,
+                        expiresAt: { gt: new Date() },
+                    },
+                },
+            },
+        },
+        data: {
+            version: { increment: 1 },
+        },
+        select: {
+            id: true,
+            contextId: true,
+            status: true,
+            paymentStatus: true,
+            version: true,
+            updatedAt: true,
+        },
+    });
+
+    const refund = await tx.refund.create({
+        data: {
+            id: newRefundId,
+            orderId: order.id,
+            contextId: order.contextId,
+            paymentId: previous.paymentId,
+            cancellationRequestId: previous.cancellationRequestId,
+            attemptNumber: state.attemptNumber,
+            status: "PENDING",
+            amountInCents: previous.amountInCents,
+            currency: previous.currency,
+            livemode: false,
+            refundParams,
+            stripePaymentIntentId: previous.stripePaymentIntentId,
+        },
+    });
+
+    return {
+        order,
+        refund,
+    };
+}
+
+export async function reserveDemoRefundRetry(input: unknown) {
+    const prepared = await prepareValidatedDemoRefundRetry(input);
+    const { prisma } = await import("@/lib/prisma");
+    const maxAttempts = 3;
+
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        try {
+            return await prisma.$transaction((tx) => applyDemoRefundRetry(tx, prepared), {
+                isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+            });
+        } catch (error) {
+            if (
+                error instanceof Prisma.PrismaClientKnownRequestError &&
+                error.code === "P2034" &&
+                attempt < maxAttempts - 1
+            ) {
+                continue;
+            }
+
+            throw error;
+        }
+    }
+
+    throw new Error("Não foi possível reservar a nova tentativa de reembolso.");
 }
