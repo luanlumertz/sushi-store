@@ -4,6 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
 import { getNextOrderStatus } from "@/lib/order-transitions";
 import { getNextDemoOrderAdvanceAt } from "@/lib/demo-simulation";
+import z from "zod";
 
 type DemoSimulationSession = NonNullable<Awaited<ReturnType<typeof getCurrentDemoSession>>>;
 
@@ -223,4 +224,38 @@ export async function advanceScheduledDemoOrder(
     }
 
     throw new Error("Não foi possível processar o avanço automático.");
+}
+
+export async function processDemoOrderAdvances(expectedContextId: string) {
+    const contextId = z.uuid({ error: "Contexto inválido." }).parse(expectedContextId);
+
+    const session = await getCurrentDemoSession();
+
+    if (!session || session.contextId !== contextId) {
+        throw new Error("A sessão Demo é inválida ou foi alterada.");
+    }
+
+    const { prisma } = await import("@/lib/prisma");
+
+    const scheduledOrders = await getDemoOrdersDueForAdvance(prisma, session, new Date());
+
+    const advancedOrderIds: string[] = [];
+    let skipped = 0;
+
+    for (const scheduled of scheduledOrders) {
+        const order = await advanceScheduledDemoOrder(session, scheduled);
+
+        if (order) {
+            advancedOrderIds.push(order.id);
+        } else {
+            skipped++;
+        }
+    }
+
+    return {
+        contextId: session.contextId,
+        selected: scheduledOrders.length,
+        advancedOrderIds,
+        skipped,
+    };
 }
