@@ -6,7 +6,7 @@ import {
 } from "@/services/order-cancellation-request";
 import { getStripe } from "@/lib/stripe";
 import { stripeRefundParamsSchema } from "@/schemas/refund";
-import { Prisma } from "@/generated/prisma/client";
+import { Prisma, type DemoSimulationMode } from "@/generated/prisma/client";
 import { randomUUID } from "node:crypto";
 import { processDemoRefund } from "@/services/refund";
 
@@ -49,8 +49,12 @@ export function validateDemoPaymentForCancellationApproval(
     };
 }
 
-export async function prepareDemoOrderCancellationApproval(input: unknown) {
-    const prepared = await prepareDemoOrderCancellationDecision(input);
+export async function prepareDemoOrderCancellationApproval(
+    input: unknown,
+    expectedMode: DemoSimulationMode = "MANUAL",
+) {
+    const prepared = await prepareDemoOrderCancellationDecision(input, expectedMode);
+
     const { prisma } = await import("@/lib/prisma");
 
     const request = await getCurrentDemoCancellationRequestForDecision(prisma, prepared);
@@ -304,6 +308,7 @@ export async function applyDemoOrderCancellationApproval(
                 demoSession: {
                     is: {
                         id: prepared.session.id,
+                        simulationMode: prepared.expectedMode,
                         expiresAt: { gt: now },
                     },
                 },
@@ -312,6 +317,7 @@ export async function applyDemoOrderCancellationApproval(
         data: {
             status: "CANCELLED",
             paymentStatus: "REFUND_PENDING",
+            nextSimulationAt: null,
             version: { increment: 1 },
             cancellationRequests: {
                 update: {
@@ -334,7 +340,7 @@ export async function applyDemoOrderCancellationApproval(
                     orderVersion: request.order.version + 1,
                     fromStatus: request.order.status,
                     toStatus: "CANCELLED",
-                    source: "ADMIN",
+                    source: prepared.expectedMode === "AUTOMATIC" ? "DEMO_SIMULATION" : "ADMIN",
                 },
             },
         },
@@ -371,8 +377,11 @@ export async function applyDemoOrderCancellationApproval(
     };
 }
 
-export async function reserveDemoOrderCancellationApproval(input: unknown) {
-    const prepared = await prepareDemoOrderCancellationApproval(input);
+export async function reserveDemoOrderCancellationApproval(
+    input: unknown,
+    expectedMode: DemoSimulationMode = "MANUAL",
+) {
+    const prepared = await prepareDemoOrderCancellationApproval(input, expectedMode);
 
     await getDemoCheckoutForCancellationApproval(prepared);
     await getDemoPaymentIntentForCancellationApproval(prepared);
@@ -405,8 +414,11 @@ export async function reserveDemoOrderCancellationApproval(input: unknown) {
     throw new Error("Não foi possível registrar a aprovação do cancelamento.");
 }
 
-export async function approveDemoOrderCancellationRequest(input: unknown) {
-    const { order, refund } = await reserveDemoOrderCancellationApproval(input);
+export async function approveDemoOrderCancellationRequest(
+    input: unknown,
+    expectedMode: DemoSimulationMode = "MANUAL",
+) {
+    const { order, refund } = await reserveDemoOrderCancellationApproval(input, expectedMode);
 
     const approval = {
         contextId: order.contextId,

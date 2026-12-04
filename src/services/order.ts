@@ -604,6 +604,10 @@ export async function advanceDemoOrder(input: unknown) {
         throw new Error("A sessão Demo é inválida ou foi alterada.");
     }
 
+    if (session.simulationMode !== "MANUAL") {
+        throw new Error("Pause a simulação automática antes de avançar o pedido manualmente.");
+    }
+
     const { prisma } = await import("@/lib/prisma");
 
     return prisma.$transaction(async (tx) => {
@@ -619,6 +623,7 @@ export async function advanceDemoOrder(input: unknown) {
                     demoSession: {
                         is: {
                             id: session.id,
+                            simulationMode: "MANUAL",
                             expiresAt: { gt: new Date() },
                         },
                     },
@@ -673,6 +678,7 @@ export async function advanceDemoOrder(input: unknown) {
                     demoSession: {
                         is: {
                             id: session.id,
+                            simulationMode: "MANUAL",
                             expiresAt: { gt: new Date() },
                         },
                     },
@@ -680,6 +686,7 @@ export async function advanceDemoOrder(input: unknown) {
             },
             data: {
                 status: nextStatus,
+                nextSimulationAt: null,
                 version: { increment: 1 },
                 statusHistory: {
                     create: {

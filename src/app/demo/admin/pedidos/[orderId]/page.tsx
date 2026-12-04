@@ -46,7 +46,10 @@ async function Page({ params }: Props) {
 
     const hasPendingCancellationRequest = pendingCancellationRequest !== null;
 
-    const nextStatus = hasPendingCancellationRequest ? null : getNextOrderStatus(order);
+    const nextStatus =
+        session.simulationMode === "MANUAL" && !hasPendingCancellationRequest
+            ? getNextOrderStatus(order)
+            : null;
 
     const storeLocation = orderStoreLocationSnapshotSchema.safeParse(order.storeLocationSnapshot);
 
@@ -102,25 +105,33 @@ async function Page({ params }: Props) {
                         a decisão.
                     </p>
 
-                    <ApproveCancellationRequestButton
-                        key={`approve:${pendingCancellationRequest.id}:${order.version}`}
-                        input={{
-                            contextId: order.contextId,
-                            orderId: order.id,
-                            cancellationRequestId: pendingCancellationRequest.id,
-                            expectedVersion: order.version,
-                        }}
-                    />
+                    {session.simulationMode === "MANUAL" ? (
+                        <div className="flex flex-wrap gap-3">
+                            <ApproveCancellationRequestButton
+                                key={`approve:${pendingCancellationRequest.id}:${order.version}`}
+                                input={{
+                                    contextId: order.contextId,
+                                    orderId: order.id,
+                                    cancellationRequestId: pendingCancellationRequest.id,
+                                    expectedVersion: order.version,
+                                }}
+                            />
 
-                    <RejectCancellationRequestButton
-                        key={`reject:${pendingCancellationRequest.id}:${order.version}`}
-                        input={{
-                            contextId: order.contextId,
-                            orderId: order.id,
-                            cancellationRequestId: pendingCancellationRequest.id,
-                            expectedVersion: order.version,
-                        }}
-                    />
+                            <RejectCancellationRequestButton
+                                key={`reject:${pendingCancellationRequest.id}:${order.version}`}
+                                input={{
+                                    contextId: order.contextId,
+                                    orderId: order.id,
+                                    cancellationRequestId: pendingCancellationRequest.id,
+                                    expectedVersion: order.version,
+                                }}
+                            />
+                        </div>
+                    ) : (
+                        <p className="text-sm text-muted-foreground">
+                            Pause a simulação para decidir o cancelamento manualmente.
+                        </p>
+                    )}
                 </div>
             )}
 

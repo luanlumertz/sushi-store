@@ -1,0 +1,28 @@
+import type { ReactNode } from "react";
+import { redirect } from "next/navigation";
+import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
+import { DemoSimulationRunner } from "@/components/demo/demo-simulation-runner";
+
+type Props = {
+    children: ReactNode;
+};
+
+export default async function DemoLayout({ children }: Props) {
+    const session = await getCurrentDemoSession();
+
+    if (!session) {
+        redirect("/");
+    }
+
+    return (
+        <>
+            <DemoSimulationRunner
+                key={session.contextId}
+                contextId={session.contextId}
+                enabled={session.simulationMode === "AUTOMATIC"}
+            />
+
+            {children}
+        </>
+    );
+}

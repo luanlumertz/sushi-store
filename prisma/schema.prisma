@@ -71,6 +71,11 @@ enum RefundStatus {
   CANCELED
 }
 
+enum DemoSimulationMode {
+  AUTOMATIC
+  MANUAL
+}
+
 model DataContext {
   id        String      @id() @default(uuid())
   type      ContextType
@@ -86,12 +91,13 @@ model DataContext {
 }
 
 model DemoSession {
-  id          String      @id() @default(uuid())
-  tokenHash   String      @unique
-  contextId   String
-  contextType ContextType @default(DEMO)
-  createdAt   DateTime    @default(now())
-  expiresAt   DateTime
+  id             String             @id() @default(uuid())
+  tokenHash      String             @unique
+  contextId      String
+  contextType    ContextType        @default(DEMO)
+  createdAt      DateTime           @default(now())
+  expiresAt      DateTime
+  simulationMode DemoSimulationMode @default(MANUAL)
 
   context DataContext @relation(fields: [contextId, contextType], references: [id, type], onDelete: Restrict)
 
@@ -204,8 +210,9 @@ model Order {
   deliveryAddressSnapshot  Json?
   deliveryDistanceInMeters Float?
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  nextSimulationAt DateTime?
 
   items                OrderItem[]
   payments             Payment[]
@@ -219,6 +226,7 @@ model Order {
   @@unique([contextId, checkoutRequestId])
   @@index([contextId, status, createdAt])
   @@index([guestSessionId, contextId, createdAt])
+  @@index([contextId, nextSimulationAt, id])
 }
 
 model OrderItem {

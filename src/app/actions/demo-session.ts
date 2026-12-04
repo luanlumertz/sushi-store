@@ -33,5 +33,5 @@ export async function restoreDemoSession(): Promise<void> {
 
     await clearGuestSessionCookie(session.contextId);
 
-    revalidatePath("/demo");
+    revalidatePath("/demo", "layout");
 }

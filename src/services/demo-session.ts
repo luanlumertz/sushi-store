@@ -35,6 +35,7 @@ export async function createDemoSession(expiresAt: Date) {
                 tokenHash,
                 contextType: "DEMO",
                 expiresAt,
+                simulationMode: "AUTOMATIC",
             },
         });
 
@@ -62,6 +63,7 @@ export async function getDemoSessionByToken(token: string) {
             contextId: true,
             contextType: true,
             expiresAt: true,
+            simulationMode: true,
         },
     });
 
@@ -77,6 +79,7 @@ export async function getDemoSessionByToken(token: string) {
         id: demoSession.id,
         contextId: demoSession.contextId,
         expiresAt: demoSession.expiresAt,
+        simulationMode: demoSession.simulationMode,
     };
 }
 

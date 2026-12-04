@@ -5,6 +5,7 @@ import { z } from "zod";
 import { checkoutMetadataSchema, stripeCheckoutParamsSchema } from "@/schemas/payment";
 import { Prisma } from "@/generated/prisma/client";
 import { getStripe } from "@/lib/stripe";
+import { getNextDemoOrderAdvanceAt } from "@/lib/demo-simulation";
 
 const checkoutEventTypeSchema = z.enum(["checkout.session.completed", "checkout.session.expired"]);
 
@@ -74,12 +75,19 @@ export async function getDemoWebhookPayment(
                     paymentStatus: true,
                     totalInCents: true,
                     version: true,
+                    fulfillmentType: true,
+                    cancellationRequests: {
+                        where: { status: "PENDING" },
+                        take: 1,
+                        select: { id: true },
+                    },
                     context: {
                         select: {
                             demoSession: {
                                 select: {
                                     id: true,
                                     expiresAt: true,
+                                    simulationMode: true,
                                 },
                             },
                         },
@@ -224,6 +232,16 @@ export async function applyDemoPaidCheckout(
 
         if (order.status === "AWAITING_PAYMENT") {
             orderUpdate.status = "RECEIVED";
+            orderUpdate.nextSimulationAt = getNextDemoOrderAdvanceAt(
+                {
+                    ...order,
+                    status: "RECEIVED",
+                    paymentStatus: "PAID",
+                    simulationMode: demoSession.simulationMode,
+                    hasPendingCancellationRequest: order.cancellationRequests.length > 0,
+                },
+                new Date(),
+            );
             orderUpdate.statusHistory = {
                 create: {
                     orderVersion: order.version + 1,
