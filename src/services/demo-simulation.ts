@@ -1,0 +1,226 @@
+import "server-only";
+
+import { Prisma } from "@/generated/prisma/client";
+import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
+import { getNextOrderStatus } from "@/lib/order-transitions";
+import { getNextDemoOrderAdvanceAt } from "@/lib/demo-simulation";
+
+type DemoSimulationSession = NonNullable<Awaited<ReturnType<typeof getCurrentDemoSession>>>;
+
+export async function getDemoOrdersDueForAdvance(
+    tx: Prisma.TransactionClient,
+    session: DemoSimulationSession,
+    now: Date,
+) {
+    return tx.order.findMany({
+        where: {
+            contextId: session.contextId,
+            paymentStatus: "PAID",
+            status: {
+                in: ["RECEIVED", "PREPARING", "OUT_FOR_DELIVERY", "READY_FOR_PICKUP"],
+            },
+            nextSimulationAt: { lte: now },
+            cancellationRequests: {
+                none: { status: "PENDING" },
+            },
+            context: {
+                type: "DEMO",
+                demoSession: {
+                    is: {
+                        id: session.id,
+                        simulationMode: "AUTOMATIC",
+                        expiresAt: { gt: now },
+                    },
+                },
+            },
+        },
+        orderBy: [{ nextSimulationAt: "asc" }, { id: "asc" }],
+        take: 20,
+        select: {
+            id: true,
+            contextId: true,
+            status: true,
+            paymentStatus: true,
+            fulfillmentType: true,
+            version: true,
+            nextSimulationAt: true,
+        },
+    });
+}
+
+type ScheduledDemoOrder = Awaited<ReturnType<typeof getDemoOrdersDueForAdvance>>[number];
+
+export async function getCurrentDemoOrderForAdvance(
+    tx: Prisma.TransactionClient,
+    session: DemoSimulationSession,
+    scheduled: ScheduledDemoOrder,
+    now: Date,
+) {
+    if (scheduled.contextId !== session.contextId || !scheduled.nextSimulationAt) {
+        return null;
+    }
+
+    const order = await tx.order.findUnique({
+        where: {
+            id_contextId: {
+                id: scheduled.id,
+                contextId: session.contextId,
+            },
+            version: scheduled.version,
+            status: scheduled.status,
+            fulfillmentType: scheduled.fulfillmentType,
+            paymentStatus: "PAID",
+            nextSimulationAt: {
+                equals: scheduled.nextSimulationAt,
+                lte: now,
+            },
+            cancellationRequests: {
+                none: { status: "PENDING" },
+            },
+            context: {
+                type: "DEMO",
+                demoSession: {
+                    is: {
+                        id: session.id,
+                        simulationMode: "AUTOMATIC",
+                        expiresAt: { gt: now },
+                    },
+                },
+            },
+        },
+        select: {
+            id: true,
+            contextId: true,
+            status: true,
+            paymentStatus: true,
+            fulfillmentType: true,
+            version: true,
+            nextSimulationAt: true,
+        },
+    });
+
+    if (!order) {
+        return null;
+    }
+
+    const nextStatus = getNextOrderStatus(order);
+
+    if (!nextStatus) {
+        return null;
+    }
+
+    return {
+        order,
+        nextStatus,
+    };
+}
+
+export async function applyDemoOrderSimulationAdvance(
+    tx: Prisma.TransactionClient,
+    session: DemoSimulationSession,
+    scheduled: ScheduledDemoOrder,
+    now: Date,
+) {
+    const current = await getCurrentDemoOrderForAdvance(tx, session, scheduled, now);
+
+    if (!current) {
+        return null;
+    }
+
+    const { order, nextStatus } = current;
+
+    const nextSimulationAt = getNextDemoOrderAdvanceAt(
+        {
+            ...order,
+            status: nextStatus,
+            simulationMode: "AUTOMATIC",
+            hasPendingCancellationRequest: false,
+        },
+        now,
+    );
+
+    return tx.order.update({
+        where: {
+            id_contextId: {
+                id: order.id,
+                contextId: session.contextId,
+            },
+            version: order.version,
+            status: order.status,
+            fulfillmentType: order.fulfillmentType,
+            paymentStatus: "PAID",
+            nextSimulationAt: {
+                equals: order.nextSimulationAt,
+                lte: now,
+            },
+            cancellationRequests: {
+                none: { status: "PENDING" },
+            },
+            context: {
+                type: "DEMO",
+                demoSession: {
+                    is: {
+                        id: session.id,
+                        simulationMode: "AUTOMATIC",
+                        expiresAt: { gt: now },
+                    },
+                },
+            },
+        },
+        data: {
+            status: nextStatus,
+            version: { increment: 1 },
+            nextSimulationAt,
+            statusHistory: {
+                create: {
+                    orderVersion: order.version + 1,
+                    fromStatus: order.status,
+                    toStatus: nextStatus,
+                    source: "DEMO_SIMULATION",
+                },
+            },
+        },
+        select: {
+            id: true,
+            contextId: true,
+            status: true,
+            paymentStatus: true,
+            version: true,
+            updatedAt: true,
+            nextSimulationAt: true,
+        },
+    });
+}
+
+export async function advanceScheduledDemoOrder(
+    session: DemoSimulationSession,
+    scheduled: ScheduledDemoOrder,
+) {
+    const { prisma } = await import("@/lib/prisma");
+    const maxAttempts = 3;
+
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        try {
+            return await prisma.$transaction(
+                (tx) => applyDemoOrderSimulationAdvance(tx, session, scheduled, new Date()),
+                {
+                    isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+                },
+            );
+        } catch (error) {
+            if (error instanceof Prisma.PrismaClientKnownRequestError) {
+                if (error.code === "P2025") {
+                    return null;
+                }
+
+                if (error.code === "P2034" && attempt < maxAttempts - 1) {
+                    continue;
+                }
+            }
+
+            throw error;
+        }
+    }
+
+    throw new Error("Não foi possível processar o avanço automático.");
+}
