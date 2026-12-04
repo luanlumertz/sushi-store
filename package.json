@@ -5,6 +5,7 @@
     "scripts": {
         "dev": "next dev",
         "stripe": "stripe listen --events \"checkout.session.completed,checkout.session.expired,refund.created,refund.updated,refund.failed\" --forward-to http://localhost:3000/api/stripe/webhook",
+        "db:migrate": "powershell -NoProfile -File scripts/migrate.ps1",
         "build": "next build",
         "start": "next start",
         "lint": "eslint .",
