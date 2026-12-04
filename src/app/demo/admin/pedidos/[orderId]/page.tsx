@@ -46,7 +46,10 @@ async function Page({ params }: Props) {
 
     const hasPendingCancellationRequest = pendingCancellationRequest !== null;
 
-    const nextStatus = hasPendingCancellationRequest ? null : getNextOrderStatus(order);
+    const nextStatus =
+        session.simulationMode === "MANUAL" && !hasPendingCancellationRequest
+            ? getNextOrderStatus(order)
+            : null;
 
     const storeLocation = orderStoreLocationSnapshotSchema.safeParse(order.storeLocationSnapshot);
 
