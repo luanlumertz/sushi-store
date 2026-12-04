@@ -3,8 +3,12 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
 import { getNextOrderStatus } from "@/lib/order-transitions";
-import { getNextDemoOrderAdvanceAt } from "@/lib/demo-simulation";
+import {
+    DEMO_CANCELLATION_APPROVAL_DELAY_MS,
+    getNextDemoOrderAdvanceAt,
+} from "@/lib/demo-simulation";
 import z from "zod";
+import { approveDemoOrderCancellationRequest } from "@/services/order-cancellation-approval";
 
 type DemoSimulationSession = NonNullable<Awaited<ReturnType<typeof getCurrentDemoSession>>>;
 
@@ -257,5 +261,206 @@ export async function processDemoOrderAdvances(expectedContextId: string) {
         selected: scheduledOrders.length,
         advancedOrderIds,
         skipped,
+    };
+}
+
+export async function getDemoCancellationRequestsDueForApproval(
+    tx: Prisma.TransactionClient,
+    session: DemoSimulationSession,
+    now: Date,
+) {
+    const cutoff = new Date(now.getTime() - DEMO_CANCELLATION_APPROVAL_DELAY_MS);
+
+    return tx.orderCancellationRequest.findMany({
+        where: {
+            contextId: session.contextId,
+            status: "PENDING",
+            decidedAt: null,
+            createdAt: { lte: cutoff },
+            order: {
+                is: {
+                    status: "RECEIVED",
+                    paymentStatus: "PAID",
+                    context: {
+                        type: "DEMO",
+                        demoSession: {
+                            is: {
+                                id: session.id,
+                                simulationMode: "AUTOMATIC",
+                                expiresAt: { gt: now },
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        take: 5,
+        select: {
+            id: true,
+            contextId: true,
+            orderId: true,
+            createdAt: true,
+            order: {
+                select: {
+                    version: true,
+                },
+            },
+        },
+    });
+}
+
+type ScheduledDemoCancellationRequest = Awaited<
+    ReturnType<typeof getDemoCancellationRequestsDueForApproval>
+>[number];
+
+export async function getCurrentDemoCancellationForAutomaticApproval(
+    tx: Prisma.TransactionClient,
+    session: DemoSimulationSession,
+    scheduled: ScheduledDemoCancellationRequest,
+    now: Date,
+) {
+    if (scheduled.contextId !== session.contextId) {
+        return null;
+    }
+
+    const cutoff = new Date(now.getTime() - DEMO_CANCELLATION_APPROVAL_DELAY_MS);
+
+    return tx.orderCancellationRequest.findUnique({
+        where: {
+            id_contextId: {
+                id: scheduled.id,
+                contextId: session.contextId,
+            },
+            orderId: scheduled.orderId,
+            status: "PENDING",
+            decidedAt: null,
+            createdAt: { lte: cutoff },
+            order: {
+                is: {
+                    version: scheduled.order.version,
+                    status: "RECEIVED",
+                    paymentStatus: "PAID",
+                    context: {
+                        type: "DEMO",
+                        demoSession: {
+                            is: {
+                                id: session.id,
+                                simulationMode: "AUTOMATIC",
+                                expiresAt: { gt: now },
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        select: {
+            id: true,
+            contextId: true,
+            orderId: true,
+            order: {
+                select: {
+                    version: true,
+                },
+            },
+        },
+    });
+}
+
+export async function approveScheduledDemoCancellation(
+    session: DemoSimulationSession,
+    scheduled: ScheduledDemoCancellationRequest,
+) {
+    const { prisma } = await import("@/lib/prisma");
+    const current = await getCurrentDemoCancellationForAutomaticApproval(
+        prisma,
+        session,
+        scheduled,
+        new Date(),
+    );
+
+    if (!current) {
+        return null;
+    }
+
+    try {
+        return await approveDemoOrderCancellationRequest(
+            {
+                contextId: session.contextId,
+                orderId: current.orderId,
+                cancellationRequestId: current.id,
+                expectedVersion: current.order.version,
+            },
+            "AUTOMATIC",
+        );
+    } catch (error) {
+        const stillCurrent = await getCurrentDemoCancellationForAutomaticApproval(
+            prisma,
+            session,
+            scheduled,
+            new Date(),
+        );
+
+        if (!stillCurrent) {
+            return null;
+        }
+
+        throw error;
+    }
+}
+
+export async function processDemoAutomaticCancellations(expectedContextId: string) {
+    const contextId = z.uuid({ error: "Contexto inválido." }).parse(expectedContextId);
+    const session = await getCurrentDemoSession();
+
+    if (!session || session.contextId !== contextId) {
+        throw new Error("A sessão Demo é inválida ou foi alterada.");
+    }
+
+    const { prisma } = await import("@/lib/prisma");
+    const requests = await getDemoCancellationRequestsDueForApproval(prisma, session, new Date());
+    const approvedOrderIds: string[] = [];
+    let skipped = 0;
+    let failed = 0;
+
+    for (const request of requests) {
+        try {
+            const result = await approveScheduledDemoCancellation(session, request);
+
+            if (result) {
+                approvedOrderIds.push(result.orderId);
+            } else {
+                skipped++;
+            }
+        } catch (error) {
+            failed++;
+            console.error("Falha ao aprovar cancelamento automático:", {
+                contextId: session.contextId,
+                cancellationRequestId: request.id,
+                error,
+            });
+        }
+    }
+
+    return {
+        contextId: session.contextId,
+        selected: requests.length,
+        approvedOrderIds,
+        skipped,
+        failed,
+    };
+}
+
+export async function processDemoSimulation(expectedContextId: string) {
+    const cancellations = await processDemoAutomaticCancellations(expectedContextId);
+    const advances = await processDemoOrderAdvances(expectedContextId);
+
+    return {
+        contextId: advances.contextId,
+        selected: cancellations.selected + advances.selected,
+        advancedOrderIds: advances.advancedOrderIds,
+        approvedOrderIds: cancellations.approvedOrderIds,
+        skipped: cancellations.skipped + advances.skipped,
+        failed: cancellations.failed,
     };
 }

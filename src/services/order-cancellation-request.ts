@@ -7,7 +7,8 @@ import {
     requestPaidDemoOrderCancellationInputSchema,
 } from "@/schemas/order";
 import { canRequestPaidOrderCancellation } from "@/lib/order-cancellation";
-import { Prisma } from "@/generated/prisma/client";
+import { Prisma, type DemoSimulationMode } from "@/generated/prisma/client";
+import { DEMO_CANCELLATION_APPROVAL_DELAY_MS } from "@/lib/demo-simulation";
 
 export async function preparePaidDemoOrderCancellationRequest(input: unknown) {
     const data = requestPaidDemoOrderCancellationInputSchema.parse(input);
@@ -126,6 +127,7 @@ export async function applyPaidDemoOrderCancellationRequest(
             },
         },
         data: {
+            nextSimulationAt: null,
             version: { increment: 1 },
             cancellationRequests: {
                 create: {
@@ -173,7 +175,10 @@ export async function requestPaidDemoOrderCancellation(input: unknown) {
     throw new Error("Não foi possível registrar a solicitação de cancelamento.");
 }
 
-export async function prepareDemoOrderCancellationDecision(input: unknown) {
+export async function prepareDemoOrderCancellationDecision(
+    input: unknown,
+    expectedMode: DemoSimulationMode = "MANUAL",
+) {
     const data = decideDemoOrderCancellationInputSchema.parse(input);
     const session = await getCurrentDemoSession();
 
@@ -181,9 +186,16 @@ export async function prepareDemoOrderCancellationDecision(input: unknown) {
         throw new Error("A sessão Demo é inválida ou foi alterada.");
     }
 
+    if (session.simulationMode !== expectedMode) {
+        throw new Error(
+            "O modo da Demo mudou. Confira o controle da simulação antes de decidir o cancelamento.",
+        );
+    }
+
     return {
         data,
         session,
+        expectedMode,
     };
 }
 
@@ -199,6 +211,13 @@ export async function getCurrentDemoCancellationRequestForDecision(
                 id: data.cancellationRequestId,
                 contextId: session.contextId,
             },
+            ...(prepared.expectedMode === "AUTOMATIC"
+                ? {
+                      createdAt: {
+                          lte: new Date(Date.now() - DEMO_CANCELLATION_APPROVAL_DELAY_MS),
+                      },
+                  }
+                : {}),
             orderId: data.orderId,
             status: "PENDING",
             decidedAt: null,
@@ -211,6 +230,7 @@ export async function getCurrentDemoCancellationRequestForDecision(
                     demoSession: {
                         is: {
                             id: session.id,
+                            simulationMode: prepared.expectedMode,
                             expiresAt: { gt: new Date() },
                         },
                     },
@@ -279,6 +299,7 @@ export async function applyDemoOrderCancellationRejection(
                 demoSession: {
                     is: {
                         id: prepared.session.id,
+                        simulationMode: prepared.expectedMode,
                         expiresAt: { gt: now },
                     },
                 },

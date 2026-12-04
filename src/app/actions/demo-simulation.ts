@@ -1,17 +1,18 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { processDemoOrderAdvances } from "@/services/demo-simulation";
-import { UpdateDemoSimulationModeInput } from "@/schemas/demo-simulation";
+import { processDemoSimulation } from "@/services/demo-simulation";
+import type { UpdateDemoSimulationModeInput } from "@/schemas/demo-simulation";
 import { updateDemoSimulationMode } from "@/services/demo-simulation-mode";
 
-export async function processDemoOrderAdvancesAction(contextId: string) {
-    const result = await processDemoOrderAdvances(contextId);
+export async function processDemoSimulationAction(contextId: string) {
+    const result = await processDemoSimulation(contextId);
+    const changedOrderIds = new Set([...result.approvedOrderIds, ...result.advancedOrderIds]);
 
-    if (result.advancedOrderIds.length > 0) {
+    if (changedOrderIds.size > 0) {
         revalidatePath("/demo/admin/pedidos");
 
-        for (const orderId of result.advancedOrderIds) {
+        for (const orderId of changedOrderIds) {
             revalidatePath(`/demo/admin/pedidos/${orderId}`);
             revalidatePath(`/demo/pedidos/${orderId}`);
         }
@@ -21,7 +22,9 @@ export async function processDemoOrderAdvancesAction(contextId: string) {
         contextId: result.contextId,
         selected: result.selected,
         advanced: result.advancedOrderIds.length,
+        approved: result.approvedOrderIds.length,
         skipped: result.skipped,
+        failed: result.failed,
     };
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { processDemoOrderAdvancesAction } from "@/app/actions/demo-simulation";
+import { processDemoSimulationAction } from "@/app/actions/demo-simulation";
 
 type Props = {
     contextId: string;
@@ -27,10 +27,10 @@ export function DemoSimulationRunner({ contextId, enabled }: Props) {
             running.current = true;
 
             try {
-                await processDemoOrderAdvancesAction(contextId);
+                const result = await processDemoSimulationAction(contextId);
 
                 if (active) {
-                    setHasError(false);
+                    setHasError(result.failed > 0);
                 }
             } catch {
                 if (active) {
@@ -59,7 +59,7 @@ export function DemoSimulationRunner({ contextId, enabled }: Props) {
 
     return (
         <p role="status" className="text-sm text-muted-foreground">
-            Não foi possível atualizar a simulação agora. Uma nova tentativa será feita
+            Não foi possível concluir todas as ações da simulação. Uma nova tentativa será feita
             automaticamente.
         </p>
     );

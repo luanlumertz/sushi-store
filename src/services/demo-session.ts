@@ -35,6 +35,7 @@ export async function createDemoSession(expiresAt: Date) {
                 tokenHash,
                 contextType: "DEMO",
                 expiresAt,
+                simulationMode: "AUTOMATIC",
             },
         });
 

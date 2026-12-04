@@ -61,3 +61,43 @@ jobs:
 
             - name: Gerar build de produção
               run: npm run build
+
+    simulation:
+        name: Simulação Demo e concorrência
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+
+        env:
+            HUSKY: "0"
+            DATABASE_URL: postgresql://sushi_test:sushi_test@127.0.0.1:5432/sushi_store_test?schema=public
+
+        services:
+            postgres:
+                image: postgres:17-alpine
+                env:
+                    POSTGRES_USER: sushi_test
+                    POSTGRES_PASSWORD: sushi_test
+                    POSTGRES_DB: sushi_store_test
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U sushi_test -d sushi_store_test"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 10
+
+        steps:
+            - name: Obter código
+              uses: actions/checkout@v7
+
+            - name: Configurar Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - name: Instalar dependências
+              run: npm ci
+
+            - name: Testar simulação e reembolsos em PostgreSQL isolado
+              run: npm run test:simulation

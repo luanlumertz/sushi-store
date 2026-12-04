@@ -5,6 +5,7 @@
     "scripts": {
         "dev": "next dev",
         "stripe": "stripe listen --events \"checkout.session.completed,checkout.session.expired,refund.created,refund.updated,refund.failed\" --forward-to http://localhost:3000/api/stripe/webhook",
+        "test:simulation": "node --conditions=react-server --experimental-test-module-mocks --import tsx --test --test-concurrency=1 tests/demo-simulation.test.mjs",
         "build": "next build",
         "start": "next start",
         "lint": "eslint .",

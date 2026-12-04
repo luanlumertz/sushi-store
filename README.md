@@ -32,3 +32,15 @@ Este projeto foi desenvolvido para simular uma loja de sushi com foco em experi�
 O projeto está publicado na Vercel:
 
 - [Acessar o site](https://sushi-store-xi.vercel.app/)
+
+## Testes da simulação Demo
+
+Com Node.js 24, PostgreSQL local em execução e `DATABASE_URL` configurada:
+
+```bash
+npm run test:simulation
+```
+
+A suíte cria um banco local temporário, aplica as migrations e remove esse banco ao terminar. O usuário do PostgreSQL precisa de permissão para criar bancos. Os serviços e as transações usam PostgreSQL real; cookies e respostas do Stripe são controlados pelos testes, sem chamadas à API externa.
+
+Os cenários cobrem entrega e retirada, confirmação por webhook, pausa e retomada, isolamento de sessões, disputas entre abas, cancelamento automático, falhas parciais e recuperação de reembolso sem duplicidade. A suíte também roda no CI com PostgreSQL 17.

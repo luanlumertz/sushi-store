@@ -6,6 +6,8 @@ type DemoOrderSimulationState = Pick<Order, "fulfillmentType" | "status" | "paym
     hasPendingCancellationRequest: boolean;
 };
 
+export const DEMO_CANCELLATION_APPROVAL_DELAY_MS = 10_000;
+
 const advanceDelayByStatus: Partial<Record<OrderStatus, number>> = {
     RECEIVED: 60_000,
     PREPARING: 40_000,
