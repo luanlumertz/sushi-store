@@ -91,6 +91,7 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
+  orders  Order[]
   context DataContext @relation(fields: [contextId], references: [id], onDelete: Cascade)
 
   @@unique([contextId, email])
@@ -215,6 +216,7 @@ model Order {
   contextId         String
   guestSessionId    String?
   checkoutRequestId String
+  userId            String?
 
   customerName   String
   restaurantName String
@@ -243,12 +245,14 @@ model Order {
 
   context      DataContext   @relation(fields: [contextId], references: [id], onDelete: Cascade)
   guestSession GuestSession? @relation(fields: [guestSessionId, contextId], references: [id, contextId], onDelete: NoAction, onUpdate: NoAction)
+  user         User?         @relation(fields: [userId, contextId], references: [id, contextId], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([id, contextId])
   @@unique([contextId, checkoutRequestId])
   @@index([contextId, status, createdAt])
   @@index([guestSessionId, contextId, createdAt])
   @@index([contextId, nextSimulationAt, id])
+  @@index([userId, contextId, createdAt])
 }
 
 model OrderItem {
