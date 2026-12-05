@@ -42,8 +42,8 @@ export function DemoRegisterForm({ contextId }: Props) {
             await registerDemoCustomerAction(contextId, values);
 
             form.reset();
-            toast.success("Conta criada nesta demonstração.");
-            router.push("/demo");
+            toast.success("Conta criada. Entre com seu e-mail e senha.");
+            router.push("/demo/login");
         } catch {
             toast.error("Não foi possível criar a conta. Confira os dados e tente novamente.");
         }
