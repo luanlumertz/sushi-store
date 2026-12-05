@@ -9,6 +9,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { calculateDeliveryFee } from "@/lib/calculate-delivery-fee";
 import { getNextOrderStatus } from "@/lib/order-transitions";
 import { auth } from "@/auth";
+import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/lib/demo-order-access";
 
 const orderLookupSchema = createOrderInputSchema.pick({
     contextId: true,
@@ -396,9 +397,9 @@ export async function getDemoOrderById(orderId: string) {
         return null;
     }
 
-    const guestSession = await getCurrentDemoGuestSession(session.contextId);
+    const access = await getDemoOrderAccess(session.contextId);
 
-    if (!guestSession) {
+    if (!access) {
         return null;
     }
 
@@ -411,21 +412,7 @@ export async function getDemoOrderById(orderId: string) {
                 id: parsedId.data,
                 contextId: session.contextId,
             },
-            guestSessionId: guestSession.id,
-            guestSession: {
-                is: {
-                    expiresAt: { gt: now },
-                },
-            },
-            context: {
-                type: "DEMO",
-                demoSession: {
-                    is: {
-                        id: session.id,
-                        expiresAt: { gt: now },
-                    },
-                },
-            },
+            AND: [buildDemoOrderAccessWhere(access, now)],
         },
         select: {
             id: true,
