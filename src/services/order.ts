@@ -8,6 +8,7 @@ import { getDemoCheckoutReview } from "@/services/checkout";
 import { Prisma } from "@/generated/prisma/client";
 import { calculateDeliveryFee } from "@/lib/calculate-delivery-fee";
 import { getNextOrderStatus } from "@/lib/order-transitions";
+import { auth } from "@/auth";
 
 const orderLookupSchema = createOrderInputSchema.pick({
     contextId: true,
@@ -75,6 +76,16 @@ export async function prepareDemoOrder(input: unknown) {
         throw new Error("A demonstração mudou. Atualize a página antes de continuar.");
     }
 
+    const customerSession = await auth();
+
+    if (
+        customerSession &&
+        (customerSession.user.contextId !== data.contextId ||
+            customerSession.user.role !== "CUSTOMER")
+    ) {
+        throw new Error("A conta não pertence à demonstração atual.");
+    }
+
     const review = await getDemoCheckoutReview(data);
 
     if (review.contextId !== data.contextId) {
@@ -106,6 +117,7 @@ export async function prepareDemoOrder(input: unknown) {
         data,
         session,
         review,
+        userId: customerSession?.user.id ?? null,
     };
 }
 
@@ -114,11 +126,12 @@ export function buildDemoOrderData(
     guestSessionId: string,
     storeLocation: Prisma.InputJsonObject | null,
 ): Prisma.OrderUncheckedCreateInput {
-    const { data, review } = prepared;
+    const { data, review, userId } = prepared;
 
     return {
         contextId: data.contextId,
         guestSessionId,
+        userId,
         checkoutRequestId: data.checkoutRequestId,
         customerName: review.customer.name,
         restaurantName: review.restaurantName,
@@ -223,6 +236,25 @@ export async function validatePreparedDemoOrder(
 
     if (!context) {
         throw new Error("A sessão expirou ou a demonstração mudou.");
+    }
+
+    if (prepared.userId) {
+        const customer = await tx.user.findUnique({
+            where: {
+                id_contextId: {
+                    id: prepared.userId,
+                    contextId: data.contextId,
+                },
+                role: "CUSTOMER",
+            },
+            select: {
+                id: true,
+            },
+        });
+
+        if (!customer) {
+            throw new Error("A conta não está mais disponível. Reabra o checkout.");
+        }
     }
 
     const settings = context.storeSettings;
