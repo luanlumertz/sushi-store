@@ -60,6 +60,10 @@ const Page = async () => {
                         <>
                             <p>Olá, {customer.name ?? "cliente"}.</p>
 
+                            <Link href="/demo/conta" className="text-sm underline">
+                                Minha conta
+                            </Link>
+
                             <form action={logoutDemoCustomerAction.bind(null, session.contextId)}>
                                 <Button type="submit" variant="outline">
                                     Sair da conta

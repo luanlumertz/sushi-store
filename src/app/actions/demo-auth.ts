@@ -3,9 +3,16 @@
 import z from "zod";
 import { AuthError } from "next-auth";
 import { auth, signIn, signOut } from "@/auth";
-import { loginInputSchema, type LoginInput, type RegisterInput } from "@/schemas/auth";
+import {
+    loginInputSchema,
+    UpdateCustomerProfileInput,
+    type LoginInput,
+    type RegisterInput,
+} from "@/schemas/auth";
 import { registerDemoCustomer } from "@/services/user";
 import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
+import { updateDemoCustomerProfile } from "@/services/customer-profile";
+import { revalidatePath } from "next/cache";
 
 export async function registerDemoCustomerAction(
     expectedContextId: string,
@@ -81,4 +88,15 @@ export async function logoutDemoCustomerAction(expectedContextId: string): Promi
     }
 
     await signOut({ redirectTo: "/demo" });
+}
+
+export async function updateDemoCustomerProfileAction(
+    expectedContextId: string,
+    expectedUserId: string,
+    data: UpdateCustomerProfileInput,
+): Promise<void> {
+    await updateDemoCustomerProfile(expectedContextId, expectedUserId, data);
+
+    revalidatePath("/demo");
+    revalidatePath("/demo/conta");
 }

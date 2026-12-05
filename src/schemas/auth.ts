@@ -31,5 +31,10 @@ export const registerInputSchema = z.object({
         .max(128, { error: "A senha deve ter no máximo 128 caracteres." }),
 });
 
+export const updateCustomerProfileInputSchema = registerInputSchema.pick({
+    name: true,
+});
+
+export type UpdateCustomerProfileInput = z.infer<typeof updateCustomerProfileInputSchema>;
 export type LoginInput = z.infer<typeof loginInputSchema>;
 export type RegisterInput = z.infer<typeof registerInputSchema>;
