@@ -1,0 +1,35 @@
+import z from "zod";
+
+const emailSchema = z
+    .string({ error: "Informe seu e-mail." })
+    .trim()
+    .toLowerCase()
+    .max(254, { error: "O e-mail deve ter no máximo 254 caracteres." })
+    .pipe(z.email({ error: "Informe um e-mail válido." }));
+
+export const loginInputSchema = z.object({
+    email: emailSchema,
+
+    password: z
+        .string({ error: "Informe sua senha." })
+        .min(1, { error: "Informe sua senha." })
+        .max(128, { error: "A senha deve ter no máximo 128 caracteres." }),
+});
+
+export const registerInputSchema = z.object({
+    name: z
+        .string({ error: "Informe seu nome." })
+        .trim()
+        .min(2, { error: "O nome deve ter pelo menos 2 caracteres." })
+        .max(100, { error: "O nome deve ter no máximo 100 caracteres." }),
+
+    email: emailSchema,
+
+    password: z
+        .string({ error: "Informe sua senha." })
+        .min(12, { error: "A senha deve ter pelo menos 12 caracteres." })
+        .max(128, { error: "A senha deve ter no máximo 128 caracteres." }),
+});
+
+export type LoginInput = z.infer<typeof loginInputSchema>;
+export type RegisterInput = z.infer<typeof registerInputSchema>;
