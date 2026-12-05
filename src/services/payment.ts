@@ -2,7 +2,7 @@ import "server-only";
 
 import { headers } from "next/headers";
 import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
-import { getCurrentDemoGuestSession } from "@/lib/guest-session-cookie";
+import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/lib/demo-order-access";
 import {
     startPaymentInputSchema,
     stripeCheckoutParamsSchema,
@@ -27,10 +27,10 @@ export async function prepareDemoPayment(input: unknown) {
         throw new Error("A demonstração mudou. Atualize a página antes de continuar.");
     }
 
-    const guestSession = await getCurrentDemoGuestSession(data.contextId);
+    const access = await getDemoOrderAccess(data.contextId);
 
-    if (!guestSession) {
-        throw new Error("Nenhuma sessão de visitante válida encontrada.");
+    if (!access) {
+        throw new Error("Nenhum acesso válido ao pedido encontrado.");
     }
 
     const order = await getDemoOrderById(data.orderId);
@@ -59,7 +59,7 @@ export async function prepareDemoPayment(input: unknown) {
     return {
         data,
         session,
-        guestSession,
+        access,
         order,
         appUrl,
     };
@@ -69,7 +69,7 @@ export async function getDemoPaymentOrder(
     tx: Prisma.TransactionClient,
     prepared: Awaited<ReturnType<typeof prepareDemoPayment>>,
 ) {
-    const { data, session, guestSession, order } = prepared;
+    const { data, access, order } = prepared;
     const now = new Date();
 
     const currentOrder = await tx.order.findUnique({
@@ -78,26 +78,12 @@ export async function getDemoPaymentOrder(
                 id: data.orderId,
                 contextId: data.contextId,
             },
-            guestSessionId: guestSession.id,
             status: "AWAITING_PAYMENT",
             paymentStatus: {
                 in: ["PENDING", "FAILED", "EXPIRED"],
             },
             totalInCents: order.totalInCents,
-            guestSession: {
-                is: {
-                    expiresAt: { gt: now },
-                },
-            },
-            context: {
-                type: "DEMO",
-                demoSession: {
-                    is: {
-                        id: session.id,
-                        expiresAt: { gt: now },
-                    },
-                },
-            },
+            AND: [buildDemoOrderAccessWhere(access, now)],
         },
         select: {
             id: true,
@@ -182,6 +168,7 @@ export async function reserveDemoPayment(prepared: Awaited<ReturnType<typeof pre
                             version: order.version,
                             status: "AWAITING_PAYMENT",
                             paymentStatus: order.paymentStatus,
+                            AND: [buildDemoOrderAccessWhere(prepared.access)],
                         },
                         data: {
                             paymentStatus: "PENDING",
@@ -392,21 +379,7 @@ export async function saveDemoCheckoutSession(
             ],
             order: {
                 is: {
-                    guestSessionId: prepared.guestSession.id,
-                    guestSession: {
-                        is: {
-                            expiresAt: { gt: now },
-                        },
-                    },
-                    context: {
-                        type: "DEMO",
-                        demoSession: {
-                            is: {
-                                id: prepared.session.id,
-                                expiresAt: { gt: now },
-                            },
-                        },
-                    },
+                    AND: [buildDemoOrderAccessWhere(prepared.access, now)],
                 },
             },
         },

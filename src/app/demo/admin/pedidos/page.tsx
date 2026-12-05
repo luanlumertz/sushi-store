@@ -4,7 +4,7 @@ import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
 import { formatCurrency } from "@/lib/format-currency";
 import { getDemoAdminOrders } from "@/services/order";
 import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status";
-import { OrdersListRefresh } from "@/components/demo/admin/orders-list-refresh";
+import { OrdersListRefresh } from "@/components/demo/orders-list-refresh";
 
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
     dateStyle: "short",

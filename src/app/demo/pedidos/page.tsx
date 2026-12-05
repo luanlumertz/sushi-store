@@ -5,6 +5,9 @@ import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
 import { formatCurrency } from "@/lib/format-currency";
 import { getDemoCustomerOrders } from "@/services/customer-orders";
 import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status";
+import { getLinkableDemoOrders } from "@/services/order-linking";
+import { LinkOrdersForm } from "@/components/demo/link-orders-form";
+import { OrdersListRefresh } from "@/components/demo/orders-list-refresh";
 
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
     dateStyle: "short",
@@ -28,6 +31,9 @@ export default async function Page() {
             : null;
 
     const orders = customer ? await getDemoCustomerOrders(demoSession.contextId, customer.id) : [];
+    const linkableOrders = customer
+        ? await getLinkableDemoOrders(demoSession.contextId, customer.id)
+        : [];
 
     return (
         <main className="w-full max-w-4xl mx-auto px-4 py-8 space-y-6">
@@ -42,6 +48,32 @@ export default async function Page() {
                     Voltar para a Demo
                 </Link>
             </header>
+
+            {customer && (
+                <>
+                    <OrdersListRefresh
+                        key={`refresh:${demoSession.contextId}:${customer.id}`}
+                        endpoint={`/api/demo/pedidos?contextId=${demoSession.contextId}&userId=${customer.id}`}
+                        initialState={{
+                            contextId: demoSession.contextId,
+                            orders: [...orders, ...linkableOrders].map((order) => ({
+                                id: order.id,
+                                status: order.status,
+                                paymentStatus: order.paymentStatus,
+                                version: order.version,
+                                updatedAt: order.updatedAt.toISOString(),
+                            })),
+                        }}
+                    />
+                    <LinkOrdersForm
+                        key={`link:${demoSession.contextId}:${customer.id}`}
+                        contextId={demoSession.contextId}
+                        userId={customer.id}
+                        email={customer.email ?? ""}
+                        orders={linkableOrders}
+                    />
+                </>
+            )}
 
             {!customer ? (
                 <section className="rounded-lg border p-4 space-y-4">

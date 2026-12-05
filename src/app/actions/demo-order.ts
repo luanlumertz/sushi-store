@@ -3,18 +3,31 @@
 import { revalidatePath } from "next/cache";
 import { advanceDemoOrder, createDemoOrder } from "@/services/order";
 import { cancelUnpaidDemoOrder } from "@/services/order-cancellation";
+import { linkDemoOrdersToCustomer } from "@/services/order-linking";
 import type {
     AdvanceDemoOrderInput,
     CancelUnpaidDemoOrderInput,
     CreateOrderInput,
     DecideDemoOrderCancellationInput,
     RequestPaidDemoOrderCancellationInput,
+    LinkDemoOrdersInput,
 } from "@/schemas/order";
+
 import {
     rejectDemoOrderCancellationRequest,
     requestPaidDemoOrderCancellation,
 } from "@/services/order-cancellation-request";
 import { approveDemoOrderCancellationRequest } from "@/services/order-cancellation-approval";
+
+export async function linkDemoOrdersAction(input: LinkDemoOrdersInput) {
+    const result = await linkDemoOrdersToCustomer(input);
+    revalidatePath("/demo/pedidos");
+    revalidatePath("/demo");
+    for (const order of input.orders) {
+        revalidatePath(`/demo/pedidos/${order.id}`);
+    }
+    return result;
+}
 
 export async function createDemoOrderAction(input: CreateOrderInput) {
     const order = await createDemoOrder(input);
@@ -28,6 +41,7 @@ export async function advanceDemoOrderAction(input: AdvanceDemoOrderInput): Prom
     const order = await advanceDemoOrder(input);
 
     revalidatePath("/demo/admin/pedidos");
+    revalidatePath("/demo/pedidos");
     revalidatePath(`/demo/admin/pedidos/${order.id}`);
     revalidatePath(`/demo/pedidos/${order.id}`);
 }
@@ -38,6 +52,7 @@ export async function cancelUnpaidDemoOrderAction(
     const order = await cancelUnpaidDemoOrder(input);
 
     revalidatePath("/demo/admin/pedidos");
+    revalidatePath("/demo/pedidos");
     revalidatePath(`/demo/admin/pedidos/${order.id}`);
     revalidatePath(`/demo/pedidos/${order.id}`);
 }
@@ -48,6 +63,7 @@ export async function requestPaidDemoOrderCancellationAction(
     const order = await requestPaidDemoOrderCancellation(input);
 
     revalidatePath("/demo/admin/pedidos");
+    revalidatePath("/demo/pedidos");
     revalidatePath(`/demo/admin/pedidos/${order.id}`);
     revalidatePath(`/demo/pedidos/${order.id}`);
 }
@@ -58,6 +74,7 @@ export async function rejectDemoOrderCancellationRequestAction(
     const order = await rejectDemoOrderCancellationRequest(input);
 
     revalidatePath("/demo/admin/pedidos");
+    revalidatePath("/demo/pedidos");
     revalidatePath(`/demo/admin/pedidos/${order.id}`);
     revalidatePath(`/demo/pedidos/${order.id}`);
 }
@@ -68,6 +85,7 @@ export async function approveDemoOrderCancellationRequestAction(
     const result = await approveDemoOrderCancellationRequest(input);
 
     revalidatePath("/demo/admin/pedidos");
+    revalidatePath("/demo/pedidos");
     revalidatePath(`/demo/admin/pedidos/${result.orderId}`);
     revalidatePath(`/demo/pedidos/${result.orderId}`);
 

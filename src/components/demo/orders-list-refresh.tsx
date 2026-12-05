@@ -7,6 +7,7 @@ import { demoAdminOrdersStateSchema, type DemoAdminOrdersState } from "@/schemas
 
 type Props = {
     initialState: DemoAdminOrdersState;
+    endpoint?: string;
 };
 
 function getSignature(state: DemoAdminOrdersState | null): string {
@@ -43,13 +44,13 @@ async function fetchOrdersState(url: string): Promise<DemoAdminOrdersState | nul
     return demoAdminOrdersStateSchema.parse(await response.json());
 }
 
-export function OrdersListRefresh({ initialState }: Props) {
+export function OrdersListRefresh({ initialState, endpoint = "/api/demo/admin/pedidos" }: Props) {
     const router = useRouter();
     const lastRefresh = useRef<string | null>(null);
     const initialSignature = getSignature(initialState);
 
     const { data, error } = useSWR<DemoAdminOrdersState | null, Error>(
-        ["/api/demo/admin/pedidos", initialState.contextId],
+        [endpoint, initialState.contextId],
         ([url]: [string, string]) => fetchOrdersState(url),
         {
             fallbackData: initialState,

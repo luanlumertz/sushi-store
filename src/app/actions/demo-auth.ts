@@ -44,13 +44,10 @@ export async function loginDemoCustomerAction(
             redirectTo: "/demo",
         });
 
-        const session = await auth();
+        // O novo cookie chega ao navegador na resposta; auth() ainda leria a requisição anterior.
+        const demoSession = await getCurrentDemoSession();
 
-        if (
-            !session ||
-            session.user.contextId !== contextId.data ||
-            session.user.role !== "CUSTOMER"
-        ) {
+        if (!demoSession || demoSession.contextId !== contextId.data) {
             return {
                 success: false,
                 message: "A demonstração mudou ou expirou. Atualize a página.",

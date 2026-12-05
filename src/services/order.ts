@@ -25,9 +25,9 @@ export async function getDemoOrderByCheckoutRequestId(
         checkoutRequestId,
     });
 
-    const guestSession = await getCurrentDemoGuestSession(data.contextId);
+    const access = await getDemoOrderAccess(data.contextId);
 
-    if (!guestSession) {
+    if (!access) {
         return null;
     }
 
@@ -40,20 +40,7 @@ export async function getDemoOrderByCheckoutRequestId(
                 contextId: data.contextId,
                 checkoutRequestId: data.checkoutRequestId,
             },
-            guestSessionId: guestSession.id,
-            guestSession: {
-                is: {
-                    expiresAt: { gt: now },
-                },
-            },
-            context: {
-                type: "DEMO",
-                demoSession: {
-                    is: {
-                        expiresAt: { gt: now },
-                    },
-                },
-            },
+            AND: [buildDemoOrderAccessWhere(access, now)],
         },
         select: {
             id: true,
@@ -312,12 +299,6 @@ export async function validatePreparedDemoOrder(
 
 export async function createDemoOrder(input: unknown) {
     const data = createOrderInputSchema.parse(input);
-    const guestSession = await getCurrentDemoGuestSession(data.contextId);
-
-    if (!guestSession) {
-        throw new Error("Não foi possível identificar sua sessão. Reabra o checkout.");
-    }
-
     const existingOrder = await getDemoOrderByCheckoutRequestId(
         data.contextId,
         data.checkoutRequestId,
@@ -325,6 +306,12 @@ export async function createDemoOrder(input: unknown) {
 
     if (existingOrder) {
         return existingOrder;
+    }
+
+    const guestSession = await getCurrentDemoGuestSession(data.contextId);
+
+    if (!guestSession) {
+        throw new Error("Não foi possível identificar sua sessão. Reabra o checkout.");
     }
 
     const prepared = await prepareDemoOrder(data);
