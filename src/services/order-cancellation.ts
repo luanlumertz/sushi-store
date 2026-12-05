@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
-import { getCurrentDemoGuestSession } from "@/lib/guest-session-cookie";
+import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/lib/demo-order-access";
 import { canCancelUnpaidOrder } from "@/lib/order-cancellation";
 import { cancelUnpaidDemoOrderInputSchema } from "@/schemas/order";
 import { getDemoOrderById } from "@/services/order";
@@ -17,10 +17,10 @@ export async function prepareUnpaidDemoOrderCancellation(input: unknown) {
         throw new Error("A sessão Demo é inválida ou foi alterada.");
     }
 
-    const guestSession = await getCurrentDemoGuestSession(data.contextId);
+    const access = await getDemoOrderAccess(data.contextId);
 
-    if (!guestSession) {
-        throw new Error("Nenhuma sessão de visitante válida encontrada.");
+    if (!access) {
+        throw new Error("Nenhum acesso válido ao pedido encontrado.");
     }
 
     const order = await getDemoOrderById(data.orderId);
@@ -40,7 +40,7 @@ export async function prepareUnpaidDemoOrderCancellation(input: unknown) {
     return {
         data,
         session,
-        guestSession,
+        access,
         order,
     };
 }
@@ -48,7 +48,7 @@ export async function prepareUnpaidDemoOrderCancellation(input: unknown) {
 export async function getLatestDemoPaymentForCancellation(
     prepared: Awaited<ReturnType<typeof prepareUnpaidDemoOrderCancellation>>,
 ) {
-    const { data, session, guestSession, order } = prepared;
+    const { data, session, access, order } = prepared;
     const { prisma } = await import("@/lib/prisma");
     const now = new Date();
 
@@ -58,27 +58,13 @@ export async function getLatestDemoPaymentForCancellation(
                 id: data.orderId,
                 contextId: session.contextId,
             },
-            guestSessionId: guestSession.id,
             version: data.expectedVersion,
             status: "AWAITING_PAYMENT",
             paymentStatus: {
                 in: ["PENDING", "FAILED", "EXPIRED"],
             },
             totalInCents: order.totalInCents,
-            guestSession: {
-                is: {
-                    expiresAt: { gt: now },
-                },
-            },
-            context: {
-                type: "DEMO",
-                demoSession: {
-                    is: {
-                        id: session.id,
-                        expiresAt: { gt: now },
-                    },
-                },
-            },
+            AND: [buildDemoOrderAccessWhere(access, now)],
         },
         select: {
             payments: {
@@ -164,7 +150,7 @@ export async function getCurrentDemoOrderForCancellation(
     tx: Prisma.TransactionClient,
     prepared: Awaited<ReturnType<typeof prepareUnpaidDemoOrderCancellation>>,
 ) {
-    const { data, session, guestSession } = prepared;
+    const { data, session, access } = prepared;
     const now = new Date();
 
     const order = await tx.order.findUnique({
@@ -173,21 +159,7 @@ export async function getCurrentDemoOrderForCancellation(
                 id: data.orderId,
                 contextId: session.contextId,
             },
-            guestSessionId: guestSession.id,
-            guestSession: {
-                is: {
-                    expiresAt: { gt: now },
-                },
-            },
-            context: {
-                type: "DEMO",
-                demoSession: {
-                    is: {
-                        id: session.id,
-                        expiresAt: { gt: now },
-                    },
-                },
-            },
+            AND: [buildDemoOrderAccessWhere(access, now)],
         },
         select: {
             id: true,
@@ -317,21 +289,7 @@ export async function applyUnpaidDemoOrderCancellation(
             version: order.version,
             status: "AWAITING_PAYMENT",
             paymentStatus: order.paymentStatus,
-            guestSessionId: prepared.guestSession.id,
-            guestSession: {
-                is: {
-                    expiresAt: { gt: now },
-                },
-            },
-            context: {
-                type: "DEMO",
-                demoSession: {
-                    is: {
-                        id: prepared.session.id,
-                        expiresAt: { gt: now },
-                    },
-                },
-            },
+            AND: [buildDemoOrderAccessWhere(prepared.access, now)],
         },
         data: {
             status: "CANCELLED",

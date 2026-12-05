@@ -9,6 +9,22 @@ export const createOrderInputSchema = checkoutReviewInputSchema.extend({
     checkoutRequestId: z.uuid({ error: "Identificador da tentativa de checkout inválido." }),
 });
 
+export const MAX_ORDERS_TO_LINK = 50;
+
+export const linkDemoOrdersInputSchema = z.object({
+    contextId: z.uuid(),
+    userId: z.uuid(),
+    orders: z
+        .array(z.object({ id: z.uuid(), expectedVersion: z.int32().nonnegative() }))
+        .min(1, { error: "Selecione pelo menos um pedido." })
+        .max(MAX_ORDERS_TO_LINK)
+        .refine((orders) => new Set(orders.map((order) => order.id)).size === orders.length, {
+            error: "A seleção contém pedidos repetidos.",
+        }),
+});
+
+export type LinkDemoOrdersInput = z.infer<typeof linkDemoOrdersInputSchema>;
+
 export const orderStoreLocationSnapshotSchema = checkoutAddressSchema.extend({
     complement: z.string().nullish(),
     formattedAddress: z.string().trim().min(1),

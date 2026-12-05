@@ -15,6 +15,7 @@ import { DemoCartReview } from "@/components/checkout/demo-cart-review";
 import { auth } from "@/auth";
 import { logoutDemoCustomerAction } from "@/app/actions/demo-auth";
 import { Button } from "@/components/ui/button";
+import { getLinkableDemoOrders } from "@/services/order-linking";
 
 const Page = async () => {
     const session = await getCurrentDemoSession();
@@ -32,6 +33,10 @@ const Page = async () => {
         customerSession.user.role === "CUSTOMER"
             ? customerSession.user
             : null;
+
+    const linkableOrders = customer
+        ? await getLinkableDemoOrders(session.contextId, customer.id)
+        : [];
 
     return (
         <div className="w-full max-w-4xl mx-auto">
@@ -56,6 +61,10 @@ const Page = async () => {
                     aria-label="Conta do cliente"
                     className="my-4 flex flex-wrap items-center gap-4"
                 >
+                    <Link href="/demo/pedidos" className="text-sm underline">
+                        Meus pedidos
+                    </Link>
+
                     {customer ? (
                         <>
                             <p>Olá, {customer.name ?? "cliente"}.</p>
@@ -82,6 +91,16 @@ const Page = async () => {
                         </>
                     )}
                 </section>
+
+                {customer && linkableOrders.length > 0 && (
+                    <p role="status" className="my-4 rounded-lg border p-4 text-sm">
+                        Você tem {linkableOrders.length} pedido(s) ativo(s) feitos sem login nesta
+                        sessão.{" "}
+                        <Link href="/demo/pedidos#link-orders-title" className="underline">
+                            Escolher pedidos para vincular à conta
+                        </Link>
+                    </p>
+                )}
 
                 <div className="my-4 flex flex-wrap items-center gap-4">
                     <Link href="/" className="text-sm underline">
