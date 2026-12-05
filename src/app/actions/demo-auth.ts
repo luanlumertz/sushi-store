@@ -2,9 +2,10 @@
 
 import z from "zod";
 import { AuthError } from "next-auth";
-import { auth, signIn } from "@/auth";
+import { auth, signIn, signOut } from "@/auth";
 import { loginInputSchema, type LoginInput, type RegisterInput } from "@/schemas/auth";
 import { registerDemoCustomer } from "@/services/user";
+import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
 
 export async function registerDemoCustomerAction(
     expectedContextId: string,
@@ -60,4 +61,24 @@ export async function loginDemoCustomerAction(
 
         throw error;
     }
+}
+
+export async function logoutDemoCustomerAction(expectedContextId: string): Promise<void> {
+    const contextId = z.uuid().parse(expectedContextId);
+    const demoSession = await getCurrentDemoSession();
+
+    if (!demoSession || demoSession.contextId !== contextId) {
+        throw new Error("A demonstração mudou. Atualize a página.");
+    }
+
+    const customerSession = await auth();
+
+    if (
+        customerSession &&
+        (customerSession.user.contextId !== contextId || customerSession.user.role !== "CUSTOMER")
+    ) {
+        throw new Error("Esta conta não pertence à demonstração atual.");
+    }
+
+    await signOut({ redirectTo: "/demo" });
 }

@@ -12,6 +12,9 @@ import { RestoreDemoButton } from "@/components/demo/restore-demo-button";
 import Link from "next/link";
 import { getDemoStoreSettings } from "@/services/store-settings";
 import { DemoCartReview } from "@/components/checkout/demo-cart-review";
+import { auth } from "@/auth";
+import { logoutDemoCustomerAction } from "@/app/actions/demo-auth";
+import { Button } from "@/components/ui/button";
 
 const Page = async () => {
     const session = await getCurrentDemoSession();
@@ -21,6 +24,14 @@ const Page = async () => {
     }
 
     const settings = await getDemoStoreSettings();
+
+    const customerSession = await auth();
+
+    const customer =
+        customerSession?.user.contextId === session.contextId &&
+        customerSession.user.role === "CUSTOMER"
+            ? customerSession.user
+            : null;
 
     return (
         <div className="w-full max-w-4xl mx-auto">
@@ -40,6 +51,33 @@ const Page = async () => {
                 <p className="text-sm text-muted-foreground">
                     Modo Demo — catálogo e carrinho exclusivos desta sessão.
                 </p>
+
+                <section
+                    aria-label="Conta do cliente"
+                    className="my-4 flex flex-wrap items-center gap-4"
+                >
+                    {customer ? (
+                        <>
+                            <p>Olá, {customer.name ?? "cliente"}.</p>
+
+                            <form action={logoutDemoCustomerAction.bind(null, session.contextId)}>
+                                <Button type="submit" variant="outline">
+                                    Sair da conta
+                                </Button>
+                            </form>
+                        </>
+                    ) : (
+                        <>
+                            <Link href="/demo/login" className="text-sm underline">
+                                Entrar na conta
+                            </Link>
+
+                            <Link href="/demo/cadastro" className="text-sm underline">
+                                Criar conta
+                            </Link>
+                        </>
+                    )}
+                </section>
 
                 <div className="my-4 flex flex-wrap items-center gap-4">
                     <Link href="/" className="text-sm underline">
