@@ -56,6 +56,10 @@ const Page = async () => {
                     aria-label="Conta do cliente"
                     className="my-4 flex flex-wrap items-center gap-4"
                 >
+                    <Link href="/demo/pedidos" className="text-sm underline">
+                        Meus pedidos
+                    </Link>
+
                     {customer ? (
                         <>
                             <p>Olá, {customer.name ?? "cliente"}.</p>

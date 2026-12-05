@@ -17,7 +17,11 @@ import {
 import { approveDemoOrderCancellationRequest } from "@/services/order-cancellation-approval";
 
 export async function createDemoOrderAction(input: CreateOrderInput) {
-    return createDemoOrder(input);
+    const order = await createDemoOrder(input);
+
+    revalidatePath("/demo/pedidos");
+
+    return order;
 }
 
 export async function advanceDemoOrderAction(input: AdvanceDemoOrderInput): Promise<void> {
