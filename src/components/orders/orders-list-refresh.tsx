@@ -3,14 +3,14 @@
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
-import { demoAdminOrdersStateSchema, type DemoAdminOrdersState } from "@/schemas/order";
+import { ordersListStateSchema, type OrdersListState } from "@/schemas/order";
 
 type Props = {
-    initialState: DemoAdminOrdersState;
-    endpoint?: string;
+    initialState: OrdersListState;
+    endpoint: string;
 };
 
-function getSignature(state: DemoAdminOrdersState | null): string {
+function getSignature(state: OrdersListState | null): string {
     if (state === null) {
         return "not-found";
     }
@@ -27,13 +27,13 @@ function getSignature(state: DemoAdminOrdersState | null): string {
     ]);
 }
 
-async function fetchOrdersState(url: string): Promise<DemoAdminOrdersState | null> {
+async function fetchOrdersState(url: string): Promise<OrdersListState | null> {
     const response = await fetch(url, {
         cache: "no-store",
         credentials: "same-origin",
     });
 
-    if (response.status === 404) {
+    if ([401, 403, 404].includes(response.status)) {
         return null;
     }
 
@@ -41,15 +41,15 @@ async function fetchOrdersState(url: string): Promise<DemoAdminOrdersState | nul
         throw new Error("Não foi possível consultar os pedidos.");
     }
 
-    return demoAdminOrdersStateSchema.parse(await response.json());
+    return ordersListStateSchema.parse(await response.json());
 }
 
-export function OrdersListRefresh({ initialState, endpoint = "/api/demo/admin/pedidos" }: Props) {
+export function OrdersListRefresh({ initialState, endpoint }: Props) {
     const router = useRouter();
     const lastRefresh = useRef<string | null>(null);
     const initialSignature = getSignature(initialState);
 
-    const { data, error } = useSWR<DemoAdminOrdersState | null, Error>(
+    const { data, error } = useSWR<OrdersListState | null, Error>(
         [endpoint, initialState.contextId],
         ([url]: [string, string]) => fetchOrdersState(url),
         {

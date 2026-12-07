@@ -7,7 +7,7 @@ import { getDemoCustomerOrders } from "@/services/customer-orders";
 import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status";
 import { getLinkableDemoOrders } from "@/services/order-linking";
 import { LinkOrdersForm } from "@/components/demo/link-orders-form";
-import { OrdersListRefresh } from "@/components/demo/orders-list-refresh";
+import { OrdersListRefresh } from "@/components/orders/orders-list-refresh";
 
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
     dateStyle: "short",

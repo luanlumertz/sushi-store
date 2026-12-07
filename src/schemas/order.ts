@@ -45,7 +45,7 @@ export const orderTrackingStateSchema = z.object({
     updatedAt: z.iso.datetime(),
 });
 
-export const demoAdminOrdersStateSchema = z.object({
+export const ordersListStateSchema = z.object({
     contextId: z.uuid(),
     orders: z.array(orderTrackingStateSchema),
 });
@@ -85,7 +85,7 @@ export type RequestPaidDemoOrderCancellationInput = z.infer<
     typeof requestPaidDemoOrderCancellationInputSchema
 >;
 export type CancelUnpaidDemoOrderInput = z.infer<typeof cancelUnpaidDemoOrderInputSchema>;
-export type DemoAdminOrdersState = z.infer<typeof demoAdminOrdersStateSchema>;
+export type OrdersListState = z.infer<typeof ordersListStateSchema>;
 export type AdvanceDemoOrderInput = z.infer<typeof advanceDemoOrderInputSchema>;
 export type OrderTrackingState = z.infer<typeof orderTrackingStateSchema>;
 export type CreateOrderInput = z.infer<typeof createOrderInputSchema>;
