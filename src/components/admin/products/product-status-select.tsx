@@ -1,6 +1,5 @@
 "use client";
 
-import { setDemoProductStatusAction } from "@/app/actions/demo-product";
 import {
     Select,
     SelectContent,
@@ -16,9 +15,10 @@ type Props = {
     productId: string;
     productName: string;
     status: ProductStatus;
+    setStatusAction: (productId: string, status: ProductStatus) => Promise<void>;
 };
 
-export function ProductStatusSelect({ productId, productName, status }: Props) {
+export function ProductStatusSelect({ productId, productName, status, setStatusAction }: Props) {
     const [isPending, startTransition] = useTransition();
 
     function handleStatusChange(nextStatus: string) {
@@ -32,7 +32,7 @@ export function ProductStatusSelect({ productId, productName, status }: Props) {
 
         startTransition(async () => {
             try {
-                await setDemoProductStatusAction(productId, nextStatus);
+                await setStatusAction(productId, nextStatus);
 
                 toast.success("Estado do produto atualizado.");
             } catch {

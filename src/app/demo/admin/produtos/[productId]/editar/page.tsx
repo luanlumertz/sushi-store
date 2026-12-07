@@ -1,4 +1,5 @@
-import { ProductForm } from "@/components/demo/admin/product-form";
+import { ProductForm } from "@/components/admin/products/product-form";
+import { updateDemoProductAction } from "@/app/actions/demo-product";
 import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
 import { getCategories } from "@/services/category";
 import { getDemoAdminProductById } from "@/services/product";
@@ -42,6 +43,8 @@ export default async function Page({ params }: Props) {
             <ProductForm
                 key={product.id}
                 categories={categories}
+                saveAction={updateDemoProductAction.bind(null, product.id)}
+                returnPath="/demo/admin/produtos"
                 product={{
                     id: product.id,
                     name: product.name,
