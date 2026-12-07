@@ -7,10 +7,10 @@ import { advanceDemoOrderAction } from "@/app/actions/demo-order";
 import { Button } from "@/components/ui/button";
 import { orderStatusLabels } from "@/data/order-status";
 import type { OrderStatus } from "@/generated/prisma/client";
-import type { AdvanceDemoOrderInput } from "@/schemas/order";
+import type { AdvanceOrderInput } from "@/schemas/order";
 
 type Props = {
-    input: AdvanceDemoOrderInput;
+    input: AdvanceOrderInput;
     nextStatus: OrderStatus;
 };
 

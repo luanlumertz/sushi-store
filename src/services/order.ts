@@ -3,12 +3,11 @@ import "server-only";
 import z from "zod";
 import { orderDetailsSelect } from "@/services/order-select";
 import { getCurrentDemoGuestSession } from "@/lib/guest-session-cookie";
-import { advanceDemoOrderInputSchema, createOrderInputSchema } from "@/schemas/order";
+import { createOrderInputSchema } from "@/schemas/order";
 import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
 import { getDemoCheckoutReview } from "@/services/checkout";
 import { Prisma } from "@/generated/prisma/client";
 import { calculateDeliveryFee } from "@/lib/calculate-delivery-fee";
-import { getNextOrderStatus } from "@/lib/order-transitions";
 import { auth } from "@/auth";
 import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/lib/demo-order-access";
 
@@ -403,118 +402,5 @@ export async function getDemoOrderById(orderId: string) {
             AND: [buildDemoOrderAccessWhere(access, now)],
         },
         select: orderDetailsSelect,
-    });
-}
-
-export async function advanceDemoOrder(input: unknown) {
-    const data = advanceDemoOrderInputSchema.parse(input);
-    const session = await getCurrentDemoSession();
-
-    if (!session || session.contextId !== data.contextId) {
-        throw new Error("A sessão Demo é inválida ou foi alterada.");
-    }
-
-    if (session.simulationMode !== "MANUAL") {
-        throw new Error("Pause a simulação automática antes de avançar o pedido manualmente.");
-    }
-
-    const { prisma } = await import("@/lib/prisma");
-
-    return prisma.$transaction(async (tx) => {
-        const order = await tx.order.findUnique({
-            where: {
-                id_contextId: {
-                    id: data.orderId,
-                    contextId: session.contextId,
-                },
-                version: data.expectedVersion,
-                context: {
-                    type: "DEMO",
-                    demoSession: {
-                        is: {
-                            id: session.id,
-                            simulationMode: "MANUAL",
-                            expiresAt: { gt: new Date() },
-                        },
-                    },
-                },
-            },
-            select: {
-                id: true,
-                contextId: true,
-                version: true,
-                status: true,
-                paymentStatus: true,
-                fulfillmentType: true,
-                cancellationRequests: {
-                    where: { status: "PENDING" },
-                    take: 1,
-                    select: { id: true },
-                },
-            },
-        });
-
-        if (!order) {
-            throw new Error("O pedido não foi encontrado ou mudou. Atualize os detalhes.");
-        }
-
-        if (order.cancellationRequests.length > 0) {
-            throw new Error(
-                "Existe uma solicitação de cancelamento pendente. Resolva-a antes de avançar o pedido.",
-            );
-        }
-
-        const nextStatus = getNextOrderStatus(order);
-
-        if (!nextStatus) {
-            throw new Error("A situação atual do pedido não permite avançar.");
-        }
-
-        return tx.order.update({
-            where: {
-                id_contextId: {
-                    id: order.id,
-                    contextId: order.contextId,
-                },
-                version: data.expectedVersion,
-                status: order.status,
-                paymentStatus: "PAID",
-                cancellationRequests: {
-                    none: { status: "PENDING" },
-                },
-                fulfillmentType: order.fulfillmentType,
-                context: {
-                    type: "DEMO",
-                    demoSession: {
-                        is: {
-                            id: session.id,
-                            simulationMode: "MANUAL",
-                            expiresAt: { gt: new Date() },
-                        },
-                    },
-                },
-            },
-            data: {
-                status: nextStatus,
-                nextSimulationAt: null,
-                version: { increment: 1 },
-                statusHistory: {
-                    create: {
-                        orderVersion: order.version + 1,
-                        fromStatus: order.status,
-                        toStatus: nextStatus,
-                        source: "ADMIN",
-                    },
-                },
-            },
-            select: {
-                id: true,
-                contextId: true,
-                status: true,
-                paymentStatus: true,
-                version: true,
-                updatedAt: true,
-            },
-        });
     });
 }

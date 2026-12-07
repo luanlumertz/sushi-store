@@ -50,7 +50,7 @@ export const ordersListStateSchema = z.object({
     orders: z.array(orderTrackingStateSchema),
 });
 
-export const advanceDemoOrderInputSchema = z.object({
+export const advanceOrderInputSchema = z.object({
     contextId: z.uuid({ error: "Contexto inválido." }),
 
     orderId: z.uuid({ error: "Pedido inválido." }),
@@ -60,19 +60,21 @@ export const advanceDemoOrderInputSchema = z.object({
         .nonnegative({ error: "A versão do pedido não pode ser negativa." }),
 });
 
-export const cancelUnpaidDemoOrderInputSchema = advanceDemoOrderInputSchema.pick({
+export const advanceStoreOrderInputSchema = advanceOrderInputSchema.omit({ contextId: true });
+
+export const cancelUnpaidDemoOrderInputSchema = advanceOrderInputSchema.pick({
     contextId: true,
     orderId: true,
     expectedVersion: true,
 });
 
-export const requestPaidDemoOrderCancellationInputSchema = advanceDemoOrderInputSchema.pick({
+export const requestPaidDemoOrderCancellationInputSchema = advanceOrderInputSchema.pick({
     contextId: true,
     orderId: true,
     expectedVersion: true,
 });
 
-export const decideDemoOrderCancellationInputSchema = advanceDemoOrderInputSchema.extend({
+export const decideDemoOrderCancellationInputSchema = advanceOrderInputSchema.extend({
     cancellationRequestId: z.uuid({
         error: "Solicitação de cancelamento inválida.",
     }),
@@ -86,6 +88,7 @@ export type RequestPaidDemoOrderCancellationInput = z.infer<
 >;
 export type CancelUnpaidDemoOrderInput = z.infer<typeof cancelUnpaidDemoOrderInputSchema>;
 export type OrdersListState = z.infer<typeof ordersListStateSchema>;
-export type AdvanceDemoOrderInput = z.infer<typeof advanceDemoOrderInputSchema>;
+export type AdvanceOrderInput = z.infer<typeof advanceOrderInputSchema>;
+export type AdvanceStoreOrderInput = z.infer<typeof advanceStoreOrderInputSchema>;
 export type OrderTrackingState = z.infer<typeof orderTrackingStateSchema>;
 export type CreateOrderInput = z.infer<typeof createOrderInputSchema>;
