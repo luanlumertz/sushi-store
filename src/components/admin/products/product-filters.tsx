@@ -1,22 +1,23 @@
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import type { DemoProductFilters } from "@/schemas/product";
+import type { AdminProductFilters } from "@/schemas/product";
 import type { Category } from "@/types/category";
 import Form from "next/form";
 import Link from "next/link";
 
 type Props = {
     categories: Category[];
-    filters: DemoProductFilters;
+    filters: AdminProductFilters;
+    basePath: string;
 };
 
 const selectClassName = "h-9 w-full rounded-md border bg-background px-3 text-sm";
 
-export function ProductFilters({ categories, filters }: Props) {
+export function ProductFilters({ categories, filters, basePath }: Props) {
     return (
         <Form
-            action="/demo/admin/produtos"
+            action={basePath}
             scroll={false}
             className="grid gap-4 rounded-lg border p-4 md:grid-cols-2"
         >
@@ -81,7 +82,7 @@ export function ProductFilters({ categories, filters }: Props) {
             <div className="flex items-center gap-3 md:col-span-2">
                 <Button type="submit">Filtrar</Button>
 
-                <Link href="/demo/admin/produtos" className="text-sm underline">
+                <Link href={basePath} className="text-sm underline">
                     Limpar filtros
                 </Link>
             </div>

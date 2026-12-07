@@ -1,4 +1,5 @@
-import { ProductForm } from "@/components/demo/admin/product-form";
+import { ProductForm } from "@/components/admin/products/product-form";
+import { createDemoProductAction } from "@/app/actions/demo-product";
 import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
 import { getCategories } from "@/services/category";
 import Link from "next/link";
@@ -32,7 +33,11 @@ export default async function Page() {
                     O cadastro está indisponível porque não há categorias cadastradas.
                 </p>
             ) : (
-                <ProductForm categories={categories} />
+                <ProductForm
+                    categories={categories}
+                    saveAction={createDemoProductAction}
+                    returnPath="/demo/admin/produtos"
+                />
             )}
         </main>
     );

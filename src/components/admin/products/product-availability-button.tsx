@@ -1,6 +1,5 @@
 "use client";
 
-import { setDemoProductAvailabilityAction } from "@/app/actions/demo-product";
 import { Button } from "@/components/ui/button";
 import { useTransition } from "react";
 import { toast } from "sonner";
@@ -9,15 +8,21 @@ type Props = {
     productId: string;
     productName: string;
     isAvailable: boolean;
+    setAvailabilityAction: (productId: string, isAvailable: boolean) => Promise<void>;
 };
 
-export function ProductAvailabilityButton({ productId, productName, isAvailable }: Props) {
+export function ProductAvailabilityButton({
+    productId,
+    productName,
+    isAvailable,
+    setAvailabilityAction,
+}: Props) {
     const [isPending, startTransition] = useTransition();
 
-    function handleSetDemoProduct(nextAvailability: boolean) {
+    function handleAvailabilityChange(nextAvailability: boolean) {
         startTransition(async () => {
             try {
-                await setDemoProductAvailabilityAction(productId, nextAvailability);
+                await setAvailabilityAction(productId, nextAvailability);
 
                 toast.success(
                     nextAvailability ? "Produto disponibilizado." : "Produto indisponibilizado.",
@@ -30,7 +35,7 @@ export function ProductAvailabilityButton({ productId, productName, isAvailable 
 
     return (
         <Button
-            onClick={() => handleSetDemoProduct(!isAvailable)}
+            onClick={() => handleAvailabilityChange(!isAvailable)}
             type="button"
             disabled={isPending}
             aria-label={`${isAvailable ? "Indisponibilizar" : "Disponibilizar"} ${productName}`}

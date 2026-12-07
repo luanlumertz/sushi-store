@@ -1,8 +1,8 @@
-import { demoProductFiltersSchema } from "@/schemas/product";
+import { adminProductFiltersSchema } from "@/schemas/product";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
-export function parseDemoProductSearchParams(params: SearchParams) {
+export function parseProductSearchParams(params: SearchParams) {
     const availability = params.isAvailable;
 
     const isAvailable =
@@ -12,7 +12,7 @@ export function parseDemoProductSearchParams(params: SearchParams) {
               ? false
               : availability || undefined;
 
-    return demoProductFiltersSchema.safeParse({
+    return adminProductFiltersSchema.safeParse({
         categoryId: params.categoryId || undefined,
         status: params.status || undefined,
         search: params.search,

@@ -1,4 +1,5 @@
 import { requireStoreAdmin } from "@/lib/store-admin-session";
+import Link from "next/link";
 
 export default async function StoreAdminPage() {
     const admin = await requireStoreAdmin();
@@ -12,6 +13,9 @@ export default async function StoreAdminPage() {
             <p className="text-muted-foreground">
                 Este é o acesso administrativo da Loja. As compras reais permanecem desabilitadas.
             </p>
+            <Link href="/admin/produtos" className="inline-block underline">
+                Gerenciar produtos da Loja
+            </Link>
         </main>
     );
 }
