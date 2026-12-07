@@ -3,8 +3,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { updateDemoStoreLocationAction } from "@/app/actions/demo-store-settings";
-import type { getDemoStoreSettings } from "@/services/store-settings";
+import { useRouter } from "next/navigation";
+import type { StoreSettingsSnapshot } from "@/services/store-settings";
 import { checkoutAddressSchema, type CheckoutAddress } from "@/schemas/checkout";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -12,7 +12,8 @@ import { Input } from "@/components/ui/input";
 import { GeoapifyAttribution } from "@/components/geoapify-attribution";
 
 type Props = {
-    settings: Awaited<ReturnType<typeof getDemoStoreSettings>>;
+    location: StoreSettingsSnapshot["location"];
+    saveAction: (data: CheckoutAddress) => Promise<void>;
 };
 
 const addressFields = [
@@ -23,8 +24,8 @@ const addressFields = [
     { name: "city", label: "Cidade" },
 ] as const;
 
-export function StoreLocationForm({ settings }: Props) {
-    const location = settings.location;
+export function StoreLocationForm({ location, saveAction }: Props) {
+    const router = useRouter();
     const parsedState = checkoutAddressSchema.shape.state.safeParse(location?.state);
 
     const form = useForm<CheckoutAddress>({
@@ -43,10 +44,11 @@ export function StoreLocationForm({ settings }: Props) {
         form.clearErrors("root");
 
         try {
-            await updateDemoStoreLocationAction(settings.contextId, values);
+            await saveAction(values);
 
             form.reset(values);
             toast.success("Localização do restaurante atualizada.");
+            router.refresh();
         } catch {
             form.setError("root", {
                 message: "Não foi possível salvar. Confira o endereço completo ou tente novamente.",
@@ -59,7 +61,7 @@ export function StoreLocationForm({ settings }: Props) {
             <div className="space-y-1">
                 <h2 className="text-xl font-semibold">Localização do restaurante</h2>
                 <p className="text-sm text-muted-foreground">
-                    Endereço usado como origem para calcular o frete.
+                    Endereço do restaurante e origem para o cálculo do frete.
                 </p>
             </div>
 

@@ -3,6 +3,7 @@ import "server-only";
 import z from "zod";
 import { checkoutAddressSchema } from "@/schemas/checkout";
 import { coordinatesSchema } from "@/schemas/location";
+import { brazilianStateNames } from "@/data/brazilian-states";
 
 const confidenceSchema = z.number().min(0).max(1);
 
@@ -17,6 +18,7 @@ const geocodingResponseSchema = z.object({
             housenumber: z.string().optional(),
             city: z.string().optional(),
             state_code: z.string().optional(),
+            state: z.string().optional(),
             result_type: z.string(),
             rank: z.object({
                 confidence: confidenceSchema,
@@ -60,7 +62,7 @@ export async function searchAddressLocations(input: unknown) {
     try {
         const response = await fetch(url, {
             cache: "no-store",
-            signal: AbortSignal.timeout(10000),
+            signal: AbortSignal.timeout(20000),
         });
 
         if (!response.ok) {
@@ -88,6 +90,7 @@ export async function searchAddressLocations(input: unknown) {
         number: result.housenumber,
         city: result.city,
         stateCode: result.state_code,
+        stateName: result.state,
         resultType: result.result_type,
         confidence: result.rank.confidence,
         buildingConfidence: result.rank.confidence_building_level,
@@ -110,11 +113,17 @@ export async function resolveAddressLocation(input: unknown) {
     const minimumConfidence = 0.95;
 
     const matches = candidates.filter((candidate) => {
+        // A API pode omitir a sigla; nesse caso, confere o nome completo do estado.
+        const sameState = candidate.stateCode?.trim()
+            ? normalizeAddressPart(candidate.stateCode) === address.state
+            : normalizeAddressPart(candidate.stateName) ===
+              normalizeAddressPart(brazilianStateNames[address.state]);
+
         const sameAddress =
             normalizeAddressPart(candidate.street) === normalizeAddressPart(address.street) &&
             normalizeAddressPart(candidate.number) === normalizeAddressPart(address.number) &&
             normalizeAddressPart(candidate.city) === normalizeAddressPart(address.city) &&
-            normalizeAddressPart(candidate.stateCode) === normalizeAddressPart(address.state);
+            sameState;
 
         const preciseLocation =
             candidate.resultType === "building" || candidate.resultType === "amenity";

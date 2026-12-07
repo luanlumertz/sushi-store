@@ -16,6 +16,7 @@ import { auth } from "@/auth";
 import { logoutDemoCustomerAction } from "@/app/actions/demo-auth";
 import { Button } from "@/components/ui/button";
 import { getLinkableDemoOrders } from "@/services/order-linking";
+import { RestaurantInformation } from "@/components/restaurant-information";
 
 const Page = async () => {
     const session = await getCurrentDemoSession();
@@ -43,15 +44,7 @@ const Page = async () => {
             <ContextStoresProvider contextKey={`DEMO:${settings.contextId}`}>
                 <Header checkoutEnabled={false} cartAction={<DemoCartReview />} />
 
-                <section className="space-y-1 px-4 py-3">
-                    <h1 className="text-xl font-semibold">{settings.name}</h1>
-
-                    <p className="text-sm text-muted-foreground">
-                        {settings.isOpen
-                            ? "Restaurante aberto"
-                            : "Restaurante fechado — o cardápio continua disponível."}
-                    </p>
-                </section>
+                <RestaurantInformation settings={settings} />
 
                 <p className="text-sm text-muted-foreground">
                     Modo Demo — catálogo e carrinho exclusivos desta sessão.
