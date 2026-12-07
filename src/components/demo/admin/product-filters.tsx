@@ -1,14 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import type { DemoProductFilters } from "@/schemas/product";
+import type { AdminProductFilters } from "@/schemas/product";
 import type { Category } from "@/types/category";
 import Form from "next/form";
 import Link from "next/link";
 
 type Props = {
     categories: Category[];
-    filters: DemoProductFilters;
+    filters: AdminProductFilters;
 };
 
 const selectClassName = "h-9 w-full rounded-md border bg-background px-3 text-sm";

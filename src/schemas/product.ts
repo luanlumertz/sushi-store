@@ -28,7 +28,7 @@ export const productInputSchema = z.object({
         }),
 });
 
-export const demoProductFiltersSchema = z.object({
+export const adminProductFiltersSchema = z.object({
     categoryId: z.uuid().optional(),
 
     isAvailable: z.boolean().optional(),
@@ -42,5 +42,5 @@ export const demoProductFiltersSchema = z.object({
         .optional(),
 });
 
-export type DemoProductFilters = z.infer<typeof demoProductFiltersSchema>;
+export type AdminProductFilters = z.infer<typeof adminProductFiltersSchema>;
 export type ProductInput = z.infer<typeof productInputSchema>;

@@ -3,7 +3,7 @@ import { ProductFilters } from "@/components/demo/admin/product-filters";
 import { ProductStatusSelect } from "@/components/demo/admin/product-status-select";
 import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
 import { formatCurrency } from "@/lib/format-currency";
-import { parseDemoProductSearchParams } from "@/lib/parse-demo-product-search-params";
+import { parseProductSearchParams } from "@/lib/parse-product-search-params";
 import { getCategories } from "@/services/category";
 import { getDemoAdminProducts } from "@/services/product";
 import Link from "next/link";
@@ -27,7 +27,7 @@ const Page = async ({ searchParams }: Props) => {
     }
 
     const params = await searchParams;
-    const result = parseDemoProductSearchParams(params);
+    const result = parseProductSearchParams(params);
 
     if (!result.success) {
         return (
