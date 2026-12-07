@@ -4,6 +4,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
 
 import { products } from "@/data/products";
+import { STORE_CONTEXT_ID } from "@/data/store-context";
 
 function createPrismaClient() {
     const connectionString = process.env.DATABASE_URL;
@@ -16,9 +17,6 @@ function createPrismaClient() {
 
     return new PrismaClient({ adapter });
 }
-
-// O ID fixo permite reconhecer o contexto oficial ao repetir o seed.
-const STORE_CONTEXT_ID = "00000000-0000-4000-8000-000000000001";
 
 // Categorias predefinidas do MVP, compartilhadas entre Loja e Demo.
 const CATEGORIES = [
