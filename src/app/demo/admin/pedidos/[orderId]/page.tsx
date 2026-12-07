@@ -3,7 +3,7 @@ import { AdminOrderDetails } from "@/components/admin/orders/order-details";
 import { getDemoAdminOrderById } from "@/services/admin-order";
 import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
 import { getNextOrderStatus } from "@/lib/order-transitions";
-import { AdvanceOrderButton } from "@/components/demo/admin/advance-order-button";
+import { AdvanceOrderButton } from "@/components/admin/orders/advance-order-button";
 import { RejectCancellationRequestButton } from "@/components/demo/admin/reject-cancellation-request-button";
 import { ApproveCancellationRequestButton } from "@/components/demo/admin/approve-cancellation-request-button";
 import { CancellationRequestHistory } from "@/components/demo/cancellation-request-history";
@@ -71,6 +71,7 @@ export default async function Page({ params }: Props) {
 
                     {nextStatus && (
                         <AdvanceOrderButton
+                            mode="DEMO"
                             key={`${order.id}:${order.version}`}
                             input={{
                                 contextId: order.contextId,
