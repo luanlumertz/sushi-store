@@ -1,0 +1,98 @@
+import Link from "next/link";
+import { formatCurrency } from "@/lib/format-currency";
+import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status";
+import { OrdersListRefresh } from "@/components/orders/orders-list-refresh";
+import type { AdminOrderListItem } from "@/services/admin-order";
+
+const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
+    dateStyle: "short",
+    timeStyle: "short",
+    timeZone: "America/Sao_Paulo",
+});
+
+type Props = { mode: "STORE" | "DEMO"; contextId: string; orders: AdminOrderListItem[] };
+
+export function AdminOrdersList({ mode, contextId, orders }: Props) {
+    const isStore = mode === "STORE";
+    const basePath = isStore ? "/admin/pedidos" : "/demo/admin/pedidos";
+    return (
+        <main className="w-full max-w-4xl mx-auto px-4 py-8 space-y-6">
+            <header className="space-y-2">
+                <h1 className="text-2xl font-semibold">Pedidos da {isStore ? "Loja" : "Demo"}</h1>
+
+                <p className="text-sm text-muted-foreground">
+                    {isStore
+                        ? "Pedidos oficiais da Loja. Horários de Brasília."
+                        : "Pedidos exclusivos desta demonstração. Horários de Brasília."}
+                </p>
+
+                <OrdersListRefresh
+                    key={contextId}
+                    endpoint={isStore ? "/api/admin/pedidos" : "/api/demo/admin/pedidos"}
+                    initialState={{
+                        contextId: contextId,
+                        orders: orders.map((order) => ({
+                            id: order.id,
+                            status: order.status,
+                            paymentStatus: order.paymentStatus,
+                            version: order.version,
+                            updatedAt: order.updatedAt.toISOString(),
+                        })),
+                    }}
+                />
+
+                <Link
+                    href={isStore ? "/admin" : "/demo"}
+                    className="inline-block text-sm underline"
+                >
+                    {isStore ? "Voltar para a administração" : "Voltar para a Demo"}
+                </Link>
+            </header>
+
+            {orders.length === 0 ? (
+                <p className="rounded-lg border p-4 text-sm text-muted-foreground">
+                    {isStore
+                        ? "Nenhum pedido encontrado na Loja."
+                        : "Nenhum pedido encontrado nesta demonstração."}
+                </p>
+            ) : (
+                <ul className="space-y-4">
+                    {orders.map((order) => (
+                        <li key={order.id} className="rounded-lg border p-4 space-y-2">
+                            <h2 className="font-semibold break-all">Pedido {order.id}</h2>
+
+                            <p className="wrap-break-word">Cliente: {order.customerName}</p>
+
+                            <p>Status: {orderStatusLabels[order.status]}</p>
+
+                            <p>Pagamento: {getOrderPaymentStatusLabel(order)}</p>
+
+                            <p>
+                                Modalidade:{" "}
+                                {order.fulfillmentType === "DELIVERY"
+                                    ? "Entrega"
+                                    : "Retirada no estabelecimento"}
+                            </p>
+
+                            <p>Total: {formatCurrency(order.totalInCents)}</p>
+
+                            <time
+                                dateTime={order.createdAt.toISOString()}
+                                className="block text-sm text-muted-foreground"
+                            >
+                                {dateFormatter.format(order.createdAt)}
+                            </time>
+
+                            <Link
+                                href={`${basePath}/${order.id}`}
+                                className="inline-block text-sm underline"
+                            >
+                                Ver detalhes
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </main>
+    );
+}

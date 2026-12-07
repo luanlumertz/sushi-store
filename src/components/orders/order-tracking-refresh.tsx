@@ -7,7 +7,7 @@ import { orderTrackingStateSchema, type OrderTrackingState } from "@/schemas/ord
 
 type Props = {
     initialState: OrderTrackingState;
-    endpoint?: string;
+    endpoint: string;
 };
 
 function getSignature(state: OrderTrackingState | null): string {
@@ -30,7 +30,7 @@ async function fetchTrackingState(url: string): Promise<OrderTrackingState | nul
         credentials: "same-origin",
     });
 
-    if (response.status === 404) {
+    if ([401, 403, 404].includes(response.status)) {
         return null;
     }
 
@@ -46,15 +46,11 @@ export function OrderTrackingRefresh({ initialState, endpoint }: Props) {
     const lastRefresh = useRef<string | null>(null);
     const initialSignature = getSignature(initialState);
 
-    const { data, error } = useSWR<OrderTrackingState | null, Error>(
-        endpoint ?? `/api/demo/pedidos/${initialState.id}`,
-        fetchTrackingState,
-        {
-            fallbackData: initialState,
-            refreshInterval: (state) => (state === null ? 0 : 15_000),
-            errorRetryCount: 3,
-        },
-    );
+    const { data, error } = useSWR<OrderTrackingState | null, Error>(endpoint, fetchTrackingState, {
+        fallbackData: initialState,
+        refreshInterval: (state) => (state === null ? 0 : 15_000),
+        errorRetryCount: 3,
+    });
 
     useEffect(() => {
         if (data === undefined) {

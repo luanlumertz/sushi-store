@@ -9,7 +9,7 @@ import {
     orderStoreLocationSnapshotSchema,
 } from "@/schemas/order";
 import { GeoapifyAttribution } from "@/components/geoapify-attribution";
-import { OrderTrackingRefresh } from "@/components/demo/order-tracking-refresh";
+import { OrderTrackingRefresh } from "@/components/orders/order-tracking-refresh";
 import { StartPaymentButton } from "@/components/demo/start-payment-button";
 import { canCancelUnpaidOrder, canRequestPaidOrderCancellation } from "@/lib/order-cancellation";
 import { CancelUnpaidOrderButton } from "@/components/demo/cancel-unpaid-order-button";
@@ -66,6 +66,7 @@ async function Page({ params }: Props) {
 
                 <OrderTrackingRefresh
                     key={order.id}
+                    endpoint={`/api/demo/pedidos/${order.id}`}
                     initialState={{
                         id: order.id,
                         status: order.status,
