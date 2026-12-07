@@ -18,10 +18,7 @@ export function StoreSettingsForm({ settings, saveAction }: Props) {
     const router = useRouter();
     const form = useForm<StoreSettingsInput>({
         resolver: zodResolver(storeSettingsInputSchema),
-        defaultValues: {
-            name: settings.name,
-            isOpen: settings.isOpen,
-        },
+        defaultValues: settings,
     });
 
     async function onSubmit(values: StoreSettingsInput) {

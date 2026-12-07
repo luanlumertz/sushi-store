@@ -40,7 +40,14 @@ export function StoreSettingsManagement({ mode, settings }: Props) {
 
             <StoreSettingsForm
                 key={`settings:${settings.contextId}`}
-                settings={{ name: settings.name, isOpen: settings.isOpen }}
+                settings={{
+                    name: settings.name,
+                    isOpen: settings.isOpen,
+                    deliveryBaseFeeInCents: settings.delivery.baseFeeInCents,
+                    deliveryIncludedDistanceInMeters: settings.delivery.includedDistanceInMeters,
+                    deliveryExtraFeePerKmInCents: settings.delivery.extraFeePerKmInCents,
+                    deliveryMaxDistanceInMeters: settings.delivery.maxDistanceInMeters,
+                }}
                 saveAction={saveSettingsAction}
             />
             <StoreLocationForm
