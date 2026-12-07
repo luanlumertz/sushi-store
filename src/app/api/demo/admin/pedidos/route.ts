@@ -1,4 +1,4 @@
-import { getDemoAdminOrdersState } from "@/services/order";
+import { getDemoAdminOrdersState } from "@/services/admin-order";
 
 const headers = {
     "Cache-Control": "private, no-store",

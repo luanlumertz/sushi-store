@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
 import { formatCurrency } from "@/lib/format-currency";
-import { getDemoAdminOrders } from "@/services/order";
+import { getDemoAdminOrders } from "@/services/admin-order";
 import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status";
 import { OrdersListRefresh } from "@/components/demo/orders-list-refresh";
 

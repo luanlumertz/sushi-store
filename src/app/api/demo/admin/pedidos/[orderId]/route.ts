@@ -1,4 +1,4 @@
-import { getDemoAdminOrderById } from "@/services/order";
+import { getDemoAdminOrderState } from "@/services/admin-order";
 
 type Context = {
     params: Promise<{ orderId: string }>;
@@ -12,7 +12,7 @@ export async function GET(_request: Request, { params }: Context) {
     const { orderId } = await params;
 
     try {
-        const order = await getDemoAdminOrderById(orderId);
+        const order = await getDemoAdminOrderState(orderId);
 
         if (!order) {
             return Response.json({ message: "Pedido não encontrado." }, { status: 404, headers });
@@ -24,7 +24,7 @@ export async function GET(_request: Request, { params }: Context) {
                 status: order.status,
                 paymentStatus: order.paymentStatus,
                 version: order.version,
-                updatedAt: order.updatedAt.toISOString(),
+                updatedAt: order.updatedAt,
             },
             { headers },
         );
