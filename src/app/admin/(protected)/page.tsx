@@ -13,9 +13,14 @@ export default async function StoreAdminPage() {
             <p className="text-muted-foreground">
                 Este é o acesso administrativo da Loja. As compras reais permanecem desabilitadas.
             </p>
-            <Link href="/admin/produtos" className="inline-block underline">
-                Gerenciar produtos da Loja
-            </Link>
+            <div className="flex flex-wrap gap-4">
+                <Link href="/admin/produtos" className="underline">
+                    Gerenciar produtos da Loja
+                </Link>
+                <Link href="/admin/configuracoes" className="underline">
+                    Configurações da Loja
+                </Link>
+            </div>
         </main>
     );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { updateDemoStoreSettingsAction } from "@/app/actions/demo-store-settings";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -10,10 +10,12 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 type Props = {
-    settings: StoreSettingsInput & { contextId: string };
+    settings: StoreSettingsInput;
+    saveAction: (data: StoreSettingsInput) => Promise<void>;
 };
 
-export function StoreSettingsForm({ settings }: Props) {
+export function StoreSettingsForm({ settings, saveAction }: Props) {
+    const router = useRouter();
     const form = useForm<StoreSettingsInput>({
         resolver: zodResolver(storeSettingsInputSchema),
         defaultValues: {
@@ -24,10 +26,11 @@ export function StoreSettingsForm({ settings }: Props) {
 
     async function onSubmit(values: StoreSettingsInput) {
         try {
-            await updateDemoStoreSettingsAction(settings.contextId, values);
+            await saveAction(values);
 
             form.reset(values);
             toast.success("Configurações atualizadas.");
+            router.refresh();
         } catch {
             toast.error("Não foi possível salvar. Atualize a página e tente novamente.");
         }
