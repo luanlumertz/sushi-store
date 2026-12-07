@@ -62,7 +62,7 @@ export async function searchAddressLocations(input: unknown) {
     try {
         const response = await fetch(url, {
             cache: "no-store",
-            signal: AbortSignal.timeout(10000),
+            signal: AbortSignal.timeout(20000),
         });
 
         if (!response.ok) {
