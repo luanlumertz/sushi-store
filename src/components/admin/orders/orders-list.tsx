@@ -67,10 +67,10 @@ export function AdminOrdersList({ mode, contextId, orders, filters }: Props) {
                 />
 
                 <Link
-                    href={isStore ? "/admin" : "/demo"}
+                    href={isStore ? "/admin" : "/demo/admin"}
                     className="inline-block text-sm underline"
                 >
-                    {isStore ? "Voltar para a administração" : "Voltar para a Demo"}
+                    Voltar para a administração
                 </Link>
             </header>
 

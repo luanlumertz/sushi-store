@@ -1,10 +1,13 @@
 import "server-only";
 
 import z from "zod";
-import { Prisma, type DemoSimulationMode } from "@/generated/prisma/client";
-import { STORE_CONTEXT_ID } from "@/data/store-context";
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
-import { getCurrentStoreAdmin } from "@/lib/store-admin-session";
+import { Prisma } from "@/generated/prisma/client";
+import {
+    buildAdminOrderWhere,
+    getDemoAdminOrderScope,
+    getStoreAdminOrderScope,
+    type AdminOrderScope,
+} from "@/lib/admin-order-scope";
 import { orderDetailsSelect } from "@/services/order-select";
 import { getNextOrderStatus } from "@/lib/order-transitions";
 import {
@@ -15,46 +18,6 @@ import {
     type AdminOrderFilters,
 } from "@/schemas/order";
 
-type AdminOrderScope =
-    | { type: "STORE"; contextId: string; adminId: string }
-    | { type: "DEMO"; contextId: string; sessionId: string; simulationMode: DemoSimulationMode };
-
-async function getDemoScope() {
-    const session = await getCurrentDemoSession();
-    return session
-        ? {
-              type: "DEMO" as const,
-              contextId: session.contextId,
-              sessionId: session.id,
-              simulationMode: session.simulationMode,
-          }
-        : null;
-}
-
-async function getStoreScope(): Promise<AdminOrderScope | null> {
-    const admin = await getCurrentStoreAdmin();
-    return admin ? { type: "STORE", contextId: STORE_CONTEXT_ID, adminId: admin.id } : null;
-}
-
-function adminOrderWhere(scope: AdminOrderScope, manualOnly = false): Prisma.OrderWhereInput {
-    return {
-        contextId: scope.contextId,
-        context:
-            scope.type === "STORE"
-                ? { type: "STORE", users: { some: { id: scope.adminId, role: "ADMIN" } } }
-                : {
-                      type: "DEMO",
-                      demoSession: {
-                          is: {
-                              id: scope.sessionId,
-                              expiresAt: { gt: new Date() },
-                              ...(manualOnly ? { simulationMode: "MANUAL" as const } : {}),
-                          },
-                      },
-                  },
-    };
-}
-
 function orderByIdWhere(
     scope: AdminOrderScope,
     orderId: string,
@@ -63,7 +26,7 @@ function orderByIdWhere(
     if (!id.success) return null;
     return {
         id_contextId: { id: id.data, contextId: scope.contextId },
-        AND: [adminOrderWhere(scope)],
+        AND: [buildAdminOrderWhere(scope)],
     };
 }
 
@@ -102,7 +65,7 @@ function adminOrdersWhere(
 
     return {
         AND: [
-            adminOrderWhere(scope),
+            buildAdminOrderWhere(scope),
             {
                 status: filters.status,
                 createdAt: from || until ? { gte: from, lt: until } : undefined,
@@ -149,43 +112,43 @@ async function readOrderState(scope: AdminOrderScope, orderId: string) {
 }
 
 export async function getDemoAdminOrders(filters: AdminOrderFilters = {}) {
-    const scope = await getDemoScope();
+    const scope = await getDemoAdminOrderScope();
     if (!scope) throw new Error("Nenhuma sessão Demo válida encontrada.");
     return readOrders(scope, filters);
 }
 
 export async function getDemoAdminOrderById(orderId: string) {
-    const scope = await getDemoScope();
+    const scope = await getDemoAdminOrderScope();
     return scope ? readOrder(scope, orderId) : null;
 }
 
 export async function getDemoAdminOrdersState(filters: AdminOrderFilters = {}) {
-    const scope = await getDemoScope();
+    const scope = await getDemoAdminOrderScope();
     return scope ? readOrdersState(scope, filters) : null;
 }
 
 export async function getDemoAdminOrderState(orderId: string) {
-    const scope = await getDemoScope();
+    const scope = await getDemoAdminOrderScope();
     return scope ? readOrderState(scope, orderId) : null;
 }
 
 export async function getStoreAdminOrders(filters: AdminOrderFilters = {}) {
-    const scope = await getStoreScope();
+    const scope = await getStoreAdminOrderScope();
     return scope ? readOrders(scope, filters) : null;
 }
 
 export async function getStoreAdminOrderById(orderId: string) {
-    const scope = await getStoreScope();
+    const scope = await getStoreAdminOrderScope();
     return scope ? readOrder(scope, orderId) : null;
 }
 
 export async function getStoreAdminOrdersState(filters: AdminOrderFilters = {}) {
-    const scope = await getStoreScope();
+    const scope = await getStoreAdminOrderScope();
     return scope ? readOrdersState(scope, filters) : null;
 }
 
 export async function getStoreAdminOrderState(orderId: string) {
-    const scope = await getStoreScope();
+    const scope = await getStoreAdminOrderScope();
     return scope ? readOrderState(scope, orderId) : null;
 }
 
@@ -198,7 +161,7 @@ async function applyOrderAdvance(
         where: {
             id_contextId: { id: data.orderId, contextId: scope.contextId },
             version: data.expectedVersion,
-            AND: [adminOrderWhere(scope, true)],
+            AND: [buildAdminOrderWhere(scope, true)],
         },
         select: {
             id: true,
@@ -239,7 +202,7 @@ async function applyOrderAdvance(
             paymentStatus: "PAID",
             fulfillmentType: order.fulfillmentType,
             cancellationRequests: { none: { status: "PENDING" } },
-            AND: [adminOrderWhere(scope, true)],
+            AND: [buildAdminOrderWhere(scope, true)],
         },
         data: {
             status: nextStatus,
@@ -291,7 +254,7 @@ async function advanceOrder(scope: AdminOrderScope, data: AdvanceOrderInput) {
 
 export async function advanceDemoOrder(input: unknown) {
     const data = advanceOrderInputSchema.parse(input);
-    const scope = await getDemoScope();
+    const scope = await getDemoAdminOrderScope();
     if (!scope || scope.contextId !== data.contextId) {
         throw new Error("A sessão Demo é inválida ou foi alterada.");
     }
@@ -303,7 +266,7 @@ export async function advanceDemoOrder(input: unknown) {
 
 export async function advanceStoreOrder(input: unknown) {
     const data = advanceStoreOrderInputSchema.parse(input);
-    const scope = await getStoreScope();
+    const scope = await getStoreAdminOrderScope();
     if (!scope) throw new Error("Acesso administrativo necessário.");
     return advanceOrder(scope, { ...data, contextId: scope.contextId });
 }
