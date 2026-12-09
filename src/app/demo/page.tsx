@@ -17,6 +17,8 @@ import { logoutDemoCustomerAction } from "@/app/actions/demo-auth";
 import { Button } from "@/components/ui/button";
 import { getLinkableDemoOrders } from "@/services/order-linking";
 import { RestaurantInformation } from "@/components/restaurant-information";
+import { DemoActiveOrders } from "@/components/demo/active-orders";
+import { getDemoActiveOrders } from "@/services/customer-orders";
 
 const Page = async () => {
     const session = await getCurrentDemoSession();
@@ -35,9 +37,11 @@ const Page = async () => {
             ? customerSession.user
             : null;
 
-    const linkableOrders = customer
-        ? await getLinkableDemoOrders(session.contextId, customer.id)
-        : [];
+    const [linkableOrders, activeOrders] = await Promise.all([
+        customer ? getLinkableDemoOrders(session.contextId, customer.id) : [],
+        getDemoActiveOrders(session.contextId, customer?.id),
+    ]);
+    if (activeOrders === null) redirect("/demo");
 
     return (
         <div className="w-full max-w-4xl mx-auto">
@@ -94,6 +98,12 @@ const Page = async () => {
                         </Link>
                     </p>
                 )}
+
+                <DemoActiveOrders
+                    contextId={session.contextId}
+                    userId={customer?.id}
+                    orders={activeOrders}
+                />
 
                 <div className="my-4 flex flex-wrap items-center gap-4">
                     <Link href="/" className="text-sm underline">

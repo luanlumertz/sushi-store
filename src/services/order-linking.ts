@@ -7,14 +7,7 @@ import {
     type DemoOrderAccess,
 } from "@/lib/demo-order-access";
 import { linkDemoOrdersInputSchema } from "@/schemas/order";
-
-const activeStatuses = [
-    "AWAITING_PAYMENT",
-    "RECEIVED",
-    "PREPARING",
-    "OUT_FOR_DELIVERY",
-    "READY_FOR_PICKUP",
-] as const;
+import { activeOrderStatuses } from "@/data/order-status";
 
 function buildLinkableOrdersWhere(
     access: DemoOrderAccess,
@@ -27,7 +20,7 @@ function buildLinkableOrdersWhere(
     return {
         userId: null,
         guestSessionId: access.guestSessionId,
-        status: { in: [...activeStatuses] },
+        status: { in: [...activeOrderStatuses] },
         context: {
             users: { some: { id: access.userId, role: "CUSTOMER" } },
         },
