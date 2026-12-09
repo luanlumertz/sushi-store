@@ -50,6 +50,11 @@ export const ordersListStateSchema = z.object({
     orders: z.array(orderTrackingStateSchema),
 });
 
+export const activeOrdersQuerySchema = z.object({
+    contextId: z.uuid(),
+    userId: z.uuid().optional(),
+});
+
 const orderFilterDateSchema = z.iso
     .date({ error: "Informe uma data válida no formato AAAA-MM-DD." })
     .refine((date) => !date.startsWith("0000-"), { error: "Informe um ano entre 0001 e 9999." });

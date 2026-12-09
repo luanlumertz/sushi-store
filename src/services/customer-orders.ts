@@ -3,6 +3,26 @@ import "server-only";
 import z from "zod";
 import { auth } from "@/auth";
 import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
+import type { Prisma } from "@/generated/prisma/client";
+import { activeOrderStatuses } from "@/data/order-status";
+import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/lib/demo-order-access";
+import { activeOrdersQuerySchema } from "@/schemas/order";
+
+const customerOrderListSelect = {
+    id: true,
+    restaurantName: true,
+    fulfillmentType: true,
+    status: true,
+    paymentStatus: true,
+    totalInCents: true,
+    createdAt: true,
+    updatedAt: true,
+    version: true,
+} satisfies Prisma.OrderSelect;
+
+export type CustomerOrderListItem = Prisma.OrderGetPayload<{
+    select: typeof customerOrderListSelect;
+}>;
 
 export async function getDemoCustomerOrders(expectedContextId: string, expectedUserId: string) {
     const contextId = z.uuid().parse(expectedContextId);
@@ -45,16 +65,30 @@ export async function getDemoCustomerOrders(expectedContextId: string, expectedU
             },
         },
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        select: {
-            id: true,
-            restaurantName: true,
-            fulfillmentType: true,
-            status: true,
-            paymentStatus: true,
-            totalInCents: true,
-            createdAt: true,
-            updatedAt: true,
-            version: true,
+        select: customerOrderListSelect,
+    });
+}
+
+export async function getDemoActiveOrders(expectedContextId: string, expectedUserId?: string) {
+    const data = activeOrdersQuerySchema.parse({
+        contextId: expectedContextId,
+        userId: expectedUserId,
+    });
+    const demoSession = await getCurrentDemoSession();
+    if (!demoSession || demoSession.contextId !== data.contextId) return null;
+
+    const access = await getDemoOrderAccess(data.contextId);
+    // Uma troca de conta deve atualizar a página, mesmo quando ambas as listas estão vazias.
+    if ((access?.userId ?? null) !== (data.userId ?? null)) return null;
+    if (!access) return [];
+
+    const { prisma } = await import("@/lib/prisma");
+    return prisma.order.findMany({
+        where: {
+            AND: [buildDemoOrderAccessWhere(access)],
+            status: { in: [...activeOrderStatuses] },
         },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        select: customerOrderListSelect,
     });
 }
