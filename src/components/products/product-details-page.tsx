@@ -23,11 +23,6 @@ export function ProductDetailsPage({ mode, product }: Props) {
                     <Link href={isDemo ? "/demo" : "/"} className="text-sm underline">
                         Voltar ao cardápio
                     </Link>
-                    <p className="text-sm text-muted-foreground">
-                        {isDemo
-                            ? "Modo Demo — produto e carrinho exclusivos desta sessão."
-                            : "Compras reais estão desabilitadas. Use a Demo para experimentar o checkout."}
-                    </p>
                     <div className="grid gap-6 sm:grid-cols-2">
                         <Image
                             src={product.image}

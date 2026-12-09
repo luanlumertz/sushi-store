@@ -4,8 +4,6 @@ import { Header } from "@/components/header";
 import { TabsSkeleton } from "@/components/products/skeleton";
 import { ProductsTab } from "@/components/products/tab";
 import { Suspense } from "react";
-import { startDemoSession } from "@/app/actions/demo-session";
-import { Button } from "@/components/ui/button";
 import { RestaurantInformation } from "@/components/restaurant-information";
 import { getStoreSettings } from "@/services/store-settings";
 import { connection } from "next/server";
@@ -31,13 +29,6 @@ const Page = () => {
                 >
                     <StoreInformation />
                 </Suspense>
-                <p className="px-4 pb-3 text-sm text-muted-foreground">
-                    Compras reais estão desabilitadas. Use a demonstração para experimentar um
-                    pedido.
-                </p>
-                <form className="ml-4 mb-4" action={startDemoSession}>
-                    <Button type={"submit"}>Entrar na demonstração</Button>
-                </form>
                 <div className="mx-4">
                     <Suspense fallback={<TabsSkeleton />}>
                         <ProductsTab mode="STORE" contextId={STORE_CONTEXT_ID} />

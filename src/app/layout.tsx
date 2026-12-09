@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { ContextStoreRegistryProvider } from "@/components/context-store-registry-provider";
+import { EnvironmentNavigation } from "@/components/environment-navigation";
+import { Suspense } from "react";
 
 const fontSans = FontSans({
     subsets: ["latin"],
@@ -30,7 +32,12 @@ export default function RootLayout({
                 )}
             >
                 <ThemeProvider>
-                    <ContextStoreRegistryProvider>{children}</ContextStoreRegistryProvider>
+                    <ContextStoreRegistryProvider>
+                        <Suspense fallback={null}>
+                            <EnvironmentNavigation />
+                        </Suspense>
+                        {children}
+                    </ContextStoreRegistryProvider>
                     <Toaster />
                 </ThemeProvider>
             </body>

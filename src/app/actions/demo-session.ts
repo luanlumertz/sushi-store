@@ -8,18 +8,21 @@ import { redirect } from "next/navigation";
 
 const DEMO_SESSION_DURATION_MS = 24 * 60 * 60 * 1000; // 24 horas
 
-export async function startDemoSession(): Promise<void> {
-    const currentDemoSession = await getCurrentDemoSession();
+export async function startDemoSession(): Promise<{ ok: boolean }> {
+    try {
+        const currentDemoSession = await getCurrentDemoSession();
 
-    if (!currentDemoSession) {
-        const expiresAt = new Date(Date.now() + DEMO_SESSION_DURATION_MS);
+        if (!currentDemoSession) {
+            const expiresAt = new Date(Date.now() + DEMO_SESSION_DURATION_MS);
 
-        const createdDemoSession = await createDemoSession(expiresAt);
+            const createdDemoSession = await createDemoSession(expiresAt);
 
-        await setDemoSessionCookie(createdDemoSession.token, createdDemoSession.expiresAt);
+            await setDemoSessionCookie(createdDemoSession.token, createdDemoSession.expiresAt);
+        }
+        return { ok: true };
+    } catch {
+        return { ok: false };
     }
-
-    redirect("/demo");
 }
 
 export async function restoreDemoSession(): Promise<void> {
