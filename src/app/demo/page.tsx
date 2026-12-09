@@ -104,6 +104,10 @@ const Page = async () => {
                         Gerenciar produtos
                     </Link>
 
+                    <Link href="/demo/admin" className="text-sm underline">
+                        Painel administrativo
+                    </Link>
+
                     <Link href="/demo/admin/configuracoes" className="text-sm underline">
                         Configurações da Demo
                     </Link>

@@ -16,7 +16,7 @@ export default async function StoreAdminLayout({ children }: { children: ReactNo
                     className="flex flex-wrap items-center gap-4"
                 >
                     <Link href="/admin" className="underline">
-                        Início
+                        Dashboard
                     </Link>
                     <Link href="/admin/produtos" className="underline">
                         Produtos
