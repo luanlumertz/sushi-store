@@ -130,7 +130,7 @@ const Page = async () => {
                 </div>
 
                 <Suspense fallback={<TabsSkeleton />}>
-                    <ProductsTab mode="DEMO" />
+                    <ProductsTab mode="DEMO" contextId={settings.contextId} />
                 </Suspense>
                 <Footer />
             </ContextStoresProvider>
