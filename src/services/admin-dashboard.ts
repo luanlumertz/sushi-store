@@ -12,11 +12,17 @@ import type { AdminDashboardState } from "@/schemas/admin-dashboard";
 async function readDashboard(scope: AdminOrderScope): Promise<AdminDashboardState> {
     const { prisma } = await import("@/lib/prisma");
     const where = buildAdminOrderWhere(scope);
+    const groupedOrders = prisma.order.groupBy({
+        by: ["status"],
+        where,
+        orderBy: { status: "asc" },
+        _count: { _all: true },
+    });
 
     // As duas contagens usam a mesma visão dos dados, mesmo se um pedido mudar durante a consulta.
     const [groups, pendingCancellationRequests] = await prisma.$transaction(
         [
-            prisma.order.groupBy({ by: ["status"], where, _count: { _all: true } }),
+            groupedOrders,
             prisma.orderCancellationRequest.count({
                 where: { contextId: scope.contextId, status: "PENDING", order: where },
             }),
