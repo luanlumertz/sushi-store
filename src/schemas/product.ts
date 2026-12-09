@@ -44,3 +44,20 @@ export const adminProductFiltersSchema = z.object({
 
 export type AdminProductFilters = z.infer<typeof adminProductFiltersSchema>;
 export type ProductInput = z.infer<typeof productInputSchema>;
+
+export const productQuantitySchema = z
+    .number({ error: "Informe uma quantidade válida." })
+    .int({ error: "Informe uma quantidade inteira." })
+    .positive({ error: "A quantidade deve ser maior que zero." });
+
+export const productCartInputSchema = z.object({
+    productId: z.uuid({ error: "Produto inválido." }),
+    quantity: productQuantitySchema,
+});
+
+export const demoProductCartInputSchema = productCartInputSchema.extend({
+    contextId: z.uuid({ error: "Contexto inválido." }),
+});
+
+export type ProductCartInput = z.infer<typeof productCartInputSchema>;
+export type DemoProductCartInput = z.infer<typeof demoProductCartInputSchema>;

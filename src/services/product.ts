@@ -1,7 +1,7 @@
 import "server-only";
 
 import z from "zod";
-import type { Product } from "@/types/product";
+import type { Product, ProductDetails } from "@/types/product";
 import { ProductStatus, type Prisma } from "@/generated/prisma/client";
 import { STORE_CONTEXT_ID } from "@/data/store-context";
 import { requireStoreAdmin } from "@/lib/store-admin-session";
@@ -10,68 +10,75 @@ import {
     AdminProductFilters,
     adminProductFiltersSchema,
     productInputSchema,
+    productCartInputSchema,
+    demoProductCartInputSchema,
+    type ProductCartInput,
 } from "@/schemas/product";
 
-async function getPublishedProducts(where: Prisma.ProductWhereInput): Promise<Product[]> {
-    // Adia a criação do Client para não exigir DATABASE_URL ao carregar o módulo.
-    const { prisma } = await import("@/lib/prisma");
+const catalogProductSelect = {
+    id: true,
+    name: true,
+    image: true,
+    priceInCents: true,
+    category: { select: { slug: true } },
+} satisfies Prisma.ProductSelect;
 
-    const products = await prisma.product.findMany({
-        where: {
-            ...where,
-            status: "PUBLISHED",
-            isAvailable: true,
-        },
-        select: {
-            id: true,
-            name: true,
-            image: true,
-            priceInCents: true,
-            category: {
-                select: { slug: true },
-            },
-        },
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    });
-
-    return products.map((product) => ({
+function toCartProduct(
+    product: Prisma.ProductGetPayload<{ select: typeof catalogProductSelect }>,
+): Product {
+    return {
         id: product.id,
         category: product.category.slug,
         name: product.name,
         image: product.image,
         priceInCents: product.priceInCents,
-    }));
+    };
+}
+
+function getStoreCatalogScope(): ProductScope {
+    return { contextId: STORE_CONTEXT_ID, type: "STORE", restriction: {} };
+}
+
+async function getPublishedProducts(scope: ProductScope): Promise<Product[]> {
+    // Adia a criação do Client para não exigir DATABASE_URL ao carregar o módulo.
+    const { prisma } = await import("@/lib/prisma");
+
+    const products = await prisma.product.findMany({
+        where: {
+            ...productScopeWhere(scope),
+            status: "PUBLISHED",
+            isAvailable: true,
+        },
+        select: catalogProductSelect,
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    });
+
+    return products.map(toCartProduct);
 }
 
 export async function getStoreProducts(): Promise<Product[]> {
-    return getPublishedProducts({
-        contextId: STORE_CONTEXT_ID,
-        context: { type: "STORE" },
-    });
+    return getPublishedProducts(getStoreCatalogScope());
 }
 
-export async function getDemoProducts(): Promise<Product[]> {
-    const session = await getCurrentDemoSession();
-
-    if (!session) {
-        throw new Error("Nenhuma sessão Demo válida encontrada.");
-    }
-
-    return getPublishedProducts({
-        contextId: session.contextId,
-        context: { type: "DEMO" },
-    });
+export async function getDemoProducts(expectedContextId?: string): Promise<Product[]> {
+    return getPublishedProducts(await getDemoProductScope(expectedContextId));
 }
 
-type AdminProductScope = {
+type ProductScope = {
     contextId: string;
     type: "STORE" | "DEMO";
     restriction: Pick<Prisma.DataContextWhereInput, "users" | "demoSession">;
 };
 
-async function getDemoProductScope(): Promise<AdminProductScope> {
+async function getDemoProductScope(expectedContextId?: string): Promise<ProductScope> {
     const session = await getCurrentDemoSession();
     if (!session) throw new Error("Nenhuma sessão Demo válida encontrada.");
+    if (
+        expectedContextId !== undefined &&
+        session.contextId !== z.uuid().parse(expectedContextId)
+    ) {
+        throw new Error("A demonstração mudou. Atualize a página antes de continuar.");
+    }
     return {
         contextId: session.contextId,
         type: "DEMO",
@@ -79,7 +86,7 @@ async function getDemoProductScope(): Promise<AdminProductScope> {
     };
 }
 
-async function getStoreProductScope(): Promise<AdminProductScope> {
+async function getStoreProductScope(): Promise<ProductScope> {
     const admin = await requireStoreAdmin();
     return {
         contextId: STORE_CONTEXT_ID,
@@ -89,11 +96,73 @@ async function getStoreProductScope(): Promise<AdminProductScope> {
 }
 
 // O escopo é obtido no servidor e aplicado também ao consultar ou alterar um ID recebido do cliente.
-function productScopeWhere(scope: AdminProductScope): Prisma.ProductWhereInput {
+function productScopeWhere(scope: ProductScope): Prisma.ProductWhereInput {
     return {
         contextId: scope.contextId,
         context: { type: scope.type, ...scope.restriction },
     };
+}
+
+async function readProductDetails(
+    scope: ProductScope,
+    productId: string,
+): Promise<ProductDetails | null> {
+    const id = z.uuid().safeParse(productId);
+    if (!id.success) return null;
+    const { prisma } = await import("@/lib/prisma");
+    const product = await prisma.product.findFirst({
+        where: { ...productScopeWhere(scope), id: id.data, status: "PUBLISHED" },
+        select: {
+            ...catalogProductSelect,
+            contextId: true,
+            description: true,
+            isAvailable: true,
+            category: { select: { slug: true, name: true } },
+        },
+    });
+    return product
+        ? {
+              ...toCartProduct(product),
+              contextId: product.contextId,
+              description: product.description,
+              isAvailable: product.isAvailable,
+              categoryName: product.category.name,
+          }
+        : null;
+}
+
+async function readProductForCart(scope: ProductScope, input: ProductCartInput): Promise<Product> {
+    const product = await readProductDetails(scope, input.productId);
+    if (!product || !product.isAvailable || product.priceInCents <= 0) {
+        throw new Error("O produto não está mais disponível. Atualize o cardápio.");
+    }
+    if (!Number.isSafeInteger(product.priceInCents * input.quantity)) {
+        throw new Error("Escolha uma quantidade menor para adicionar ao carrinho.");
+    }
+    return {
+        id: product.id,
+        category: product.category,
+        name: product.name,
+        image: product.image,
+        priceInCents: product.priceInCents,
+    };
+}
+
+export async function getStoreProductDetails(productId: string) {
+    return readProductDetails(getStoreCatalogScope(), productId);
+}
+
+export async function getDemoProductDetails(productId: string, expectedContextId: string) {
+    return readProductDetails(await getDemoProductScope(expectedContextId), productId);
+}
+
+export async function getStoreProductForCart(input: unknown) {
+    return readProductForCart(getStoreCatalogScope(), productCartInputSchema.parse(input));
+}
+
+export async function getDemoProductForCart(input: unknown) {
+    const data = demoProductCartInputSchema.parse(input);
+    return readProductForCart(await getDemoProductScope(data.contextId), data);
 }
 
 const adminProductSelect = {
@@ -109,7 +178,7 @@ const adminProductSelect = {
 
 export type AdminProduct = Prisma.ProductGetPayload<{ select: typeof adminProductSelect }>;
 
-async function getAdminProducts(scope: AdminProductScope, filters: AdminProductFilters) {
+async function getAdminProducts(scope: ProductScope, filters: AdminProductFilters) {
     const input = adminProductFiltersSchema.parse(filters);
     const { prisma } = await import("@/lib/prisma");
     return prisma.product.findMany({
@@ -125,7 +194,7 @@ async function getAdminProducts(scope: AdminProductScope, filters: AdminProductF
     });
 }
 
-async function getAdminProductById(scope: AdminProductScope, productId: string) {
+async function getAdminProductById(scope: ProductScope, productId: string) {
     const id = z.uuid().safeParse(productId);
     if (!id.success) return null;
     const { prisma } = await import("@/lib/prisma");
@@ -139,7 +208,7 @@ const productAvailabilitySchema = z.object({ productId: z.uuid(), isAvailable: z
 const productStatusSchema = z.object({ productId: z.uuid(), status: z.enum(ProductStatus) });
 
 async function setProductAvailability(
-    scope: AdminProductScope,
+    scope: ProductScope,
     productId: string,
     isAvailable: boolean,
 ) {
@@ -153,11 +222,7 @@ async function setProductAvailability(
         throw new Error("Não foi possível alterar a disponibilidade deste produto.");
 }
 
-async function setProductStatus(
-    scope: AdminProductScope,
-    productId: string,
-    status: ProductStatus,
-) {
+async function setProductStatus(scope: ProductScope, productId: string, status: ProductStatus) {
     const input = productStatusSchema.parse({ productId, status });
     const { prisma } = await import("@/lib/prisma");
     const result = await prisma.product.updateMany({
@@ -177,7 +242,7 @@ async function requireCategory(categoryId: string) {
     return category;
 }
 
-async function createProduct(scope: AdminProductScope, data: unknown): Promise<{ id: string }> {
+async function createProduct(scope: ProductScope, data: unknown): Promise<{ id: string }> {
     const input = productInputSchema.parse(data);
     const category = await requireCategory(input.categoryId);
     const { prisma } = await import("@/lib/prisma");
@@ -201,11 +266,7 @@ async function createProduct(scope: AdminProductScope, data: unknown): Promise<{
     });
 }
 
-async function updateProduct(
-    scope: AdminProductScope,
-    productId: string,
-    data: unknown,
-): Promise<void> {
+async function updateProduct(scope: ProductScope, productId: string, data: unknown): Promise<void> {
     const id = z.uuid().parse(productId);
     const input = productInputSchema.parse(data);
     const category = await requireCategory(input.categoryId);

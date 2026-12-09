@@ -5,3 +5,10 @@ export type Product = {
     name: string;
     image: string;
 };
+
+export type ProductDetails = Product & {
+    contextId: string;
+    description: string;
+    categoryName: string;
+    isAvailable: boolean;
+};
