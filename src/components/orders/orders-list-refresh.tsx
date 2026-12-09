@@ -28,13 +28,13 @@ export function OrdersListRefresh({ initialState, endpoint }: Props) {
         endpoint,
         getSignature,
         parse: (value) => ordersListStateSchema.parse(value),
-        errorMessage: "N?o foi poss?vel consultar os pedidos.",
+        errorMessage: "Não foi possível consultar os pedidos.",
     });
     return (
         <p role="status" className="text-xs text-muted-foreground">
             {error
-                ? "N?o foi poss?vel atualizar a lista agora. Os dados podem estar desatualizados."
-                : "A lista de pedidos ? atualizada periodicamente."}
+                ? "Não foi possível atualizar a lista agora. Os dados podem estar desatualizados."
+                : "A lista de pedidos é atualizada periodicamente."}
         </p>
     );
 }
