@@ -37,6 +37,9 @@ export default async function DemoAdminLayout({ children }: Props) {
                     <Link href="/demo/admin/configuracoes" className="underline">
                         Configurações
                     </Link>
+                    <Link href="/demo/admin/cancelamentos" className="underline">
+                        Cancelamentos
+                    </Link>
                     <Link href="/demo" className="underline">
                         Ver Demo
                     </Link>

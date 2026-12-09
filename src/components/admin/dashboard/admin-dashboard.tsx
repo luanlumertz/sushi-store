@@ -21,6 +21,9 @@ export function AdminDashboard({ mode, initialState }: Props) {
                         : "Os pedidos e os indicadores são fictícios e exclusivos desta sessão."}
                 </p>
                 <nav aria-label="Atalhos administrativos" className="flex flex-wrap gap-4 text-sm">
+                    <Link href={`${basePath}/cancelamentos`} className="underline">
+                        Consultar cancelamentos
+                    </Link>
                     <Link href={`${basePath}/pedidos`} className="underline">
                         Consultar pedidos
                     </Link>
