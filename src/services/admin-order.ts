@@ -1,19 +1,32 @@
 import "server-only";
 
 import z from "zod";
-import type { Prisma } from "@/generated/prisma/client";
+import { Prisma, type DemoSimulationMode } from "@/generated/prisma/client";
 import { STORE_CONTEXT_ID } from "@/data/store-context";
 import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
 import { getCurrentStoreAdmin } from "@/lib/store-admin-session";
 import { orderDetailsSelect } from "@/services/order-select";
+import { getNextOrderStatus } from "@/lib/order-transitions";
+import {
+    advanceOrderInputSchema,
+    advanceStoreOrderInputSchema,
+    type AdvanceOrderInput,
+} from "@/schemas/order";
 
 type AdminOrderScope =
     | { type: "STORE"; contextId: string; adminId: string }
-    | { type: "DEMO"; contextId: string; sessionId: string };
+    | { type: "DEMO"; contextId: string; sessionId: string; simulationMode: DemoSimulationMode };
 
-async function getDemoScope(): Promise<AdminOrderScope | null> {
+async function getDemoScope() {
     const session = await getCurrentDemoSession();
-    return session ? { type: "DEMO", contextId: session.contextId, sessionId: session.id } : null;
+    return session
+        ? {
+              type: "DEMO" as const,
+              contextId: session.contextId,
+              sessionId: session.id,
+              simulationMode: session.simulationMode,
+          }
+        : null;
 }
 
 async function getStoreScope(): Promise<AdminOrderScope | null> {
@@ -21,7 +34,7 @@ async function getStoreScope(): Promise<AdminOrderScope | null> {
     return admin ? { type: "STORE", contextId: STORE_CONTEXT_ID, adminId: admin.id } : null;
 }
 
-function adminOrderWhere(scope: AdminOrderScope): Prisma.OrderWhereInput {
+function adminOrderWhere(scope: AdminOrderScope, manualOnly = false): Prisma.OrderWhereInput {
     return {
         contextId: scope.contextId,
         context:
@@ -29,7 +42,13 @@ function adminOrderWhere(scope: AdminOrderScope): Prisma.OrderWhereInput {
                 ? { type: "STORE", users: { some: { id: scope.adminId, role: "ADMIN" } } }
                 : {
                       type: "DEMO",
-                      demoSession: { is: { id: scope.sessionId, expiresAt: { gt: new Date() } } },
+                      demoSession: {
+                          is: {
+                              id: scope.sessionId,
+                              expiresAt: { gt: new Date() },
+                              ...(manualOnly ? { simulationMode: "MANUAL" as const } : {}),
+                          },
+                      },
                   },
     };
 }
@@ -144,4 +163,123 @@ export async function getStoreAdminOrdersState() {
 export async function getStoreAdminOrderState(orderId: string) {
     const scope = await getStoreScope();
     return scope ? readOrderState(scope, orderId) : null;
+}
+
+async function applyOrderAdvance(
+    tx: Prisma.TransactionClient,
+    scope: AdminOrderScope,
+    data: AdvanceOrderInput,
+) {
+    const order = await tx.order.findUnique({
+        where: {
+            id_contextId: { id: data.orderId, contextId: scope.contextId },
+            version: data.expectedVersion,
+            AND: [adminOrderWhere(scope, true)],
+        },
+        select: {
+            id: true,
+            contextId: true,
+            version: true,
+            status: true,
+            paymentStatus: true,
+            fulfillmentType: true,
+            cancellationRequests: {
+                where: { status: "PENDING" },
+                take: 1,
+                select: { id: true },
+            },
+        },
+    });
+
+    if (!order) {
+        throw new Error("O pedido não foi encontrado ou mudou. Atualize os detalhes.");
+    }
+
+    if (order.cancellationRequests.length > 0) {
+        throw new Error(
+            "Existe uma solicitação de cancelamento pendente. Resolva-a antes de avançar o pedido.",
+        );
+    }
+
+    const nextStatus = getNextOrderStatus(order);
+    if (!nextStatus) {
+        throw new Error("A situação atual do pedido não permite avançar.");
+    }
+
+    // A versão e as restrições são conferidas novamente na escrita; telas antigas não avançam duas vezes.
+    return tx.order.update({
+        where: {
+            id_contextId: { id: order.id, contextId: scope.contextId },
+            version: data.expectedVersion,
+            status: order.status,
+            paymentStatus: "PAID",
+            fulfillmentType: order.fulfillmentType,
+            cancellationRequests: { none: { status: "PENDING" } },
+            AND: [adminOrderWhere(scope, true)],
+        },
+        data: {
+            status: nextStatus,
+            nextSimulationAt: null,
+            version: { increment: 1 },
+            statusHistory: {
+                create: {
+                    orderVersion: order.version + 1,
+                    fromStatus: order.status,
+                    toStatus: nextStatus,
+                    source: "ADMIN",
+                },
+            },
+        },
+        select: {
+            id: true,
+            contextId: true,
+            status: true,
+            paymentStatus: true,
+            version: true,
+            updatedAt: true,
+        },
+    });
+}
+
+async function advanceOrder(scope: AdminOrderScope, data: AdvanceOrderInput) {
+    const { prisma } = await import("@/lib/prisma");
+    const maxAttempts = 3;
+
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        try {
+            return await prisma.$transaction((tx) => applyOrderAdvance(tx, scope, data), {
+                isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+            });
+        } catch (error) {
+            if (
+                error instanceof Prisma.PrismaClientKnownRequestError &&
+                error.code === "P2034" &&
+                attempt < maxAttempts - 1
+            ) {
+                continue;
+            }
+            throw error;
+        }
+    }
+
+    throw new Error("Não foi possível avançar o pedido.");
+}
+
+export async function advanceDemoOrder(input: unknown) {
+    const data = advanceOrderInputSchema.parse(input);
+    const scope = await getDemoScope();
+    if (!scope || scope.contextId !== data.contextId) {
+        throw new Error("A sessão Demo é inválida ou foi alterada.");
+    }
+    if (scope.simulationMode !== "MANUAL") {
+        throw new Error("Pause a simulação automática antes de avançar o pedido manualmente.");
+    }
+    return advanceOrder(scope, data);
+}
+
+export async function advanceStoreOrder(input: unknown) {
+    const data = advanceStoreOrderInputSchema.parse(input);
+    const scope = await getStoreScope();
+    if (!scope) throw new Error("Acesso administrativo necessário.");
+    return advanceOrder(scope, { ...data, contextId: scope.contextId });
 }

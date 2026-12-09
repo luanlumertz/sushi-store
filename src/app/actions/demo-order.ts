@@ -1,11 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { advanceDemoOrder, createDemoOrder } from "@/services/order";
+import { createDemoOrder } from "@/services/order";
+import { advanceDemoOrder } from "@/services/admin-order";
 import { cancelUnpaidDemoOrder } from "@/services/order-cancellation";
 import { linkDemoOrdersToCustomer } from "@/services/order-linking";
 import type {
-    AdvanceDemoOrderInput,
+    AdvanceOrderInput,
     CancelUnpaidDemoOrderInput,
     CreateOrderInput,
     DecideDemoOrderCancellationInput,
@@ -37,7 +38,7 @@ export async function createDemoOrderAction(input: CreateOrderInput) {
     return order;
 }
 
-export async function advanceDemoOrderAction(input: AdvanceDemoOrderInput): Promise<void> {
+export async function advanceDemoOrderAction(input: AdvanceOrderInput): Promise<void> {
     const order = await advanceDemoOrder(input);
 
     revalidatePath("/demo/admin/pedidos");

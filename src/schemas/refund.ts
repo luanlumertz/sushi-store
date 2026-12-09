@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { advanceDemoOrderInputSchema } from "@/schemas/order";
+import { advanceOrderInputSchema } from "@/schemas/order";
 
 export const refundMetadataSchema = z
     .object({
@@ -20,7 +20,7 @@ export const stripeRefundParamsSchema = z
     })
     .strict();
 
-export const resumeDemoRefundInputSchema = advanceDemoOrderInputSchema.extend({
+export const resumeDemoRefundInputSchema = advanceOrderInputSchema.extend({
     refundId: z.uuid({
         error: "Tentativa de reembolso inválida.",
     }),

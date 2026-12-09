@@ -4,17 +4,19 @@ import { useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { advanceDemoOrderAction } from "@/app/actions/demo-order";
+import { advanceStoreOrderAction } from "@/app/actions/store-order";
 import { Button } from "@/components/ui/button";
 import { orderStatusLabels } from "@/data/order-status";
 import type { OrderStatus } from "@/generated/prisma/client";
-import type { AdvanceDemoOrderInput } from "@/schemas/order";
+import type { AdvanceOrderInput } from "@/schemas/order";
 
 type Props = {
-    input: AdvanceDemoOrderInput;
+    mode: "STORE" | "DEMO";
+    input: AdvanceOrderInput;
     nextStatus: OrderStatus;
 };
 
-export function AdvanceOrderButton({ input, nextStatus }: Props) {
+export function AdvanceOrderButton({ mode, input, nextStatus }: Props) {
     const router = useRouter();
     const submitting = useRef(false);
     const [isPending, startTransition] = useTransition();
@@ -28,7 +30,14 @@ export function AdvanceOrderButton({ input, nextStatus }: Props) {
 
         startTransition(async () => {
             try {
-                await advanceDemoOrderAction(input);
+                if (mode === "STORE") {
+                    await advanceStoreOrderAction({
+                        orderId: input.orderId,
+                        expectedVersion: input.expectedVersion,
+                    });
+                } else {
+                    await advanceDemoOrderAction(input);
+                }
 
                 toast.success("Estado do pedido atualizado.");
             } catch {
