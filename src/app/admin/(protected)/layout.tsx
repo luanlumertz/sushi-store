@@ -27,6 +27,9 @@ export default async function StoreAdminLayout({ children }: { children: ReactNo
                     <Link href="/admin/configuracoes" className="underline">
                         Configurações
                     </Link>
+                    <Link href="/admin/cancelamentos" className="underline">
+                        Cancelamentos
+                    </Link>
                     <Link href="/" className="underline">
                         Ver Loja
                     </Link>

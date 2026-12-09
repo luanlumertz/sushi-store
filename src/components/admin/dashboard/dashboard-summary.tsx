@@ -66,7 +66,12 @@ export function DashboardSummary({ mode, initialState }: Props) {
         {
             label: "Cancelamentos pendentes",
             value: state.pendingCancellationRequests,
-            links: [{ label: "Consultar solicitações nos pedidos", href: ordersPath }],
+            links: [
+                {
+                    label: "Ver cancelamentos pendentes",
+                    href: `${basePath}/cancelamentos?status=PENDING`,
+                },
+            ],
         },
     ];
 
