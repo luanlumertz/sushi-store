@@ -19,7 +19,7 @@ const Page = () => {
     return (
         <div className="w-full max-w-4xl mx-auto">
             <ContextStoresProvider contextKey="STORE">
-                <Header checkoutEnabled={false} />
+                <Header />
                 <Suspense
                     fallback={
                         <p className="px-4 py-3 text-sm text-muted-foreground" role="status">

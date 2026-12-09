@@ -46,7 +46,7 @@ const Page = async () => {
     return (
         <div className="w-full max-w-4xl mx-auto">
             <ContextStoresProvider contextKey={`DEMO:${settings.contextId}`}>
-                <Header checkoutEnabled={false} cartAction={<DemoCartReview />} />
+                <Header cartAction={<DemoCartReview />} />
 
                 <RestaurantInformation settings={settings} />
 

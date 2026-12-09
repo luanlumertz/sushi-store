@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { Logo } from "@/components/logo";
 import type { ReactNode } from "react";
 
-// Alteração feita pelo copilot para solucionar erros de Hydratation
+// Esses controles usam o estado do navegador e são carregados apenas no cliente.
 const ThemeToggle = dynamic(
     () => import("@/components/theme-toggle").then((mod) => mod.ThemeToggle),
     {
@@ -18,14 +18,12 @@ const CartSidebar = dynamic(
         ssr: false,
     },
 );
-// Fim das alterações do copilot.
 
 type Props = {
-    checkoutEnabled: boolean;
     cartAction?: ReactNode;
 };
 
-export const Header = ({ checkoutEnabled, cartAction }: Props) => {
+export const Header = ({ cartAction }: Props) => {
     return (
         <header className="flex justify-between items-center p-4">
             <div className="flex items-center gap-3">
@@ -33,8 +31,7 @@ export const Header = ({ checkoutEnabled, cartAction }: Props) => {
             </div>
             <div className="flex items-center gap-3">
                 <ThemeToggle />
-                {/* É responsável por mostrar o menu lateral qunado clicado em carrinho */}
-                <CartSidebar checkoutEnabled={checkoutEnabled} cartAction={cartAction} />
+                <CartSidebar cartAction={cartAction} />
             </div>
         </header>
     );

@@ -15,10 +15,7 @@ export function ProductDetailsPage({ mode, product }: Props) {
     return (
         <div className="mx-auto w-full max-w-4xl">
             <ContextStoresProvider contextKey={isDemo ? `DEMO:${product.contextId}` : "STORE"}>
-                <Header
-                    checkoutEnabled={false}
-                    cartAction={isDemo ? <DemoCartReview /> : undefined}
-                />
+                <Header cartAction={isDemo ? <DemoCartReview /> : undefined} />
                 <main className="space-y-6 px-4 py-8">
                     <Link href={isDemo ? "/demo" : "/"} className="text-sm underline">
                         Voltar ao cardápio
