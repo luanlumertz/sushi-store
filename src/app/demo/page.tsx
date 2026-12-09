@@ -50,25 +50,13 @@ const Page = async () => {
 
                 <RestaurantInformation settings={settings} />
 
-                <p className="text-sm text-muted-foreground">
-                    Modo Demo — catálogo e carrinho exclusivos desta sessão.
-                </p>
-
                 <section
                     aria-label="Conta do cliente"
                     className="my-4 flex flex-wrap items-center gap-4"
                 >
-                    <Link href="/demo/pedidos" className="text-sm underline">
-                        Meus pedidos
-                    </Link>
-
                     {customer ? (
                         <>
                             <p>Olá, {customer.name ?? "cliente"}.</p>
-
-                            <Link href="/demo/conta" className="text-sm underline">
-                                Minha conta
-                            </Link>
 
                             <form action={logoutDemoCustomerAction.bind(null, session.contextId)}>
                                 <Button type="submit" variant="outline">
@@ -106,26 +94,6 @@ const Page = async () => {
                 />
 
                 <div className="my-4 flex flex-wrap items-center gap-4">
-                    <Link href="/" className="text-sm underline">
-                        Voltar para a Loja
-                    </Link>
-
-                    <Link href="/demo/admin/produtos" className="text-sm underline">
-                        Gerenciar produtos
-                    </Link>
-
-                    <Link href="/demo/admin" className="text-sm underline">
-                        Painel administrativo
-                    </Link>
-
-                    <Link href="/demo/admin/configuracoes" className="text-sm underline">
-                        Configurações da Demo
-                    </Link>
-
-                    <Link href="/demo/admin/pedidos" className="text-sm underline">
-                        Gerenciar pedidos
-                    </Link>
-
                     <RestoreDemoButton contextId={settings.contextId} />
                 </div>
 
