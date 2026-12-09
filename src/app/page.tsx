@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { RestaurantInformation } from "@/components/restaurant-information";
 import { getStoreSettings } from "@/services/store-settings";
 import { connection } from "next/server";
+import { STORE_CONTEXT_ID } from "@/data/store-context";
 
 async function StoreInformation() {
     await connection();
@@ -39,7 +40,7 @@ const Page = () => {
                 </form>
                 <div className="mx-4">
                     <Suspense fallback={<TabsSkeleton />}>
-                        <ProductsTab mode="STORE" />
+                        <ProductsTab mode="STORE" contextId={STORE_CONTEXT_ID} />
                     </Suspense>
                 </div>
                 <Footer />

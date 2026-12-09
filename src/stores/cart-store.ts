@@ -47,6 +47,7 @@ const cartStateCreator: StateCreator<CartStoreState> = (set) => ({
 
             newCart[productIndex] = {
                 ...newCart[productIndex],
+                product: quantityDelta > 0 ? product : newCart[productIndex].product,
                 quantity: nextQuantity,
             };
 

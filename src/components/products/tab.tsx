@@ -14,17 +14,19 @@ type Tab = {
 
 type Props = {
     mode: "STORE" | "DEMO";
+    contextId: string;
 };
 
 const DEFAULT_CATEGORY = "sushi";
 
-export const ProductsTab = async ({ mode }: Props) => {
+export const ProductsTab = async ({ mode, contextId }: Props) => {
     // Busca o cardápio a cada requisição, sem fixar os dados no build.
     await connection();
 
-    const getProducts = mode === "DEMO" ? getDemoProducts : getStoreProducts;
-
-    const [products, categories] = await Promise.all([getProducts(), getCategories()]);
+    const [products, categories] = await Promise.all([
+        mode === "DEMO" ? getDemoProducts(contextId) : getStoreProducts(),
+        getCategories(),
+    ]);
 
     const tabs: Tab[] = categories.map((category) => ({
         title: category.name,
@@ -49,6 +51,8 @@ export const ProductsTab = async ({ mode }: Props) => {
                                 <ProductItem
                                     key={product.id}
                                     item={product}
+                                    mode={mode}
+                                    contextId={contextId}
                                     loading={
                                         item.value === DEFAULT_CATEGORY && index === 0
                                             ? "eager"
