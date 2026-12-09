@@ -3,6 +3,9 @@ import { formatCurrency } from "@/lib/format-currency";
 import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status";
 import { OrdersListRefresh } from "@/components/orders/orders-list-refresh";
 import type { AdminOrderListItem } from "@/services/admin-order";
+import type { AdminOrderFilters } from "@/schemas/order";
+import { getOrderFiltersQuery } from "@/lib/parse-order-search-params";
+import { OrderFilters } from "@/components/admin/orders/order-filters";
 
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
     dateStyle: "short",
@@ -10,11 +13,33 @@ const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
     timeZone: "America/Sao_Paulo",
 });
 
-type Props = { mode: "STORE" | "DEMO"; contextId: string; orders: AdminOrderListItem[] };
+type Props = {
+    mode: "STORE" | "DEMO";
+    contextId: string;
+    orders: AdminOrderListItem[];
+    filters: AdminOrderFilters;
+};
 
-export function AdminOrdersList({ mode, contextId, orders }: Props) {
+export function InvalidOrderFilters({ mode, message }: { mode: Props["mode"]; message: string }) {
+    const basePath = mode === "STORE" ? "/admin/pedidos" : "/demo/admin/pedidos";
+    return (
+        <main className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8">
+            <h1 className="text-2xl font-semibold">
+                Pedidos da {mode === "STORE" ? "Loja" : "Demo"}
+            </h1>
+            <p role="alert">Não foi possível aplicar os filtros informados. {message}</p>
+            <Link href={basePath} className="inline-block text-sm underline">
+                Limpar filtros
+            </Link>
+        </main>
+    );
+}
+
+export function AdminOrdersList({ mode, contextId, orders, filters }: Props) {
     const isStore = mode === "STORE";
     const basePath = isStore ? "/admin/pedidos" : "/demo/admin/pedidos";
+    const apiPath = isStore ? "/api/admin/pedidos" : "/api/demo/admin/pedidos";
+    const query = getOrderFiltersQuery(filters);
     return (
         <main className="w-full max-w-4xl mx-auto px-4 py-8 space-y-6">
             <header className="space-y-2">
@@ -27,8 +52,8 @@ export function AdminOrdersList({ mode, contextId, orders }: Props) {
                 </p>
 
                 <OrdersListRefresh
-                    key={contextId}
-                    endpoint={isStore ? "/api/admin/pedidos" : "/api/demo/admin/pedidos"}
+                    key={`${contextId}:${query}`}
+                    endpoint={`${apiPath}${query ? `?${query}` : ""}`}
                     initialState={{
                         contextId: contextId,
                         orders: orders.map((order) => ({
@@ -49,11 +74,15 @@ export function AdminOrdersList({ mode, contextId, orders }: Props) {
                 </Link>
             </header>
 
+            <OrderFilters key={query} basePath={basePath} filters={filters} />
+
             {orders.length === 0 ? (
                 <p className="rounded-lg border p-4 text-sm text-muted-foreground">
-                    {isStore
-                        ? "Nenhum pedido encontrado na Loja."
-                        : "Nenhum pedido encontrado nesta demonstração."}
+                    {query
+                        ? "Nenhum pedido corresponde aos filtros informados."
+                        : isStore
+                          ? "Nenhum pedido encontrado na Loja."
+                          : "Nenhum pedido encontrado nesta demonstração."}
                 </p>
             ) : (
                 <ul className="space-y-4">

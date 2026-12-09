@@ -1,12 +1,26 @@
 import { redirect } from "next/navigation";
-import { AdminOrdersList } from "@/components/admin/orders/orders-list";
+import { AdminOrdersList, InvalidOrderFilters } from "@/components/admin/orders/orders-list";
 import { STORE_CONTEXT_ID } from "@/data/store-context";
 import { requireStoreAdmin } from "@/lib/store-admin-session";
 import { getStoreAdminOrders } from "@/services/admin-order";
+import { parseOrderSearchParams } from "@/lib/parse-order-search-params";
 
-export default async function Page() {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function Page({ searchParams }: Props) {
     await requireStoreAdmin();
-    const orders = await getStoreAdminOrders();
+    const filters = parseOrderSearchParams(await searchParams);
+    if (!filters.success) {
+        return <InvalidOrderFilters mode="STORE" message={filters.error.issues[0].message} />;
+    }
+    const orders = await getStoreAdminOrders(filters.data);
     if (!orders) redirect("/admin/login");
-    return <AdminOrdersList mode="STORE" contextId={STORE_CONTEXT_ID} orders={orders} />;
+    return (
+        <AdminOrdersList
+            mode="STORE"
+            contextId={STORE_CONTEXT_ID}
+            orders={orders}
+            filters={filters.data}
+        />
+    );
 }

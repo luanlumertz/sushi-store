@@ -50,6 +50,26 @@ export const ordersListStateSchema = z.object({
     orders: z.array(orderTrackingStateSchema),
 });
 
+const orderFilterDateSchema = z.iso
+    .date({ error: "Informe uma data válida no formato AAAA-MM-DD." })
+    .refine((date) => !date.startsWith("0000-"), { error: "Informe um ano entre 0001 e 9999." });
+
+export const adminOrderFiltersSchema = z
+    .object({
+        status: z.enum(OrderStatus, { error: "Selecione um status de pedido válido." }).optional(),
+        dateFrom: orderFilterDateSchema.optional(),
+        dateTo: orderFilterDateSchema.optional(),
+    })
+    .refine(
+        (filters) => !filters.dateFrom || !filters.dateTo || filters.dateFrom <= filters.dateTo,
+        {
+            path: ["dateTo"],
+            error: "A data final deve ser igual ou posterior à data inicial.",
+        },
+    );
+
+export type AdminOrderFilters = z.infer<typeof adminOrderFiltersSchema>;
+
 export const advanceOrderInputSchema = z.object({
     contextId: z.uuid({ error: "Contexto inválido." }),
 

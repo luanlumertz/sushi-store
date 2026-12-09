@@ -1,11 +1,25 @@
 import { redirect } from "next/navigation";
 import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
 import { getDemoAdminOrders } from "@/services/admin-order";
-import { AdminOrdersList } from "@/components/admin/orders/orders-list";
+import { AdminOrdersList, InvalidOrderFilters } from "@/components/admin/orders/orders-list";
+import { parseOrderSearchParams } from "@/lib/parse-order-search-params";
 
-export default async function Page() {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function Page({ searchParams }: Props) {
     const session = await getCurrentDemoSession();
     if (!session) redirect("/");
-    const orders = await getDemoAdminOrders();
-    return <AdminOrdersList mode="DEMO" contextId={session.contextId} orders={orders} />;
+    const filters = parseOrderSearchParams(await searchParams);
+    if (!filters.success) {
+        return <InvalidOrderFilters mode="DEMO" message={filters.error.issues[0].message} />;
+    }
+    const orders = await getDemoAdminOrders(filters.data);
+    return (
+        <AdminOrdersList
+            mode="DEMO"
+            contextId={session.contextId}
+            orders={orders}
+            filters={filters.data}
+        />
+    );
 }

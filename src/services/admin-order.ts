@@ -8,9 +8,11 @@ import { getCurrentStoreAdmin } from "@/lib/store-admin-session";
 import { orderDetailsSelect } from "@/services/order-select";
 import { getNextOrderStatus } from "@/lib/order-transitions";
 import {
+    adminOrderFiltersSchema,
     advanceOrderInputSchema,
     advanceStoreOrderInputSchema,
     type AdvanceOrderInput,
+    type AdminOrderFilters,
 } from "@/schemas/order";
 
 type AdminOrderScope =
@@ -87,10 +89,32 @@ const orderStateSelect = {
 
 export type AdminOrderListItem = Prisma.OrderGetPayload<{ select: typeof adminOrderListSelect }>;
 
-async function readOrders(scope: AdminOrderScope) {
+function adminOrdersWhere(
+    scope: AdminOrderScope,
+    input: AdminOrderFilters,
+): Prisma.OrderWhereInput {
+    const filters = adminOrderFiltersSchema.parse(input);
+    const from = filters.dateFrom ? new Date(`${filters.dateFrom}T00:00:00-03:00`) : undefined;
+    const until = filters.dateTo ? new Date(`${filters.dateTo}T00:00:00-03:00`) : undefined;
+
+    // O limite exclusivo do dia seguinte inclui todo o dia final, sem perder frações de segundo.
+    if (until) until.setUTCDate(until.getUTCDate() + 1);
+
+    return {
+        AND: [
+            adminOrderWhere(scope),
+            {
+                status: filters.status,
+                createdAt: from || until ? { gte: from, lt: until } : undefined,
+            },
+        ],
+    };
+}
+
+async function readOrders(scope: AdminOrderScope, filters: AdminOrderFilters) {
     const { prisma } = await import("@/lib/prisma");
     return prisma.order.findMany({
-        where: adminOrderWhere(scope),
+        where: adminOrdersWhere(scope, filters),
         select: adminOrderListSelect,
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     });
@@ -103,10 +127,10 @@ async function readOrder(scope: AdminOrderScope, orderId: string) {
     return prisma.order.findUnique({ where, select: orderDetailsSelect });
 }
 
-async function readOrdersState(scope: AdminOrderScope) {
+async function readOrdersState(scope: AdminOrderScope, filters: AdminOrderFilters) {
     const { prisma } = await import("@/lib/prisma");
     const orders = await prisma.order.findMany({
-        where: adminOrderWhere(scope),
+        where: adminOrdersWhere(scope, filters),
         select: orderStateSelect,
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     });
@@ -124,10 +148,10 @@ async function readOrderState(scope: AdminOrderScope, orderId: string) {
     return order ? { ...order, updatedAt: order.updatedAt.toISOString() } : null;
 }
 
-export async function getDemoAdminOrders() {
+export async function getDemoAdminOrders(filters: AdminOrderFilters = {}) {
     const scope = await getDemoScope();
     if (!scope) throw new Error("Nenhuma sessão Demo válida encontrada.");
-    return readOrders(scope);
+    return readOrders(scope, filters);
 }
 
 export async function getDemoAdminOrderById(orderId: string) {
@@ -135,9 +159,9 @@ export async function getDemoAdminOrderById(orderId: string) {
     return scope ? readOrder(scope, orderId) : null;
 }
 
-export async function getDemoAdminOrdersState() {
+export async function getDemoAdminOrdersState(filters: AdminOrderFilters = {}) {
     const scope = await getDemoScope();
-    return scope ? readOrdersState(scope) : null;
+    return scope ? readOrdersState(scope, filters) : null;
 }
 
 export async function getDemoAdminOrderState(orderId: string) {
@@ -145,9 +169,9 @@ export async function getDemoAdminOrderState(orderId: string) {
     return scope ? readOrderState(scope, orderId) : null;
 }
 
-export async function getStoreAdminOrders() {
+export async function getStoreAdminOrders(filters: AdminOrderFilters = {}) {
     const scope = await getStoreScope();
-    return scope ? readOrders(scope) : null;
+    return scope ? readOrders(scope, filters) : null;
 }
 
 export async function getStoreAdminOrderById(orderId: string) {
@@ -155,9 +179,9 @@ export async function getStoreAdminOrderById(orderId: string) {
     return scope ? readOrder(scope, orderId) : null;
 }
 
-export async function getStoreAdminOrdersState() {
+export async function getStoreAdminOrdersState(filters: AdminOrderFilters = {}) {
     const scope = await getStoreScope();
-    return scope ? readOrdersState(scope) : null;
+    return scope ? readOrdersState(scope, filters) : null;
 }
 
 export async function getStoreAdminOrderState(orderId: string) {
