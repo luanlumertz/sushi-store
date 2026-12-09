@@ -1,12 +1,20 @@
 import { getDemoAdminOrdersState } from "@/services/admin-order";
+import { parseOrderSearchParams } from "@/lib/parse-order-search-params";
 
 const headers = {
     "Cache-Control": "private, no-store",
 };
 
-export async function GET() {
+export async function GET(request: Request) {
     try {
-        const state = await getDemoAdminOrdersState();
+        const filters = parseOrderSearchParams(new URL(request.url).searchParams);
+        if (!filters.success) {
+            return Response.json(
+                { message: "Não foi possível aplicar os filtros informados." },
+                { status: 400, headers },
+            );
+        }
+        const state = await getDemoAdminOrdersState(filters.data);
 
         if (!state) {
             return Response.json(

@@ -1,11 +1,19 @@
 import { getStoreAdminOrdersState } from "@/services/admin-order";
+import { parseOrderSearchParams } from "@/lib/parse-order-search-params";
 
 export const runtime = "nodejs";
 const headers = { "Cache-Control": "private, no-store" };
 
-export async function GET() {
+export async function GET(request: Request) {
     try {
-        const state = await getStoreAdminOrdersState();
+        const filters = parseOrderSearchParams(new URL(request.url).searchParams);
+        if (!filters.success) {
+            return Response.json(
+                { message: "Não foi possível aplicar os filtros informados." },
+                { status: 400, headers },
+            );
+        }
+        const state = await getStoreAdminOrdersState(filters.data);
         if (!state)
             return Response.json(
                 { message: "Acesso administrativo necessário." },
