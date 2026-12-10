@@ -3,7 +3,7 @@ import "server-only";
 import z from "zod";
 import { calculateDeliveryFee } from "@/rules/calculate-delivery-fee";
 import { resolveAddressLocation } from "@/services/delivery/geocoding";
-import { getDrivingRouteDistance } from "@/services/routing";
+import { getDrivingRouteDistance } from "@/lib/geoapify/routing";
 import { getDemoStoreSettings } from "@/services/store/store-settings";
 
 export async function getDemoDeliveryQuote(expectedContextId: string, input: unknown) {
