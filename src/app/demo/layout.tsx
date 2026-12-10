@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { DemoSimulationRunner } from "@/components/demo/session/demo-simulation-runner";
 import { DemoCartPaymentSync } from "@/components/demo/orders/cart-payment-sync";
+import { DemoSessionExpiry } from "@/components/demo/session/demo-session-expiry";
 
 type Props = {
     children: ReactNode;
@@ -17,6 +18,7 @@ export default async function DemoLayout({ children }: Props) {
 
     return (
         <>
+            <DemoSessionExpiry expiresAt={session.expiresAt.toISOString()} />
             <DemoCartPaymentSync key={session.contextId} contextId={session.contextId} />
             <DemoSimulationRunner
                 key={session.contextId}
