@@ -6,7 +6,7 @@ import {
     type getDemoCheckoutCartAction,
 } from "@/app/actions/demo/checkout";
 import type { CheckoutReviewInput } from "@/schemas/checkout";
-import { useCheckoutStore } from "@/components/providers/context-stores-provider";
+import { useCartStore, useCheckoutStore } from "@/components/providers/context-stores-provider";
 import { CheckoutCustomerForm } from "@/components/checkout/customer-form";
 import { CheckoutAddressForm } from "@/components/checkout/address-form";
 import { CartReview } from "@/components/checkout/cart-review";
@@ -20,6 +20,7 @@ import Link from "next/link";
 
 type Props = {
     cart: Awaited<ReturnType<typeof getDemoCheckoutCartAction>>;
+    cartRevision: string;
     onOrderPendingChange: (pending: boolean) => void;
 };
 
@@ -31,7 +32,8 @@ type ReviewDetails = Pick<CheckoutReviewInput, "customer" | "fulfillment">;
 
 type Step = "customer" | "address" | "review";
 
-export function CheckoutFlow({ cart, onOrderPendingChange }: Props) {
+export function CheckoutFlow({ cart, cartRevision, onOrderPendingChange }: Props) {
+    const rememberOrder = useCartStore((state) => state.rememberOrder);
     const orderAttempt = useRef<{ signature: string; id: string } | null>(null);
     const [isPending, startTransition] = useTransition();
     const [step, setStep] = useState<Step>("customer");
@@ -240,7 +242,10 @@ export function CheckoutFlow({ cart, onOrderPendingChange }: Props) {
             {orderInput && (
                 <CreateOrderButton
                     input={orderInput}
-                    onCreated={setCreatedOrder}
+                    onCreated={(order) => {
+                        rememberOrder(order.id, cartRevision);
+                        setCreatedOrder(order);
+                    }}
                     onPendingChange={handleOrderPendingChange}
                 />
             )}

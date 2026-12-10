@@ -10,14 +10,20 @@ import {
 } from "@/services/catalog/product";
 import { revalidatePath } from "next/cache";
 
+function revalidateDemoProductPaths(productId: string) {
+    revalidatePath("/demo/admin/produtos");
+    revalidatePath("/demo");
+    revalidatePath(`/demo/produtos/${productId}`);
+    revalidatePath(`/demo/admin/produtos/${productId}/editar`);
+}
+
 export async function setDemoProductAvailabilityAction(
     productId: string,
     isAvailable: boolean,
 ): Promise<void> {
     await setDemoProductAvailability(productId, isAvailable);
 
-    revalidatePath("/demo/admin/produtos");
-    revalidatePath("/demo");
+    revalidateDemoProductPaths(productId);
 }
 
 export async function setDemoProductStatusAction(
@@ -26,14 +32,13 @@ export async function setDemoProductStatusAction(
 ): Promise<void> {
     await setDemoProductStatus(productId, status);
 
-    revalidatePath("/demo/admin/produtos");
-    revalidatePath("/demo");
+    revalidateDemoProductPaths(productId);
 }
 
 export async function createDemoProductAction(data: ProductInput): Promise<{ id: string }> {
     const product = await createDemoProduct(data);
 
-    revalidatePath("/demo/admin/produtos");
+    revalidateDemoProductPaths(product.id);
 
     return product;
 }
@@ -44,7 +49,5 @@ export async function updateDemoProductAction(
 ): Promise<void> {
     await updateDemoProduct(productId, data);
 
-    revalidatePath("/demo/admin/produtos");
-    revalidatePath("/demo");
-    revalidatePath(`/demo/admin/produtos/${productId}/editar`);
+    revalidateDemoProductPaths(productId);
 }

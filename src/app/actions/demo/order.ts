@@ -21,6 +21,9 @@ import {
 import { approveDemoOrderCancellationRequest } from "@/services/orders/cancellations/order-cancellation-approval";
 
 function revalidateDemoOrderPaths(orderId: string) {
+    revalidatePath("/demo");
+    revalidatePath("/demo/admin");
+    revalidatePath("/demo/admin/cancelamentos");
     revalidatePath("/demo/admin/pedidos");
     revalidatePath("/demo/pedidos");
     revalidatePath(`/demo/admin/pedidos/${orderId}`);
@@ -41,6 +44,9 @@ export async function createDemoOrderAction(input: CreateOrderInput) {
     const order = await createDemoOrder(input);
 
     revalidatePath("/demo/pedidos");
+    revalidatePath("/demo");
+    revalidatePath("/demo/admin");
+    revalidatePath("/demo/admin/pedidos");
 
     return order;
 }

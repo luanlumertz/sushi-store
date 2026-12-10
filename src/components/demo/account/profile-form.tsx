@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { updateCustomerProfileInputSchema, type UpdateCustomerProfileInput } from "@/schemas/auth";
+import { useFormChanges } from "@/hooks/use-form-changes";
 
 type Props = {
     contextId: string;
@@ -20,8 +21,10 @@ export function DemoProfileForm({ contextId, userId, name }: Props) {
         resolver: zodResolver(updateCustomerProfileInputSchema),
         defaultValues: { name },
     });
+    const hasChanges = useFormChanges(form, updateCustomerProfileInputSchema);
 
     async function onSubmit(values: UpdateCustomerProfileInput) {
+        if (!hasChanges) return;
         try {
             await updateDemoCustomerProfileAction(contextId, userId, values);
 
@@ -54,7 +57,7 @@ export function DemoProfileForm({ contextId, userId, name }: Props) {
                     </FieldError>
                 </Field>
 
-                <Button type="submit">
+                <Button type="submit" disabled={!hasChanges}>
                     {form.formState.isSubmitting ? "Salvando..." : "Salvar nome"}
                 </Button>
             </fieldset>

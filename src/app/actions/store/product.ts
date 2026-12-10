@@ -13,12 +13,15 @@ import {
 function revalidateStoreProductPaths(productId?: string) {
     revalidatePath("/");
     revalidatePath("/admin/produtos");
-    if (productId) revalidatePath(`/admin/produtos/${productId}/editar`);
+    if (productId) {
+        revalidatePath(`/admin/produtos/${productId}/editar`);
+        revalidatePath(`/produtos/${productId}`);
+    }
 }
 
 export async function createStoreProductAction(data: ProductInput): Promise<{ id: string }> {
     const product = await createStoreProduct(data);
-    revalidateStoreProductPaths();
+    revalidateStoreProductPaths(product.id);
     return product;
 }
 

@@ -10,6 +10,10 @@ export async function processDemoSimulationAction(contextId: string) {
     const changedOrderIds = new Set([...result.approvedOrderIds, ...result.advancedOrderIds]);
 
     if (changedOrderIds.size > 0) {
+        revalidatePath("/demo");
+        revalidatePath("/demo/pedidos");
+        revalidatePath("/demo/admin");
+        revalidatePath("/demo/admin/cancelamentos");
         revalidatePath("/demo/admin/pedidos");
 
         for (const orderId of changedOrderIds) {
