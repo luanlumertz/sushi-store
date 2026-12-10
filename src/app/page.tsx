@@ -1,6 +1,5 @@
 import { ContextStoresProvider } from "@/components/providers/context-stores-provider";
 import { Footer } from "@/components/layout/footer";
-import { Header } from "@/components/layout/header";
 import { TabsSkeleton } from "@/components/products/skeleton";
 import { ProductsTab } from "@/components/products/tab";
 import { Suspense } from "react";
@@ -17,26 +16,40 @@ async function StoreInformation() {
 
 const Page = () => {
     return (
-        <div className="w-full max-w-4xl mx-auto">
+        <>
             <ContextStoresProvider contextKey="STORE">
-                <Header />
-                <Suspense
-                    fallback={
-                        <p className="px-4 py-3 text-sm text-muted-foreground" role="status">
-                            Carregando informações do restaurante...
-                        </p>
-                    }
+                <main
+                    id="cardapio"
+                    className="site-container space-y-8 py-5 md:space-y-10 md:py-12"
                 >
-                    <StoreInformation />
-                </Suspense>
-                <div className="mx-4">
-                    <Suspense fallback={<TabsSkeleton />}>
-                        <ProductsTab mode="STORE" contextId={STORE_CONTEXT_ID} />
+                    <div className="space-y-2">
+                        <p className="page-kicker">SUSHI STORE · CARDÁPIO</p>
+                        <h1 className="page-title">Seu sushi, do seu jeito.</h1>
+                        <p className="text-muted-foreground">
+                            Explore os sabores e monte sua seleção de favoritos.
+                        </p>
+                    </div>
+                    <Suspense
+                        fallback={
+                            <p className="section-card text-muted-foreground" role="status">
+                                Carregando informações do restaurante...
+                            </p>
+                        }
+                    >
+                        <StoreInformation />
                     </Suspense>
-                </div>
+                    <section aria-labelledby="catalog-title" className="space-y-6">
+                        <h2 id="catalog-title" className="text-xl font-semibold">
+                            Cardápio
+                        </h2>
+                        <Suspense fallback={<TabsSkeleton />}>
+                            <ProductsTab mode="STORE" contextId={STORE_CONTEXT_ID} />
+                        </Suspense>
+                    </section>
+                </main>
                 <Footer />
             </ContextStoresProvider>
-        </div>
+        </>
     );
 };
 

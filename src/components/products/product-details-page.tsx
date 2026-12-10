@@ -1,9 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ContextStoresProvider } from "@/components/providers/context-stores-provider";
-import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
-import { DemoCartReview } from "@/components/checkout/demo-cart-review";
 import { AddToCartForm } from "@/components/products/add-to-cart-form";
 import { formatCurrency } from "@/utils/format-currency";
 import type { ProductDetails } from "@/types/product";
@@ -13,10 +11,9 @@ type Props = { mode: "STORE" | "DEMO"; product: ProductDetails };
 export function ProductDetailsPage({ mode, product }: Props) {
     const isDemo = mode === "DEMO";
     return (
-        <div className="mx-auto w-full max-w-4xl">
+        <>
             <ContextStoresProvider contextKey={isDemo ? `DEMO:${product.contextId}` : "STORE"}>
-                <Header cartAction={isDemo ? <DemoCartReview /> : undefined} />
-                <main className="space-y-6 px-4 py-8">
+                <main className="site-container space-y-6 py-5 md:py-12">
                     <Link href={isDemo ? "/demo" : "/"} className="text-sm underline">
                         Voltar ao cardápio
                     </Link>
@@ -59,6 +56,6 @@ export function ProductDetailsPage({ mode, product }: Props) {
                 </main>
                 <Footer />
             </ContextStoresProvider>
-        </div>
+        </>
     );
 }

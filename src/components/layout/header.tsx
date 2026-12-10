@@ -1,38 +1,26 @@
-"use client";
-
-import dynamic from "next/dynamic";
 import { Logo } from "@/components/layout/logo";
 import type { ReactNode } from "react";
 
-// Esses controles usam o estado do navegador e são carregados apenas no cliente.
-const ThemeToggle = dynamic(
-    () => import("@/components/layout/theme-toggle").then((mod) => mod.ThemeToggle),
-    {
-        ssr: false,
-    },
-);
-
-const CartSidebar = dynamic(
-    () => import("@/components/cart/sidebar").then((mod) => mod.CartSidebar),
-    {
-        ssr: false,
-    },
-);
-
 type Props = {
-    cartAction?: ReactNode;
+    homeHref?: string;
+    controls: ReactNode;
+    children: ReactNode;
+    notice?: ReactNode;
 };
 
-export const Header = ({ cartAction }: Props) => {
+export const Header = ({ homeHref = "/", controls, children, notice }: Props) => {
     return (
-        <header className="flex justify-between items-center p-4">
-            <div className="flex items-center gap-3">
-                <Logo />
+        <header className="sticky top-0 z-40 bg-header" aria-label="Cabeçalho principal">
+            <div className="site-container flex flex-col gap-4 py-5">
+                <div className="flex min-h-[46px] flex-wrap items-center gap-3">
+                    <div className="min-w-[120px] flex-1">
+                        <Logo href={homeHref} />
+                    </div>
+                    <div className="flex shrink-0 items-center gap-3">{controls}</div>
+                </div>
+                {children}
             </div>
-            <div className="flex items-center gap-3">
-                <ThemeToggle />
-                <CartSidebar cartAction={cartAction} />
-            </div>
+            {notice}
         </header>
     );
 };

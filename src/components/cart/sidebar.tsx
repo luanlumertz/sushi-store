@@ -1,4 +1,3 @@
-import { ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
     Sheet,
@@ -16,9 +15,10 @@ import { formatCurrency } from "@/utils/format-currency";
 
 type Props = {
     cartAction?: ReactNode;
+    triggerVariant?: "button" | "navigation";
 };
 
-export const CartSidebar = ({ cartAction }: Props) => {
+export const CartSidebar = ({ cartAction, triggerVariant = "button" }: Props) => {
     const cart = useCartStore((state) => state.cart);
 
     // O subtotal fica em centavos; a conversão para reais acontece só na exibição.
@@ -31,12 +31,16 @@ export const CartSidebar = ({ cartAction }: Props) => {
     return (
         <Sheet>
             <SheetTrigger asChild>
-                <Button className="relative">
-                    <ShoppingCart />
-                    <p>Carrinho</p>
-                    {cart.length > 0 && (
-                        <div className="absolute size-3 bg-red-600 rounded-full -right-1 -top-1"></div>
-                    )}
+                <Button
+                    variant={triggerVariant === "navigation" ? "ghost" : "default"}
+                    className={
+                        triggerVariant === "navigation"
+                            ? "-my-3 h-11 rounded-none px-0 text-[13px] text-muted-foreground hover:bg-transparent hover:text-foreground"
+                            : undefined
+                    }
+                >
+                    Carrinho
+                    {cart.length > 0 && <span>({cart.length})</span>}
                 </Button>
             </SheetTrigger>
             <SheetContent className="overflow-y-auto">
