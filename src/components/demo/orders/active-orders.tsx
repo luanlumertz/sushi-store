@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/utils/format-date-time";
 import Link from "next/link";
 import { OrdersListRefresh } from "@/components/orders/orders-list-refresh";
 import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status-labels";
@@ -9,12 +10,6 @@ type Props = {
     userId?: string;
     orders: CustomerOrderListItem[];
 };
-
-const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
-    dateStyle: "short",
-    timeStyle: "short",
-    timeZone: "America/Sao_Paulo",
-});
 
 export function DemoActiveOrders({ contextId, userId, orders }: Props) {
     const params = new URLSearchParams({ contextId });
@@ -66,7 +61,7 @@ export function DemoActiveOrders({ contextId, userId, orders }: Props) {
                                 dateTime={order.createdAt.toISOString()}
                                 className="block text-sm text-muted-foreground"
                             >
-                                {dateFormatter.format(order.createdAt)}
+                                {formatDateTime(order.createdAt)}
                             </time>
                             <Link
                                 href={`/demo/pedidos/${order.id}`}

@@ -20,6 +20,13 @@ import {
 } from "@/services/orders/cancellations/order-cancellation-request";
 import { approveDemoOrderCancellationRequest } from "@/services/orders/cancellations/order-cancellation-approval";
 
+function revalidateDemoOrderPaths(orderId: string) {
+    revalidatePath("/demo/admin/pedidos");
+    revalidatePath("/demo/pedidos");
+    revalidatePath(`/demo/admin/pedidos/${orderId}`);
+    revalidatePath(`/demo/pedidos/${orderId}`);
+}
+
 export async function linkDemoOrdersAction(input: LinkDemoOrdersInput) {
     const result = await linkDemoOrdersToCustomer(input);
     revalidatePath("/demo/pedidos");
@@ -41,10 +48,7 @@ export async function createDemoOrderAction(input: CreateOrderInput) {
 export async function advanceDemoOrderAction(input: AdvanceOrderInput): Promise<void> {
     const order = await advanceDemoOrder(input);
 
-    revalidatePath("/demo/admin/pedidos");
-    revalidatePath("/demo/pedidos");
-    revalidatePath(`/demo/admin/pedidos/${order.id}`);
-    revalidatePath(`/demo/pedidos/${order.id}`);
+    revalidateDemoOrderPaths(order.id);
 }
 
 export async function cancelUnpaidDemoOrderAction(
@@ -52,10 +56,7 @@ export async function cancelUnpaidDemoOrderAction(
 ): Promise<void> {
     const order = await cancelUnpaidDemoOrder(input);
 
-    revalidatePath("/demo/admin/pedidos");
-    revalidatePath("/demo/pedidos");
-    revalidatePath(`/demo/admin/pedidos/${order.id}`);
-    revalidatePath(`/demo/pedidos/${order.id}`);
+    revalidateDemoOrderPaths(order.id);
 }
 
 export async function requestPaidDemoOrderCancellationAction(
@@ -63,10 +64,7 @@ export async function requestPaidDemoOrderCancellationAction(
 ): Promise<void> {
     const order = await requestPaidDemoOrderCancellation(input);
 
-    revalidatePath("/demo/admin/pedidos");
-    revalidatePath("/demo/pedidos");
-    revalidatePath(`/demo/admin/pedidos/${order.id}`);
-    revalidatePath(`/demo/pedidos/${order.id}`);
+    revalidateDemoOrderPaths(order.id);
 }
 
 export async function rejectDemoOrderCancellationRequestAction(
@@ -74,10 +72,7 @@ export async function rejectDemoOrderCancellationRequestAction(
 ): Promise<void> {
     const order = await rejectDemoOrderCancellationRequest(input);
 
-    revalidatePath("/demo/admin/pedidos");
-    revalidatePath("/demo/pedidos");
-    revalidatePath(`/demo/admin/pedidos/${order.id}`);
-    revalidatePath(`/demo/pedidos/${order.id}`);
+    revalidateDemoOrderPaths(order.id);
 }
 
 export async function approveDemoOrderCancellationRequestAction(
@@ -85,10 +80,7 @@ export async function approveDemoOrderCancellationRequestAction(
 ) {
     const result = await approveDemoOrderCancellationRequest(input);
 
-    revalidatePath("/demo/admin/pedidos");
-    revalidatePath("/demo/pedidos");
-    revalidatePath(`/demo/admin/pedidos/${result.orderId}`);
-    revalidatePath(`/demo/pedidos/${result.orderId}`);
+    revalidateDemoOrderPaths(result.orderId);
 
     return {
         refundStatus: result.refundStatus,

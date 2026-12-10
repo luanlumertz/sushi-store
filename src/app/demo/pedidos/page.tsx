@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/utils/format-date-time";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
@@ -8,12 +9,6 @@ import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-stat
 import { getLinkableDemoOrders } from "@/services/orders/order-linking";
 import { LinkOrdersForm } from "@/components/demo/orders/link-orders-form";
 import { OrdersListRefresh } from "@/components/orders/orders-list-refresh";
-
-const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
-    dateStyle: "short",
-    timeStyle: "short",
-    timeZone: "America/Sao_Paulo",
-});
 
 export default async function Page() {
     const demoSession = await getCurrentDemoSession();
@@ -118,7 +113,7 @@ export default async function Page() {
                                 dateTime={order.createdAt.toISOString()}
                                 className="block text-sm text-muted-foreground"
                             >
-                                {dateFormatter.format(order.createdAt)}
+                                {formatDateTime(order.createdAt)}
                             </time>
 
                             <Link

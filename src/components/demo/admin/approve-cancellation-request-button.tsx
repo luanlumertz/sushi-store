@@ -1,5 +1,7 @@
 "use client";
 
+import { showRefundFeedback } from "@/components/demo/admin/refund-feedback";
+
 import { useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -27,29 +29,7 @@ export function ApproveCancellationRequestButton({ input }: Props) {
             try {
                 const { refundStatus } = await approveDemoOrderCancellationRequestAction(input);
 
-                switch (refundStatus) {
-                    case "SUCCEEDED":
-                        toast.success("Cancelamento aprovado e reembolso de teste confirmado.");
-                        break;
-                    case "FAILED":
-                    case "CANCELED":
-                        toast.warning(
-                            "Cancelamento aprovado, mas a tentativa de reembolso não foi concluída.",
-                        );
-                        break;
-                    case "REQUIRES_ACTION":
-                        toast.warning(
-                            "Cancelamento aprovado. O reembolso exige uma ação adicional.",
-                        );
-                        break;
-                    case "PENDING":
-                        toast.info("Cancelamento aprovado. Reembolso aguardando confirmação.");
-                        break;
-                    default:
-                        toast.info(
-                            "Aprovação registrada. A confirmação do reembolso ainda não está disponível.",
-                        );
-                }
+                showRefundFeedback(refundStatus, "approve");
             } catch {
                 toast.error(
                     "Não foi possível concluir a operação. Confira os dados atualizados do pedido.",
