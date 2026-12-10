@@ -47,7 +47,7 @@ export const ProductsTab = async ({ mode, contextId }: Props) => {
             <TabsList
                 variant="pills"
                 aria-label="Categorias do cardápio"
-                className="flex w-full flex-wrap justify-start"
+                className="grid w-full grid-cols-2 sm:flex sm:flex-wrap sm:justify-start"
             >
                 {tabs.map((item) => (
                     <TabsTrigger key={item.value} value={item.value}>
