@@ -1,4 +1,4 @@
-import { cartStorage, getCartStorageKey } from "@/lib/cart-storage";
+import { cartStorage, getCartStorageKey } from "@/stores/cart-storage";
 import { createCartStore } from "@/stores/cart-store";
 import { createCheckoutStore } from "@/stores/checkout-store";
 

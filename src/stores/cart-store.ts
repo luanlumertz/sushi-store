@@ -1,4 +1,4 @@
-import { CART_STORAGE_VERSION, cartStorage, getCartStorageKey } from "@/lib/cart-storage";
+import { CART_STORAGE_VERSION, cartStorage, getCartStorageKey } from "@/stores/cart-storage";
 import { Cart } from "@/types/cart";
 import { Product } from "@/types/product";
 import type { StateCreator } from "zustand";

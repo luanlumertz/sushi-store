@@ -1,14 +1,14 @@
 import "server-only";
 
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
-import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/lib/demo-order-access";
+import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/services/access/demo-order-access";
 import {
     decideDemoOrderCancellationInputSchema,
     requestPaidDemoOrderCancellationInputSchema,
 } from "@/schemas/order";
-import { canRequestPaidOrderCancellation } from "@/lib/order-cancellation";
+import { canRequestPaidOrderCancellation } from "@/rules/order-cancellation";
 import { Prisma, type DemoSimulationMode } from "@/generated/prisma/client";
-import { DEMO_CANCELLATION_APPROVAL_DELAY_MS } from "@/lib/demo-simulation";
+import { DEMO_CANCELLATION_APPROVAL_DELAY_MS } from "@/rules/demo-simulation";
 
 export async function preparePaidDemoOrderCancellationRequest(input: unknown) {
     const data = requestPaidDemoOrderCancellationInputSchema.parse(input);

@@ -1,5 +1,5 @@
 import type { DemoSimulationMode, Order, OrderStatus } from "@/generated/prisma/client";
-import { getNextOrderStatus } from "@/lib/order-transitions";
+import { getNextOrderStatus } from "@/rules/order-transitions";
 
 type DemoOrderSimulationState = Pick<Order, "fulfillmentType" | "status" | "paymentStatus"> & {
     simulationMode: DemoSimulationMode;

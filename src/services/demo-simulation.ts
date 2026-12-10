@@ -2,11 +2,11 @@ import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
-import { getNextOrderStatus } from "@/lib/order-transitions";
+import { getNextOrderStatus } from "@/rules/order-transitions";
 import {
     DEMO_CANCELLATION_APPROVAL_DELAY_MS,
     getNextDemoOrderAdvanceAt,
-} from "@/lib/demo-simulation";
+} from "@/rules/demo-simulation";
 import z from "zod";
 import { approveDemoOrderCancellationRequest } from "@/services/order-cancellation-approval";
 

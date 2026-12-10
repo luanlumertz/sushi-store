@@ -1,8 +1,8 @@
 import "server-only";
 
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
-import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/lib/demo-order-access";
-import { canCancelUnpaidOrder } from "@/lib/order-cancellation";
+import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/services/access/demo-order-access";
+import { canCancelUnpaidOrder } from "@/rules/order-cancellation";
 import { cancelUnpaidDemoOrderInputSchema } from "@/schemas/order";
 import { getDemoOrderById } from "@/services/order";
 import { expireDemoCheckoutIfOpen } from "@/lib/stripe/expire-demo-checkout";

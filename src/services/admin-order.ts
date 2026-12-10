@@ -7,9 +7,9 @@ import {
     getDemoAdminOrderScope,
     getStoreAdminOrderScope,
     type AdminOrderScope,
-} from "@/lib/admin-order-scope";
+} from "@/services/access/admin-order-scope";
 import { orderDetailsSelect } from "@/services/order-select";
-import { getNextOrderStatus } from "@/lib/order-transitions";
+import { getNextOrderStatus } from "@/rules/order-transitions";
 import {
     adminOrderFiltersSchema,
     advanceOrderInputSchema,

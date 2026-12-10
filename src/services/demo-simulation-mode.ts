@@ -3,7 +3,7 @@ import "server-only";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { updateDemoSimulationModeInputSchema } from "@/schemas/demo-simulation";
 import { Prisma } from "@/generated/prisma/client";
-import { getNextDemoOrderAdvanceAt } from "@/lib/demo-simulation";
+import { getNextDemoOrderAdvanceAt } from "@/rules/demo-simulation";
 
 export async function prepareDemoSimulationModeUpdate(input: unknown) {
     const data = updateDemoSimulationModeInputSchema.parse(input);

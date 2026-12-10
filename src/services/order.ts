@@ -7,9 +7,9 @@ import { createOrderInputSchema } from "@/schemas/order";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { getDemoCheckoutReview } from "@/services/checkout";
 import { Prisma } from "@/generated/prisma/client";
-import { calculateDeliveryFee } from "@/lib/calculate-delivery-fee";
+import { calculateDeliveryFee } from "@/rules/calculate-delivery-fee";
 import { auth } from "@/auth";
-import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/lib/demo-order-access";
+import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/services/access/demo-order-access";
 
 const orderLookupSchema = createOrderInputSchema.pick({
     contextId: true,

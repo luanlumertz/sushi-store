@@ -5,7 +5,7 @@ import { auth } from "@/auth";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import type { Prisma } from "@/generated/prisma/client";
 import { activeOrderStatuses } from "@/data/order-status";
-import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/lib/demo-order-access";
+import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/services/access/demo-order-access";
 import { activeOrdersQuerySchema } from "@/schemas/order";
 
 const customerOrderListSelect = {

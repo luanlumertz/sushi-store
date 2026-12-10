@@ -2,7 +2,7 @@ import "server-only";
 
 import { headers } from "next/headers";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
-import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/lib/demo-order-access";
+import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/services/access/demo-order-access";
 import {
     startPaymentInputSchema,
     stripeCheckoutParamsSchema,

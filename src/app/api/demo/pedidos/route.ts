@@ -1,5 +1,5 @@
 import z from "zod";
-import { getDemoOrderAccess } from "@/lib/demo-order-access";
+import { getDemoOrderAccess } from "@/services/access/demo-order-access";
 import { getDemoCustomerOrders } from "@/services/customer-orders";
 import { getLinkableDemoOrders } from "@/services/order-linking";
 

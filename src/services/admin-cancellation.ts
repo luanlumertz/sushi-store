@@ -6,7 +6,7 @@ import {
     getDemoAdminOrderScope,
     getStoreAdminOrderScope,
     type AdminOrderScope,
-} from "@/lib/admin-order-scope";
+} from "@/services/access/admin-order-scope";
 import {
     adminCancellationFiltersSchema,
     type AdminCancellationFilters,

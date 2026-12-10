@@ -11,7 +11,7 @@ import {
 import { GeoapifyAttribution } from "@/components/geoapify-attribution";
 import { OrderTrackingRefresh } from "@/components/orders/order-tracking-refresh";
 import { StartPaymentButton } from "@/components/demo/start-payment-button";
-import { canCancelUnpaidOrder, canRequestPaidOrderCancellation } from "@/lib/order-cancellation";
+import { canCancelUnpaidOrder, canRequestPaidOrderCancellation } from "@/rules/order-cancellation";
 import { CancelUnpaidOrderButton } from "@/components/demo/cancel-unpaid-order-button";
 import { RequestOrderCancellationButton } from "@/components/demo/request-order-cancellation-button";
 import { CancellationRequestHistory } from "@/components/demo/cancellation-request-history";

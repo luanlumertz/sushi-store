@@ -5,7 +5,7 @@ import {
     buildDemoOrderAccessWhere,
     getDemoOrderAccess,
     type DemoOrderAccess,
-} from "@/lib/demo-order-access";
+} from "@/services/access/demo-order-access";
 import { linkDemoOrdersInputSchema } from "@/schemas/order";
 import { activeOrderStatuses } from "@/data/order-status";
 

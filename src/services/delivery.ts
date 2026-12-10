@@ -1,7 +1,7 @@
 import "server-only";
 
 import z from "zod";
-import { calculateDeliveryFee } from "@/lib/calculate-delivery-fee";
+import { calculateDeliveryFee } from "@/rules/calculate-delivery-fee";
 import { resolveAddressLocation } from "@/services/geocoding";
 import { getDrivingRouteDistance } from "@/services/routing";
 import { getDemoStoreSettings } from "@/services/store-settings";
