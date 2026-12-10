@@ -8,7 +8,7 @@ import {
     setStoreProductAvailability,
     setStoreProductStatus,
     updateStoreProduct,
-} from "@/services/product";
+} from "@/services/catalog/product";
 
 function revalidateStoreProductPaths(productId?: string) {
     revalidatePath("/");

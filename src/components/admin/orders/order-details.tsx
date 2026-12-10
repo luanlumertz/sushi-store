@@ -10,7 +10,7 @@ import {
 import { GeoapifyAttribution } from "@/components/geoapify-attribution";
 import { OrderTrackingRefresh } from "@/components/orders/order-tracking-refresh";
 import { CancellationRequestHistory } from "@/components/orders/cancellation-request-history";
-import type { OrderDetails } from "@/services/order-select";
+import type { OrderDetails } from "@/services/orders/order-select";
 
 type Props = {
     mode: "STORE" | "DEMO";

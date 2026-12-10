@@ -1,4 +1,4 @@
-import { getStoreAdminOrdersState } from "@/services/admin-order";
+import { getStoreAdminOrdersState } from "@/services/orders/admin-order";
 import { parseOrderSearchParams } from "@/utils/search-params/parse-order-search-params";
 
 export const runtime = "nodejs";

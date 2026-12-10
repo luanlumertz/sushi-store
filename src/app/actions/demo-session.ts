@@ -2,7 +2,7 @@
 
 import { getCurrentDemoSession, setDemoSessionCookie } from "@/lib/auth/demo-session-cookie";
 import { clearGuestSessionCookie } from "@/lib/auth/guest-session-cookie";
-import { createDemoSession, resetDemoSession } from "@/services/demo-session";
+import { createDemoSession, resetDemoSession } from "@/services/demo/demo-session";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 

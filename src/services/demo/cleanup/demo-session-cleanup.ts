@@ -3,11 +3,11 @@ import "server-only";
 import {
     expireDemoCheckoutsForCleanup,
     getDemoPendingPaymentsForCleanup,
-} from "@/services/demo-checkout-cleanup";
+} from "@/services/demo/cleanup/demo-checkout-cleanup";
 import {
     hasPendingDemoRefundsForCleanup,
     processDemoRefundsForCleanup,
-} from "@/services/demo-refund-cleanup";
+} from "@/services/demo/cleanup/demo-refund-cleanup";
 import { Prisma } from "@/generated/prisma/client";
 
 export async function getExpiredDemoSessions(cutoff: Date, limit = 50) {

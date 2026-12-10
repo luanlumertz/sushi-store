@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import type { ResumeDemoRefundInput, RetryDemoRefundInput } from "@/schemas/refund";
-import { resumeDemoRefund } from "@/services/refund-recovery";
-import { retryDemoRefund } from "@/services/refund-retry";
+import { resumeDemoRefund } from "@/services/payments/refunds/refund-recovery";
+import { retryDemoRefund } from "@/services/payments/refunds/refund-retry";
 
 export async function resumeDemoRefundAction(input: ResumeDemoRefundInput) {
     const result = await resumeDemoRefund(input);

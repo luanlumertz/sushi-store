@@ -2,7 +2,7 @@
 
 import { getOrCreateDemoGuestSession } from "@/lib/auth/guest-session-cookie";
 import type { CheckoutCartInput, CheckoutReviewInput } from "@/schemas/checkout";
-import { getDemoCheckoutCart, getDemoCheckoutReview } from "@/services/checkout";
+import { getDemoCheckoutCart, getDemoCheckoutReview } from "@/services/orders/checkout";
 
 export async function getDemoCheckoutCartAction(input: CheckoutCartInput) {
     return getDemoCheckoutCart(input);

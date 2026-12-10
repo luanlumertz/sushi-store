@@ -1,11 +1,11 @@
 import "server-only";
 
 import z from "zod";
-import { orderDetailsSelect } from "@/services/order-select";
+import { orderDetailsSelect } from "@/services/orders/order-select";
 import { getCurrentDemoGuestSession } from "@/lib/auth/guest-session-cookie";
 import { createOrderInputSchema } from "@/schemas/order";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
-import { getDemoCheckoutReview } from "@/services/checkout";
+import { getDemoCheckoutReview } from "@/services/orders/checkout";
 import { Prisma } from "@/generated/prisma/client";
 import { calculateDeliveryFee } from "@/rules/calculate-delivery-fee";
 import { auth } from "@/auth";

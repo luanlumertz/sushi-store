@@ -2,7 +2,7 @@ import "server-only";
 
 import { cookies } from "next/headers";
 import { z } from "zod";
-import { createDemoGuestSession, getDemoGuestSessionByToken } from "@/services/guest-session";
+import { createDemoGuestSession, getDemoGuestSessionByToken } from "@/services/auth/guest-session";
 
 function getGuestSessionCookieName(contextId: string): string {
     const id = z.uuid().parse(contextId);

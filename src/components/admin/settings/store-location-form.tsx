@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import type { StoreSettingsSnapshot } from "@/services/store-settings";
+import type { StoreSettingsSnapshot } from "@/services/store/store-settings";
 import { checkoutAddressSchema, type CheckoutAddress } from "@/schemas/checkout";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";

@@ -2,7 +2,7 @@ import "server-only";
 
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { checkoutCartInputSchema, checkoutReviewInputSchema } from "@/schemas/checkout";
-import { getDemoDeliveryQuote } from "@/services/delivery";
+import { getDemoDeliveryQuote } from "@/services/delivery/delivery";
 
 export async function getDemoCheckoutCart(input: unknown) {
     const data = checkoutCartInputSchema.parse(input);

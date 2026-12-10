@@ -1,10 +1,10 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { getDemoProducts, getStoreProducts } from "@/services/product";
+import { getDemoProducts, getStoreProducts } from "@/services/catalog/product";
 import { Product } from "@/types/product";
 import { ProductEmpty } from "@/components/products/empty";
 import { ProductItem } from "@/components/products/item";
 import { connection } from "next/server";
-import { getCategories } from "@/services/category";
+import { getCategories } from "@/services/catalog/category";
 
 type Tab = {
     title: string;

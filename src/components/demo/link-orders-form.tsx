@@ -16,7 +16,7 @@ import {
 import { orderStatusLabels } from "@/data/order-status";
 import { formatCurrency } from "@/utils/format-currency";
 import { MAX_ORDERS_TO_LINK } from "@/schemas/order";
-import type { getLinkableDemoOrders } from "@/services/order-linking";
+import type { getLinkableDemoOrders } from "@/services/orders/order-linking";
 
 type Props = {
     contextId: string;

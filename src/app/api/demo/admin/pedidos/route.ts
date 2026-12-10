@@ -1,4 +1,4 @@
-import { getDemoAdminOrdersState } from "@/services/admin-order";
+import { getDemoAdminOrdersState } from "@/services/orders/admin-order";
 import { parseOrderSearchParams } from "@/utils/search-params/parse-order-search-params";
 
 const headers = {

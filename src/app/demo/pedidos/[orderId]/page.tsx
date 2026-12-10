@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { CartReview } from "@/components/checkout/cart-review";
 import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status";
 import { formatCurrency } from "@/utils/format-currency";
-import { getDemoOrderById } from "@/services/order";
+import { getDemoOrderById } from "@/services/orders/order";
 import {
     orderDeliveryAddressSnapshotSchema,
     orderStoreLocationSnapshotSchema,

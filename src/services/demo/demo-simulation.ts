@@ -8,7 +8,7 @@ import {
     getNextDemoOrderAdvanceAt,
 } from "@/rules/demo-simulation";
 import z from "zod";
-import { approveDemoOrderCancellationRequest } from "@/services/order-cancellation-approval";
+import { approveDemoOrderCancellationRequest } from "@/services/orders/cancellations/order-cancellation-approval";
 
 type DemoSimulationSession = NonNullable<Awaited<ReturnType<typeof getCurrentDemoSession>>>;
 

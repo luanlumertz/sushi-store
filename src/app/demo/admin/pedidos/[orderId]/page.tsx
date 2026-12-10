@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { AdminOrderDetails } from "@/components/admin/orders/order-details";
-import { getDemoAdminOrderById } from "@/services/admin-order";
+import { getDemoAdminOrderById } from "@/services/orders/admin-order";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { getNextOrderStatus } from "@/rules/order-transitions";
 import { AdvanceOrderButton } from "@/components/admin/orders/advance-order-button";

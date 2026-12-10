@@ -5,7 +5,7 @@ import {
 } from "@/components/admin/cancellations/cancellation-list";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { parseCancellationSearchParams } from "@/utils/search-params/parse-cancellation-search-params";
-import { getDemoAdminCancellationRequests } from "@/services/admin-cancellation";
+import { getDemoAdminCancellationRequests } from "@/services/orders/cancellations/admin-cancellation";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 

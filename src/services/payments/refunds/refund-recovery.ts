@@ -2,7 +2,7 @@ import "server-only";
 
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { resumeDemoRefundInputSchema } from "@/schemas/refund";
-import { processDemoRefund } from "@/services/refund";
+import { processDemoRefund } from "@/services/payments/refunds/refund";
 
 export async function prepareDemoRefundResume(input: unknown) {
     const data = resumeDemoRefundInputSchema.parse(input);

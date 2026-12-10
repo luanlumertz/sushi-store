@@ -2,7 +2,7 @@ import Link from "next/link";
 import { formatCurrency } from "@/utils/format-currency";
 import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status";
 import { OrdersListRefresh } from "@/components/orders/orders-list-refresh";
-import type { AdminOrderListItem } from "@/services/admin-order";
+import type { AdminOrderListItem } from "@/services/orders/admin-order";
 import type { AdminOrderFilters } from "@/schemas/order";
 import { getOrderFiltersQuery } from "@/utils/search-params/parse-order-search-params";
 import { OrderFilters } from "@/components/admin/orders/order-filters";

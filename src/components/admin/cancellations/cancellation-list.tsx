@@ -11,7 +11,7 @@ import type { AdminCancellationFilters } from "@/schemas/admin-cancellation";
 import {
     buildCancellationListState,
     type AdminCancellationListItem,
-} from "@/services/admin-cancellation";
+} from "@/services/orders/cancellations/admin-cancellation";
 import { CancellationFilters } from "@/components/admin/cancellations/cancellation-filters";
 import { CancellationListRefresh } from "@/components/admin/cancellations/cancellation-list-refresh";
 

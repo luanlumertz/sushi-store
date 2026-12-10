@@ -7,7 +7,7 @@ import {
     setDemoProductAvailability,
     setDemoProductStatus,
     updateDemoProduct,
-} from "@/services/product";
+} from "@/services/catalog/product";
 import { revalidatePath } from "next/cache";
 
 export async function setDemoProductAvailabilityAction(

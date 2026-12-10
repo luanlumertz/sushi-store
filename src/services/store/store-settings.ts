@@ -6,7 +6,7 @@ import { STORE_CONTEXT_ID } from "@/data/store-context";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { requireStoreAdmin } from "@/lib/auth/store-admin-session";
 import { storeSettingsInputSchema } from "@/schemas/store-settings";
-import { resolveAddressLocation } from "@/services/geocoding";
+import { resolveAddressLocation } from "@/services/delivery/geocoding";
 
 type SettingsWriteScope =
     { type: "STORE"; adminId: string } | { type: "DEMO"; contextId: string; sessionId: string };

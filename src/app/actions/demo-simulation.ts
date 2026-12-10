@@ -1,9 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { processDemoSimulation } from "@/services/demo-simulation";
+import { processDemoSimulation } from "@/services/demo/demo-simulation";
 import type { UpdateDemoSimulationModeInput } from "@/schemas/demo-simulation";
-import { updateDemoSimulationMode } from "@/services/demo-simulation-mode";
+import { updateDemoSimulationMode } from "@/services/demo/demo-simulation-mode";
 
 export async function processDemoSimulationAction(contextId: string) {
     const result = await processDemoSimulation(contextId);

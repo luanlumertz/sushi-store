@@ -10,15 +10,15 @@ import { ProductsTab } from "@/components/products/tab";
 import { Footer } from "@/components/footer";
 import { RestoreDemoButton } from "@/components/demo/restore-demo-button";
 import Link from "next/link";
-import { getDemoStoreSettings } from "@/services/store-settings";
+import { getDemoStoreSettings } from "@/services/store/store-settings";
 import { DemoCartReview } from "@/components/checkout/demo-cart-review";
 import { auth } from "@/auth";
 import { logoutDemoCustomerAction } from "@/app/actions/demo-auth";
 import { Button } from "@/components/ui/button";
-import { getLinkableDemoOrders } from "@/services/order-linking";
+import { getLinkableDemoOrders } from "@/services/orders/order-linking";
 import { RestaurantInformation } from "@/components/restaurant-information";
 import { DemoActiveOrders } from "@/components/demo/active-orders";
-import { getDemoActiveOrders } from "@/services/customer-orders";
+import { getDemoActiveOrders } from "@/services/orders/customer-orders";
 
 const Page = async () => {
     const session = await getCurrentDemoSession();

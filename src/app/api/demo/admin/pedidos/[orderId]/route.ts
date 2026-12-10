@@ -1,4 +1,4 @@
-import { getDemoAdminOrderState } from "@/services/admin-order";
+import { getDemoAdminOrderState } from "@/services/orders/admin-order";
 
 type Context = {
     params: Promise<{ orderId: string }>;

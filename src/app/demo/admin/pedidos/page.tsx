@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
-import { getDemoAdminOrders } from "@/services/admin-order";
+import { getDemoAdminOrders } from "@/services/orders/admin-order";
 import { AdminOrdersList, InvalidOrderFilters } from "@/components/admin/orders/orders-list";
 import { parseOrderSearchParams } from "@/utils/search-params/parse-order-search-params";
 

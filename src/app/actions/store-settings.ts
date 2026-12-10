@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import type { CheckoutAddress } from "@/schemas/checkout";
 import type { StoreSettingsInput } from "@/schemas/store-settings";
-import { updateStoreLocation, updateStoreSettings } from "@/services/store-settings";
+import { updateStoreLocation, updateStoreSettings } from "@/services/store/store-settings";
 
 function revalidateStoreSettingsPaths() {
     revalidatePath("/admin/configuracoes");

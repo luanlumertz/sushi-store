@@ -1,5 +1,5 @@
 import { activeOrdersQuerySchema } from "@/schemas/order";
-import { getDemoActiveOrders } from "@/services/customer-orders";
+import { getDemoActiveOrders } from "@/services/orders/customer-orders";
 
 export const runtime = "nodejs";
 const headers = { "Cache-Control": "private, no-store" };

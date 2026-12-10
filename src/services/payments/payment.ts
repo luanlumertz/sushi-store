@@ -8,7 +8,7 @@ import {
     stripeCheckoutParamsSchema,
     type StripeCheckoutParams,
 } from "@/schemas/payment";
-import { getDemoOrderById } from "@/services/order";
+import { getDemoOrderById } from "@/services/orders/order";
 import { Prisma } from "@/generated/prisma/client";
 import { getAppUrl } from "@/lib/app-url";
 import { randomUUID } from "node:crypto";

@@ -4,7 +4,7 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import z from "zod";
 import { STORE_CONTEXT_ID } from "@/data/store-context";
-import { authenticateStoreAdmin, getStoreAdminById } from "@/services/store-admin";
+import { authenticateStoreAdmin, getStoreAdminById } from "@/services/auth/store-admin";
 
 const adminTokenSchema = z.object({
     sub: z.uuid(),

@@ -10,7 +10,7 @@ import {
     processDemoRefund,
     validateDemoRefundParams,
     validateStripeRefundForDemo,
-} from "@/services/refund";
+} from "@/services/payments/refunds/refund";
 import { randomUUID } from "node:crypto";
 
 export async function prepareDemoRefundRetry(input: unknown) {

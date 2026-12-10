@@ -12,7 +12,7 @@ import { ProductFilters } from "@/components/admin/products/product-filters";
 import { ProductStatusSelect } from "@/components/admin/products/product-status-select";
 import { formatCurrency } from "@/utils/format-currency";
 import type { AdminProductFilters } from "@/schemas/product";
-import type { AdminProduct } from "@/services/product";
+import type { AdminProduct } from "@/services/catalog/product";
 import type { Category } from "@/types/category";
 
 const productStatusLabels = { DRAFT: "Rascunho", PUBLISHED: "Publicado", ARCHIVED: "Arquivado" };

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cookies } from "next/headers";
-import { getDemoSessionByToken } from "@/services/demo-session";
+import { getDemoSessionByToken } from "@/services/demo/demo-session";
 
 const DEMO_SESSION_COOKIE_NAME = "sushi-store-demo-session";
 

@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
-import { processDemoRefund } from "@/services/refund";
+import { processDemoRefund } from "@/services/payments/refunds/refund";
 
 export async function getDemoPendingRefundsForCleanup(contextId: string) {
     const { prisma } = await import("@/lib/prisma");

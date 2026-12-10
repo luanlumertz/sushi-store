@@ -1,10 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createDemoOrder } from "@/services/order";
-import { advanceDemoOrder } from "@/services/admin-order";
-import { cancelUnpaidDemoOrder } from "@/services/order-cancellation";
-import { linkDemoOrdersToCustomer } from "@/services/order-linking";
+import { createDemoOrder } from "@/services/orders/order";
+import { advanceDemoOrder } from "@/services/orders/admin-order";
+import { cancelUnpaidDemoOrder } from "@/services/orders/cancellations/order-cancellation";
+import { linkDemoOrdersToCustomer } from "@/services/orders/order-linking";
 import type {
     AdvanceOrderInput,
     CancelUnpaidDemoOrderInput,
@@ -17,8 +17,8 @@ import type {
 import {
     rejectDemoOrderCancellationRequest,
     requestPaidDemoOrderCancellation,
-} from "@/services/order-cancellation-request";
-import { approveDemoOrderCancellationRequest } from "@/services/order-cancellation-approval";
+} from "@/services/orders/cancellations/order-cancellation-request";
+import { approveDemoOrderCancellationRequest } from "@/services/orders/cancellations/order-cancellation-approval";
 
 export async function linkDemoOrdersAction(input: LinkDemoOrdersInput) {
     const result = await linkDemoOrdersToCustomer(input);

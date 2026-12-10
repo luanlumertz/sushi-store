@@ -1,5 +1,5 @@
 import { getCurrentStoreAdmin } from "@/lib/auth/store-admin-session";
-import { getStoreAdminOrderState } from "@/services/admin-order";
+import { getStoreAdminOrderState } from "@/services/orders/admin-order";
 
 export const runtime = "nodejs";
 type Context = { params: Promise<{ orderId: string }> };

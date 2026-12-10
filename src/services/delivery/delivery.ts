@@ -2,9 +2,9 @@ import "server-only";
 
 import z from "zod";
 import { calculateDeliveryFee } from "@/rules/calculate-delivery-fee";
-import { resolveAddressLocation } from "@/services/geocoding";
+import { resolveAddressLocation } from "@/services/delivery/geocoding";
 import { getDrivingRouteDistance } from "@/services/routing";
-import { getDemoStoreSettings } from "@/services/store-settings";
+import { getDemoStoreSettings } from "@/services/store/store-settings";
 
 export async function getDemoDeliveryQuote(expectedContextId: string, input: unknown) {
     const contextId = z.uuid().parse(expectedContextId);

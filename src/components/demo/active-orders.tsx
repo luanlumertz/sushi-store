@@ -2,7 +2,7 @@ import Link from "next/link";
 import { OrdersListRefresh } from "@/components/orders/orders-list-refresh";
 import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status";
 import { formatCurrency } from "@/utils/format-currency";
-import type { CustomerOrderListItem } from "@/services/customer-orders";
+import type { CustomerOrderListItem } from "@/services/orders/customer-orders";
 
 type Props = {
     contextId: string;

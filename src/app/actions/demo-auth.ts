@@ -9,9 +9,9 @@ import {
     type LoginInput,
     type RegisterInput,
 } from "@/schemas/auth";
-import { registerDemoCustomer } from "@/services/user";
+import { registerDemoCustomer } from "@/services/customers/user";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
-import { updateDemoCustomerProfile } from "@/services/customer-profile";
+import { updateDemoCustomerProfile } from "@/services/customers/customer-profile";
 import { revalidatePath } from "next/cache";
 
 export async function registerDemoCustomerAction(

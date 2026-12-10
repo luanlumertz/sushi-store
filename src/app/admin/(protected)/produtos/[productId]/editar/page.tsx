@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { updateStoreProductAction } from "@/app/actions/store-product";
 import { ProductForm } from "@/components/admin/products/product-form";
 import { requireStoreAdmin } from "@/lib/auth/store-admin-session";
-import { getCategories } from "@/services/category";
-import { getStoreAdminProductById } from "@/services/product";
+import { getCategories } from "@/services/catalog/category";
+import { getStoreAdminProductById } from "@/services/catalog/product";
 
 type Props = { params: Promise<{ productId: string }> };
 

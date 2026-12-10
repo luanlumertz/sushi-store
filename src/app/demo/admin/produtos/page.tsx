@@ -4,8 +4,8 @@ import {
 } from "@/components/admin/products/products-management";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { parseProductSearchParams } from "@/utils/search-params/parse-product-search-params";
-import { getCategories } from "@/services/category";
-import { getDemoAdminProducts } from "@/services/product";
+import { getCategories } from "@/services/catalog/category";
+import { getDemoAdminProducts } from "@/services/catalog/product";
 import { redirect } from "next/navigation";
 
 type Props = {

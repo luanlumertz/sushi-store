@@ -6,7 +6,7 @@ import {
 import { updateStoreLocationAction, updateStoreSettingsAction } from "@/app/actions/store-settings";
 import { StoreSettingsForm } from "@/components/admin/settings/store-settings-form";
 import { StoreLocationForm } from "@/components/admin/settings/store-location-form";
-import type { StoreSettingsSnapshot } from "@/services/store-settings";
+import type { StoreSettingsSnapshot } from "@/services/store/store-settings";
 
 type Props = { mode: "STORE" | "DEMO"; settings: StoreSettingsSnapshot };
 

@@ -3,9 +3,9 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { formatCurrency } from "@/utils/format-currency";
-import { getDemoCustomerOrders } from "@/services/customer-orders";
+import { getDemoCustomerOrders } from "@/services/orders/customer-orders";
 import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status";
-import { getLinkableDemoOrders } from "@/services/order-linking";
+import { getLinkableDemoOrders } from "@/services/orders/order-linking";
 import { LinkOrdersForm } from "@/components/demo/link-orders-form";
 import { OrdersListRefresh } from "@/components/orders/orders-list-refresh";
 

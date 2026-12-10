@@ -1,4 +1,4 @@
-import { getDemoAdminDashboard } from "@/services/admin-dashboard";
+import { getDemoAdminDashboard } from "@/services/orders/admin-dashboard";
 
 export const runtime = "nodejs";
 const headers = { "Cache-Control": "private, no-store" };

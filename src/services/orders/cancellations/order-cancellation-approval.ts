@@ -3,12 +3,12 @@ import "server-only";
 import {
     getCurrentDemoCancellationRequestForDecision,
     prepareDemoOrderCancellationDecision,
-} from "@/services/order-cancellation-request";
+} from "@/services/orders/cancellations/order-cancellation-request";
 import { getStripe } from "@/lib/stripe/client";
 import { stripeRefundParamsSchema } from "@/schemas/refund";
 import { Prisma, type DemoSimulationMode } from "@/generated/prisma/client";
 import { randomUUID } from "node:crypto";
-import { processDemoRefund } from "@/services/refund";
+import { processDemoRefund } from "@/services/payments/refunds/refund";
 
 export function validateDemoPaymentForCancellationApproval(
     request: Awaited<ReturnType<typeof getCurrentDemoCancellationRequestForDecision>>,

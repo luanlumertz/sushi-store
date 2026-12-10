@@ -4,7 +4,7 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import z from "zod";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
-import { authenticateDemoCustomer } from "@/services/user";
+import { authenticateDemoCustomer } from "@/services/customers/user";
 
 const demoTokenSchema = z.object({
     sub: z.uuid(),

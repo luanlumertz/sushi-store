@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { ProductDetailsPage } from "@/components/products/product-details-page";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
-import { getDemoProductDetails } from "@/services/product";
+import { getDemoProductDetails } from "@/services/catalog/product";
 
 type Props = { params: Promise<{ productId: string }> };
 

@@ -1,5 +1,5 @@
 import { GeoapifyAttribution } from "@/components/geoapify-attribution";
-import type { StoreSettingsSnapshot } from "@/services/store-settings";
+import type { StoreSettingsSnapshot } from "@/services/store/store-settings";
 
 type Props = {
     settings: Pick<StoreSettingsSnapshot, "name" | "isOpen" | "location">;
