@@ -1,5 +1,11 @@
 import "server-only";
 
+import {
+    getValidatedDemoRefundCharge,
+    assertNoBlockingDemoRefunds,
+    buildDemoRefundParams,
+} from "@/services/payments/refunds/refund-validation";
+
 import { runSerializableTransaction } from "@/lib/prisma-transaction";
 
 import {
@@ -7,7 +13,7 @@ import {
     prepareDemoOrderCancellationDecision,
 } from "@/services/orders/cancellations/order-cancellation-request";
 import { getStripe } from "@/lib/stripe/client";
-import { stripeRefundParamsSchema } from "@/schemas/refund";
+
 import { Prisma, type DemoSimulationMode } from "@/generated/prisma/client";
 import { randomUUID } from "node:crypto";
 import { processDemoRefund } from "@/services/payments/refunds/refund";
@@ -104,114 +110,6 @@ export async function getDemoCheckoutForCancellationApproval(
     return checkout;
 }
 
-export async function getDemoPaymentIntentForCancellationApproval(
-    prepared: Awaited<ReturnType<typeof prepareDemoOrderCancellationApproval>>,
-) {
-    const { payment } = prepared;
-
-    const paymentIntent = await getStripe().paymentIntents.retrieve(payment.stripePaymentIntentId, {
-        expand: ["latest_charge"],
-    });
-
-    if (
-        paymentIntent.id !== payment.stripePaymentIntentId ||
-        paymentIntent.livemode ||
-        paymentIntent.status !== "succeeded" ||
-        paymentIntent.currency !== payment.currency ||
-        paymentIntent.amount !== payment.amountInCents ||
-        paymentIntent.amount_received !== payment.amountInCents ||
-        paymentIntent.metadata.contextId !== payment.contextId ||
-        paymentIntent.metadata.orderId !== payment.orderId ||
-        paymentIntent.metadata.paymentId !== payment.id
-    ) {
-        throw new Error("O PaymentIntent não corresponde ao pagamento confirmado deste pedido.");
-    }
-
-    const charge = paymentIntent.latest_charge;
-
-    if (!charge || typeof charge === "string") {
-        throw new Error("Não foi possível identificar a cobrança do pagamento.");
-    }
-
-    const chargePaymentIntentId =
-        typeof charge.payment_intent === "string"
-            ? charge.payment_intent
-            : charge.payment_intent?.id;
-
-    if (
-        chargePaymentIntentId !== paymentIntent.id ||
-        charge.livemode ||
-        charge.status !== "succeeded" ||
-        !charge.paid ||
-        !charge.captured ||
-        charge.currency !== payment.currency ||
-        charge.amount !== payment.amountInCents ||
-        charge.amount_captured !== payment.amountInCents ||
-        charge.payment_method_details?.type !== "card" ||
-        charge.refunded ||
-        charge.amount_refunded !== 0 ||
-        charge.disputed
-    ) {
-        throw new Error(
-            "A situação atual da cobrança não permite iniciar esse reembolso integral.",
-        );
-    }
-
-    return {
-        paymentIntent,
-        charge,
-    };
-}
-
-export async function assertNoBlockingDemoRefundsForApproval(
-    prepared: Awaited<ReturnType<typeof prepareDemoOrderCancellationApproval>>,
-) {
-    const { payment } = prepared;
-
-    const refunds = getStripe().refunds.list({
-        payment_intent: payment.stripePaymentIntentId,
-        limit: 100,
-    });
-
-    for await (const refund of refunds) {
-        const paymentIntentId =
-            typeof refund.payment_intent === "string"
-                ? refund.payment_intent
-                : refund.payment_intent?.id;
-
-        if (
-            paymentIntentId !== payment.stripePaymentIntentId ||
-            refund.currency !== payment.currency
-        ) {
-            throw new Error("O reembolso retornado não corresponde ao pagamento deste pedido.");
-        }
-
-        if (!["failed", "canceled"].includes(refund.status ?? "")) {
-            throw new Error("O pagamento já possui um reembolso que impede uma nova tentativa.");
-        }
-    }
-}
-
-export function buildDemoRefundParamsForApproval(
-    prepared: Awaited<ReturnType<typeof prepareDemoOrderCancellationApproval>>,
-    refundId: string,
-) {
-    const { payment, request } = prepared;
-
-    return stripeRefundParamsSchema.parse({
-        payment_intent: payment.stripePaymentIntentId,
-        amount: payment.amountInCents,
-        reason: "requested_by_customer",
-        metadata: {
-            contextId: payment.contextId,
-            orderId: payment.orderId,
-            paymentId: payment.id,
-            cancellationRequestId: request.id,
-            refundId,
-        },
-    });
-}
-
 export async function getCurrentDemoStateForCancellationApproval(
     tx: Prisma.TransactionClient,
     prepared: Awaited<ReturnType<typeof prepareDemoOrderCancellationApproval>>,
@@ -270,8 +168,8 @@ export async function applyDemoOrderCancellationApproval(
     const refundId = randomUUID();
     const now = new Date();
 
-    const refundParams = buildDemoRefundParamsForApproval(
-        { ...prepared, request, payment },
+    const refundParams = buildDemoRefundParams(
+        { ...payment, paymentId: payment.id, cancellationRequestId: request.id },
         refundId,
     );
 
@@ -386,8 +284,14 @@ export async function reserveDemoOrderCancellationApproval(
     const prepared = await prepareDemoOrderCancellationApproval(input, expectedMode);
 
     await getDemoCheckoutForCancellationApproval(prepared);
-    await getDemoPaymentIntentForCancellationApproval(prepared);
-    await assertNoBlockingDemoRefundsForApproval(prepared);
+    await getValidatedDemoRefundCharge(prepared.payment, {
+        paymentIntent: "O PaymentIntent não corresponde ao pagamento confirmado deste pedido.",
+        charge: "A situação atual da cobrança não permite iniciar esse reembolso integral.",
+    });
+    await assertNoBlockingDemoRefunds(
+        prepared.payment,
+        "O pagamento já possui um reembolso que impede uma nova tentativa.",
+    );
 
     return await runSerializableTransaction((tx) =>
         applyDemoOrderCancellationApproval(tx, prepared),

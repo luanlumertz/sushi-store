@@ -1,9 +1,15 @@
 import "server-only";
 
+import {
+    getValidatedDemoRefundCharge,
+    assertNoBlockingDemoRefunds,
+    buildDemoRefundParams,
+} from "@/services/payments/refunds/refund-validation";
+
 import { runSerializableTransaction } from "@/lib/prisma-transaction";
 
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
-import { retryDemoRefundInputSchema, stripeRefundParamsSchema } from "@/schemas/refund";
+import { retryDemoRefundInputSchema } from "@/schemas/refund";
 import { Prisma } from "@/generated/prisma/client";
 import { getStripe } from "@/lib/stripe/client";
 import {
@@ -127,95 +133,6 @@ export async function getDemoStripeRefundForRetry(
     return stripeRefund;
 }
 
-export async function assertNoBlockingDemoRefundsForRetry(
-    state: Awaited<ReturnType<typeof getCurrentDemoRefundForRetry>>,
-) {
-    const { refund } = state;
-
-    const refunds = getStripe().refunds.list({
-        payment_intent: refund.stripePaymentIntentId,
-        limit: 100,
-    });
-
-    for await (const stripeRefund of refunds) {
-        const paymentIntentId =
-            typeof stripeRefund.payment_intent === "string"
-                ? stripeRefund.payment_intent
-                : stripeRefund.payment_intent?.id;
-
-        if (
-            paymentIntentId !== refund.stripePaymentIntentId ||
-            stripeRefund.currency !== refund.currency
-        ) {
-            throw new Error("O reembolso retornado não corresponde ao pagamento deste pedido.");
-        }
-
-        if (!["failed", "canceled"].includes(stripeRefund.status ?? "")) {
-            throw new Error("O pagamento possui um reembolso que impede uma nova tentativa.");
-        }
-    }
-}
-
-export async function getDemoPaymentIntentForRefundRetry(
-    state: Awaited<ReturnType<typeof getCurrentDemoRefundForRetry>>,
-) {
-    const { refund } = state;
-    const { payment } = refund;
-
-    const paymentIntent = await getStripe().paymentIntents.retrieve(refund.stripePaymentIntentId, {
-        expand: ["latest_charge"],
-    });
-
-    if (
-        paymentIntent.id !== refund.stripePaymentIntentId ||
-        paymentIntent.livemode ||
-        paymentIntent.status !== "succeeded" ||
-        paymentIntent.currency !== payment.currency ||
-        paymentIntent.amount !== payment.amountInCents ||
-        paymentIntent.amount_received !== payment.amountInCents ||
-        paymentIntent.metadata.contextId !== payment.contextId ||
-        paymentIntent.metadata.orderId !== payment.orderId ||
-        paymentIntent.metadata.paymentId !== payment.id
-    ) {
-        throw new Error("O PaymentIntent não corresponde ao pagamento deste pedido.");
-    }
-
-    const charge = paymentIntent.latest_charge;
-
-    if (!charge || typeof charge === "string") {
-        throw new Error("Não foi possível identificar a cobrança do pagamento.");
-    }
-
-    const chargePaymentIntentId =
-        typeof charge.payment_intent === "string"
-            ? charge.payment_intent
-            : charge.payment_intent?.id;
-
-    if (
-        chargePaymentIntentId !== paymentIntent.id ||
-        charge.livemode ||
-        charge.status !== "succeeded" ||
-        !charge.paid ||
-        !charge.captured ||
-        charge.currency !== payment.currency ||
-        charge.amount !== payment.amountInCents ||
-        charge.amount_captured !== payment.amountInCents ||
-        charge.payment_method_details?.type !== "card" ||
-        charge.refunded ||
-        charge.amount_refunded !== 0 ||
-        charge.disputed
-    ) {
-        throw new Error(
-            "A situação atual da cobrança não permite uma nova tentativa de reembolso integral.",
-        );
-    }
-
-    return {
-        paymentIntent,
-        charge,
-    };
-}
-
 export async function prepareValidatedDemoRefundRetry(input: unknown) {
     const prepared = await prepareDemoRefundRetry(input);
     const { prisma } = await import("@/lib/prisma");
@@ -224,34 +141,23 @@ export async function prepareValidatedDemoRefundRetry(input: unknown) {
 
     const stripeRefund = await getDemoStripeRefundForRetry(state);
 
-    await getDemoPaymentIntentForRefundRetry(state);
-    await assertNoBlockingDemoRefundsForRetry(state);
+    await getValidatedDemoRefundCharge(
+        { ...state.refund.payment, stripePaymentIntentId: state.refund.stripePaymentIntentId },
+        {
+            paymentIntent: "O PaymentIntent não corresponde ao pagamento deste pedido.",
+            charge: "A situação atual da cobrança não permite uma nova tentativa de reembolso integral.",
+        },
+    );
+    await assertNoBlockingDemoRefunds(
+        state.refund,
+        "O pagamento possui um reembolso que impede uma nova tentativa.",
+    );
 
     return {
         ...prepared,
         state,
         stripeRefund,
     };
-}
-
-export function buildDemoRefundParamsForRetry(
-    state: Awaited<ReturnType<typeof getCurrentDemoRefundForRetry>>,
-    newRefundId: string,
-) {
-    const { refund } = state;
-
-    return stripeRefundParamsSchema.parse({
-        payment_intent: refund.stripePaymentIntentId,
-        amount: refund.amountInCents,
-        reason: "requested_by_customer",
-        metadata: {
-            contextId: refund.contextId,
-            orderId: refund.orderId,
-            paymentId: refund.paymentId,
-            cancellationRequestId: refund.cancellationRequestId,
-            refundId: newRefundId,
-        },
-    });
 }
 
 export async function getCurrentDemoStateForRefundRetry(
@@ -299,7 +205,7 @@ export async function applyDemoRefundRetry(
     const previousOrder = previous.payment.order;
 
     const newRefundId = randomUUID();
-    const refundParams = buildDemoRefundParamsForRetry(state, newRefundId);
+    const refundParams = buildDemoRefundParams(state.refund, newRefundId);
 
     const order = await tx.order.update({
         where: {
