@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
+import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { getDemoAdminOrders } from "@/services/admin-order";
 import { AdminOrdersList, InvalidOrderFilters } from "@/components/admin/orders/orders-list";
-import { parseOrderSearchParams } from "@/lib/parse-order-search-params";
+import { parseOrderSearchParams } from "@/utils/search-params/parse-order-search-params";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 

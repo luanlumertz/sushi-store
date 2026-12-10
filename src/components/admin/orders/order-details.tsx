@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { CartReview } from "@/components/checkout/cart-review";
 import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status";
-import { formatCurrency } from "@/lib/format-currency";
+import { formatCurrency } from "@/utils/format-currency";
 import {
     orderDeliveryAddressSnapshotSchema,
     orderStoreLocationSnapshotSchema,

@@ -11,7 +11,7 @@ import { CheckoutCustomerForm } from "@/components/checkout/customer-form";
 import { CheckoutAddressForm } from "@/components/checkout/address-form";
 import { CartReview } from "@/components/checkout/cart-review";
 import { Button } from "@/components/ui/button";
-import { formatCurrency } from "@/lib/format-currency";
+import { formatCurrency } from "@/utils/format-currency";
 import { GeoapifyAttribution } from "@/components/geoapify-attribution";
 import { createDemoOrderAction } from "@/app/actions/demo-order";
 import { CreateOrderInput } from "@/schemas/order";

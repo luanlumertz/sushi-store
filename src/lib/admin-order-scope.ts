@@ -2,8 +2,8 @@ import "server-only";
 
 import type { Prisma, DemoSimulationMode } from "@/generated/prisma/client";
 import { STORE_CONTEXT_ID } from "@/data/store-context";
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
-import { getCurrentStoreAdmin } from "@/lib/store-admin-session";
+import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
+import { getCurrentStoreAdmin } from "@/lib/auth/store-admin-session";
 
 export type AdminOrderScope =
     | { type: "STORE"; contextId: string; adminId: string }

@@ -3,8 +3,8 @@ import "server-only";
 import z from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { STORE_CONTEXT_ID } from "@/data/store-context";
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
-import { requireStoreAdmin } from "@/lib/store-admin-session";
+import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
+import { requireStoreAdmin } from "@/lib/auth/store-admin-session";
 import { storeSettingsInputSchema } from "@/schemas/store-settings";
 import { resolveAddressLocation } from "@/services/geocoding";
 

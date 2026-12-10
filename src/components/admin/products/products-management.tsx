@@ -10,7 +10,7 @@ import {
 import { ProductAvailabilityButton } from "@/components/admin/products/product-availability-button";
 import { ProductFilters } from "@/components/admin/products/product-filters";
 import { ProductStatusSelect } from "@/components/admin/products/product-status-select";
-import { formatCurrency } from "@/lib/format-currency";
+import { formatCurrency } from "@/utils/format-currency";
 import type { AdminProductFilters } from "@/schemas/product";
 import type { AdminProduct } from "@/services/product";
 import type { Category } from "@/types/category";

@@ -8,7 +8,7 @@ import { storeSettingsInputSchema, type StoreSettingsInput } from "@/schemas/sto
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { useState } from "react";
-import { parseDecimalToInteger } from "@/lib/parse-decimal-to-integer";
+import { parseDecimalToInteger } from "@/utils/parse-decimal-to-integer";
 import { toast } from "sonner";
 
 type Props = {

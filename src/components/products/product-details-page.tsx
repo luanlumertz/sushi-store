@@ -5,7 +5,7 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { DemoCartReview } from "@/components/checkout/demo-cart-review";
 import { AddToCartForm } from "@/components/products/add-to-cart-form";
-import { formatCurrency } from "@/lib/format-currency";
+import { formatCurrency } from "@/utils/format-currency";
 import type { ProductDetails } from "@/types/product";
 
 type Props = { mode: "STORE" | "DEMO"; product: ProductDetails };

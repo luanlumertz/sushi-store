@@ -1,12 +1,12 @@
 import "server-only";
 
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
+import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/lib/demo-order-access";
 import { canCancelUnpaidOrder } from "@/lib/order-cancellation";
 import { cancelUnpaidDemoOrderInputSchema } from "@/schemas/order";
 import { getDemoOrderById } from "@/services/order";
-import { expireDemoCheckoutIfOpen } from "@/lib/expire-demo-checkout";
-import { getStripe } from "@/lib/stripe";
+import { expireDemoCheckoutIfOpen } from "@/lib/stripe/expire-demo-checkout";
+import { getStripe } from "@/lib/stripe/client";
 import { Prisma } from "@/generated/prisma/client";
 
 export async function prepareUnpaidDemoOrderCancellation(input: unknown) {

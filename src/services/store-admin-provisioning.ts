@@ -2,7 +2,7 @@ import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
 import { STORE_CONTEXT_ID } from "@/data/store-context";
-import { hashPassword } from "@/lib/password";
+import { hashPassword } from "@/lib/auth/password";
 import { registerInputSchema } from "@/schemas/auth";
 
 export class AdminProvisioningError extends Error {}

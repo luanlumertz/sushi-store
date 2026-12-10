@@ -1,6 +1,6 @@
 "use server";
 
-import { getOrCreateDemoGuestSession } from "@/lib/guest-session-cookie";
+import { getOrCreateDemoGuestSession } from "@/lib/auth/guest-session-cookie";
 import type { CheckoutCartInput, CheckoutReviewInput } from "@/schemas/checkout";
 import { getDemoCheckoutCart, getDemoCheckoutReview } from "@/services/checkout";
 

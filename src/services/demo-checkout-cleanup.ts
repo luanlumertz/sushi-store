@@ -1,7 +1,7 @@
 import "server-only";
 
-import { getStripe } from "@/lib/stripe";
-import { expireDemoCheckoutIfOpen } from "@/lib/expire-demo-checkout";
+import { getStripe } from "@/lib/stripe/client";
+import { expireDemoCheckoutIfOpen } from "@/lib/stripe/expire-demo-checkout";
 
 export async function getDemoPendingPaymentsForCleanup(contextId: string) {
     const { prisma } = await import("@/lib/prisma");

@@ -4,7 +4,7 @@ import {
     getCurrentDemoCancellationRequestForDecision,
     prepareDemoOrderCancellationDecision,
 } from "@/services/order-cancellation-request";
-import { getStripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe/client";
 import { stripeRefundParamsSchema } from "@/schemas/refund";
 import { Prisma, type DemoSimulationMode } from "@/generated/prisma/client";
 import { randomUUID } from "node:crypto";

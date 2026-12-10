@@ -2,7 +2,7 @@ import "server-only";
 
 import z from "zod";
 import { auth } from "@/auth";
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
+import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import type { Prisma } from "@/generated/prisma/client";
 import { activeOrderStatuses } from "@/data/order-status";
 import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/lib/demo-order-access";

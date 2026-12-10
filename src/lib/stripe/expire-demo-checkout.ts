@@ -1,7 +1,7 @@
 import "server-only";
 
 import type Stripe from "stripe";
-import { getStripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe/client";
 
 export async function expireDemoCheckoutIfOpen(
     checkout: Stripe.Checkout.Session,

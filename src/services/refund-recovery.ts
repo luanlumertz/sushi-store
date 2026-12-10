@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
+import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { resumeDemoRefundInputSchema } from "@/schemas/refund";
 import { processDemoRefund } from "@/services/refund";
 

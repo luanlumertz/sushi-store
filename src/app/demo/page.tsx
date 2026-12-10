@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
+import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { redirect } from "next/navigation";
 import { ContextStoresProvider } from "@/components/context-stores-provider";
 import { Header } from "@/components/header";

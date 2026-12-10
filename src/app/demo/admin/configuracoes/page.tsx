@@ -1,6 +1,6 @@
 import { StoreSettingsManagement } from "@/components/admin/settings/store-settings-management";
 import { getDemoStoreSettings } from "@/services/store-settings";
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
+import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { redirect } from "next/navigation";
 
 export default async function Page() {

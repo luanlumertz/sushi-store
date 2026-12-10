@@ -11,7 +11,7 @@ import { useCartStore } from "@/components/context-stores-provider";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { formatCurrency } from "@/lib/format-currency";
+import { formatCurrency } from "@/utils/format-currency";
 import { productQuantitySchema } from "@/schemas/product";
 import type { Product } from "@/types/product";
 

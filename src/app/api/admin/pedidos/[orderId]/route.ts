@@ -1,4 +1,4 @@
-import { getCurrentStoreAdmin } from "@/lib/store-admin-session";
+import { getCurrentStoreAdmin } from "@/lib/auth/store-admin-session";
 import { getStoreAdminOrderState } from "@/services/admin-order";
 
 export const runtime = "nodejs";

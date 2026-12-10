@@ -3,8 +3,8 @@ import "server-only";
 import z from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { auth } from "@/auth";
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
-import { getCurrentDemoGuestSession } from "@/lib/guest-session-cookie";
+import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
+import { getCurrentDemoGuestSession } from "@/lib/auth/guest-session-cookie";
 
 export type DemoOrderAccess = {
     contextId: string;

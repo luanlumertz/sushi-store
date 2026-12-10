@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
+import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/lib/demo-order-access";
 import {
     decideDemoOrderCancellationInputSchema,

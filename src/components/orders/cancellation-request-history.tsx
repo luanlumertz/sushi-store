@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { OrderCancellationRequest, Refund } from "@/generated/prisma/client";
 import { cancellationRequestStatusLabels, refundStatusLabels } from "@/data/order-status";
-import { formatCurrency } from "@/lib/format-currency";
+import { formatCurrency } from "@/utils/format-currency";
 
 type RefundEntry = Pick<
     Refund,

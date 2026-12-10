@@ -1,7 +1,7 @@
 import { Cart } from "@/types/cart";
 import { CartItemQuantity } from "@/components/cart/item-quantity";
 import Image from "next/image";
-import { formatCurrency } from "@/lib/format-currency";
+import { formatCurrency } from "@/utils/format-currency";
 import { CartItemNotes } from "@/components/cart/item-notes";
 
 type Props = {

@@ -4,7 +4,7 @@ import { Product } from "@/types/product";
 import Link from "next/link";
 import { AddToCartForm } from "@/components/products/add-to-cart-form";
 import Image from "next/image";
-import { formatCurrency } from "@/lib/format-currency";
+import { formatCurrency } from "@/utils/format-currency";
 
 type Props = {
     item: Product;

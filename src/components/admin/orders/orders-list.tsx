@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { formatCurrency } from "@/lib/format-currency";
+import { formatCurrency } from "@/utils/format-currency";
 import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status";
 import { OrdersListRefresh } from "@/components/orders/orders-list-refresh";
 import type { AdminOrderListItem } from "@/services/admin-order";
 import type { AdminOrderFilters } from "@/schemas/order";
-import { getOrderFiltersQuery } from "@/lib/parse-order-search-params";
+import { getOrderFiltersQuery } from "@/utils/search-params/parse-order-search-params";
 import { OrderFilters } from "@/components/admin/orders/order-filters";
 
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", {

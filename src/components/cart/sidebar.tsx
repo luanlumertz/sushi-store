@@ -12,7 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import { useCartStore } from "@/components/context-stores-provider";
 import { CartItem } from "@/components/cart/item";
 import type { ReactNode } from "react";
-import { formatCurrency } from "@/lib/format-currency";
+import { formatCurrency } from "@/utils/format-currency";
 
 type Props = {
     cartAction?: ReactNode;

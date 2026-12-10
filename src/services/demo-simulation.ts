@@ -1,7 +1,7 @@
 import "server-only";
 
 import { Prisma } from "@/generated/prisma/client";
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
+import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { getNextOrderStatus } from "@/lib/order-transitions";
 import {
     DEMO_CANCELLATION_APPROVAL_DELAY_MS,

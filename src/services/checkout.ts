@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
+import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { checkoutCartInputSchema, checkoutReviewInputSchema } from "@/schemas/checkout";
 import { getDemoDeliveryQuote } from "@/services/delivery";
 

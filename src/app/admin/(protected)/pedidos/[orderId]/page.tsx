@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { AdminOrderDetails } from "@/components/admin/orders/order-details";
-import { requireStoreAdmin } from "@/lib/store-admin-session";
+import { requireStoreAdmin } from "@/lib/auth/store-admin-session";
 import { getStoreAdminOrderById } from "@/services/admin-order";
 import { AdvanceOrderButton } from "@/components/admin/orders/advance-order-button";
 import { getNextOrderStatus } from "@/lib/order-transitions";

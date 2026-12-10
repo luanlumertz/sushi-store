@@ -1,9 +1,9 @@
 import "server-only";
 
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
+import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { retryDemoRefundInputSchema, stripeRefundParamsSchema } from "@/schemas/refund";
 import { Prisma } from "@/generated/prisma/client";
-import { getStripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe/client";
 import {
     getDemoRefundForProcessing,
     getDemoRefundStatusFromStripe,

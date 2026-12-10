@@ -4,7 +4,7 @@ import type Stripe from "stripe";
 import { z } from "zod";
 import { checkoutMetadataSchema, stripeCheckoutParamsSchema } from "@/schemas/payment";
 import { Prisma } from "@/generated/prisma/client";
-import { getStripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe/client";
 import { getNextDemoOrderAdvanceAt } from "@/lib/demo-simulation";
 
 const checkoutEventTypeSchema = z.enum(["checkout.session.completed", "checkout.session.expired"]);

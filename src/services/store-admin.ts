@@ -1,7 +1,7 @@
 import "server-only";
 
 import { STORE_CONTEXT_ID } from "@/data/store-context";
-import { hashPassword, verifyPassword } from "@/lib/password";
+import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { loginInputSchema } from "@/schemas/auth";
 
 const MAX_FAILED_ATTEMPTS = 5;

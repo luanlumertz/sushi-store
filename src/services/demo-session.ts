@@ -1,6 +1,6 @@
 import "server-only";
 
-import { generateSessionToken, hashSessionToken } from "@/lib/session-token";
+import { generateSessionToken, hashSessionToken } from "@/lib/auth/session-token";
 import { products as initialProducts } from "@/data/products";
 import { Prisma } from "@/generated/prisma/client";
 import { demoStoreLocation } from "@/data/demo-store-location";

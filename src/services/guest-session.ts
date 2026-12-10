@@ -1,8 +1,8 @@
 import "server-only";
 
 import { z } from "zod";
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
-import { generateSessionToken, hashSessionToken } from "@/lib/session-token";
+import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
+import { generateSessionToken, hashSessionToken } from "@/lib/auth/session-token";
 
 export async function createDemoGuestSession(expectedContextId: string) {
     const contextId = z.uuid().parse(expectedContextId);

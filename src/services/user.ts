@@ -2,8 +2,8 @@ import "server-only";
 
 import z from "zod";
 import { Prisma } from "@/generated/prisma/client";
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
-import { hashPassword, verifyPassword } from "@/lib/password";
+import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
+import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { loginInputSchema, registerInputSchema } from "@/schemas/auth";
 
 export async function registerDemoCustomer(

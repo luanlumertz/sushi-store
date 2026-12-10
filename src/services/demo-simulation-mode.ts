@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
+import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { updateDemoSimulationModeInputSchema } from "@/schemas/demo-simulation";
 import { Prisma } from "@/generated/prisma/client";
 import { getNextDemoOrderAdvanceAt } from "@/lib/demo-simulation";

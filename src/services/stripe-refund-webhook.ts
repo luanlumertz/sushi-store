@@ -9,7 +9,7 @@ import {
     getDemoRefundForProcessing,
     validateStripeRefundForDemo,
 } from "@/services/refund";
-import { getStripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe/client";
 
 const refundEventTypeSchema = z.enum(["refund.created", "refund.updated", "refund.failed"]);
 

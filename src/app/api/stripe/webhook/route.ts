@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import { constructStripeWebhookEvent } from "@/lib/stripe-webhook";
+import { constructStripeWebhookEvent } from "@/lib/stripe/webhook";
 import { processDemoCheckoutWebhook } from "@/services/stripe-webhook";
 import { processDemoRefundWebhook } from "@/services/stripe-refund-webhook";
 

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { headers } from "next/headers";
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
+import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/lib/demo-order-access";
 import {
     startPaymentInputSchema,
@@ -12,8 +12,8 @@ import { getDemoOrderById } from "@/services/order";
 import { Prisma } from "@/generated/prisma/client";
 import { getAppUrl } from "@/lib/app-url";
 import { randomUUID } from "node:crypto";
-import { getStripe } from "@/lib/stripe";
-import { expireDemoCheckoutIfOpen } from "@/lib/expire-demo-checkout";
+import { getStripe } from "@/lib/stripe/client";
+import { expireDemoCheckoutIfOpen } from "@/lib/stripe/expire-demo-checkout";
 
 export async function prepareDemoPayment(input: unknown) {
     const data = startPaymentInputSchema.parse(input);

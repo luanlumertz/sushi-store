@@ -1,4 +1,4 @@
-import { requireStoreAdmin } from "@/lib/store-admin-session";
+import { requireStoreAdmin } from "@/lib/auth/store-admin-session";
 import { redirect } from "next/navigation";
 import { AdminDashboard } from "@/components/admin/dashboard/admin-dashboard";
 import { getStoreAdminDashboard } from "@/services/admin-dashboard";

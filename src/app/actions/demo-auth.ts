@@ -10,7 +10,7 @@ import {
     type RegisterInput,
 } from "@/schemas/auth";
 import { registerDemoCustomer } from "@/services/user";
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
+import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { updateDemoCustomerProfile } from "@/services/customer-profile";
 import { revalidatePath } from "next/cache";
 

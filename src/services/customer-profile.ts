@@ -2,7 +2,7 @@ import "server-only";
 
 import z from "zod";
 import { auth } from "@/auth";
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
+import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { updateCustomerProfileInputSchema } from "@/schemas/auth";
 
 export async function updateDemoCustomerProfile(

@@ -2,9 +2,9 @@ import "server-only";
 
 import z from "zod";
 import { orderDetailsSelect } from "@/services/order-select";
-import { getCurrentDemoGuestSession } from "@/lib/guest-session-cookie";
+import { getCurrentDemoGuestSession } from "@/lib/auth/guest-session-cookie";
 import { createOrderInputSchema } from "@/schemas/order";
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
+import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { getDemoCheckoutReview } from "@/services/checkout";
 import { Prisma } from "@/generated/prisma/client";
 import { calculateDeliveryFee } from "@/lib/calculate-delivery-fee";

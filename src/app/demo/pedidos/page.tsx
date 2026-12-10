@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
-import { formatCurrency } from "@/lib/format-currency";
+import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
+import { formatCurrency } from "@/utils/format-currency";
 import { getDemoCustomerOrders } from "@/services/customer-orders";
 import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status";
 import { getLinkableDemoOrders } from "@/services/order-linking";

@@ -3,7 +3,7 @@ import "server-only";
 import { Prisma, type RefundStatus } from "@/generated/prisma/client";
 import { stripeRefundParamsSchema } from "@/schemas/refund";
 import type Stripe from "stripe";
-import { getStripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe/client";
 
 export async function getDemoRefundForProcessing(
     tx: Prisma.TransactionClient,
