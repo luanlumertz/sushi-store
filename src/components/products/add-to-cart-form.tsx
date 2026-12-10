@@ -80,7 +80,7 @@ export function AddToCartForm({
                 upsertCartItem(currentProduct, amount);
                 setQuantity("1");
                 toast.success("Adicionado ao carrinho", {
-                    description: `${amount} × ${currentProduct.name}`,
+                    description: `${currentProduct.name}`,
                 });
                 if (
                     currentProduct.priceInCents !== product.priceInCents ||

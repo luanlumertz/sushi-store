@@ -19,9 +19,12 @@ export default async function DemoLayout({ children }: Props) {
     return (
         <>
             <DemoSessionExpiry expiresAt={session.expiresAt.toISOString()} />
-            <DemoCartPaymentSync key={session.contextId} contextId={session.contextId} />
+            <DemoCartPaymentSync
+                key={`cart-payment:${session.contextId}`}
+                contextId={session.contextId}
+            />
             <DemoSimulationRunner
-                key={session.contextId}
+                key={`simulation:${session.contextId}`}
                 contextId={session.contextId}
                 enabled={session.simulationMode === "AUTOMATIC"}
             />
