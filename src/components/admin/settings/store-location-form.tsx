@@ -1,35 +1,28 @@
 "use client";
 
+import { AddressFields } from "@/components/forms/address-fields";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import type { StoreSettingsSnapshot } from "@/services/store-settings";
-import { checkoutAddressSchema, type CheckoutAddress } from "@/schemas/checkout";
+import type { StoreSettingsSnapshot } from "@/services/store/store-settings";
+import { addressSchema, type Address } from "@/schemas/address";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+
 import { GeoapifyAttribution } from "@/components/geoapify-attribution";
 
 type Props = {
     location: StoreSettingsSnapshot["location"];
-    saveAction: (data: CheckoutAddress) => Promise<void>;
+    saveAction: (data: Address) => Promise<void>;
 };
-
-const addressFields = [
-    { name: "street", label: "Rua" },
-    { name: "number", label: "Número" },
-    { name: "complement", label: "Complemento (opcional)" },
-    { name: "district", label: "Bairro" },
-    { name: "city", label: "Cidade" },
-] as const;
 
 export function StoreLocationForm({ location, saveAction }: Props) {
     const router = useRouter();
-    const parsedState = checkoutAddressSchema.shape.state.safeParse(location?.state);
+    const parsedState = addressSchema.shape.state.safeParse(location?.state);
 
-    const form = useForm<CheckoutAddress>({
-        resolver: zodResolver(checkoutAddressSchema),
+    const form = useForm<Address>({
+        resolver: zodResolver(addressSchema),
         defaultValues: {
             street: location?.street ?? "",
             number: location?.number ?? "",
@@ -40,7 +33,7 @@ export function StoreLocationForm({ location, saveAction }: Props) {
         },
     });
 
-    async function onSubmit(values: CheckoutAddress) {
+    async function onSubmit(values: Address) {
         form.clearErrors("root");
 
         try {
@@ -67,53 +60,11 @@ export function StoreLocationForm({ location, saveAction }: Props) {
 
             <form onSubmit={form.handleSubmit(onSubmit)}>
                 <fieldset disabled={form.formState.isSubmitting} className="space-y-4">
-                    {addressFields.map((field) => {
-                        const id = `store-location-${field.name}`;
-                        const error = form.formState.errors[field.name];
-
-                        return (
-                            <Field key={field.name} data-invalid={!!error}>
-                                <FieldLabel htmlFor={id}>{field.label}</FieldLabel>
-
-                                <Input
-                                    id={id}
-                                    aria-invalid={!!error}
-                                    aria-describedby={error ? `${id}-error` : undefined}
-                                    {...form.register(field.name)}
-                                />
-
-                                <FieldError id={`${id}-error`}>{error?.message}</FieldError>
-                            </Field>
-                        );
-                    })}
-
-                    <Field data-invalid={!!form.formState.errors.state}>
-                        <FieldLabel htmlFor="store-location-state">Estado</FieldLabel>
-
-                        <select
-                            id="store-location-state"
-                            className="w-full rounded-md border bg-background p-2"
-                            aria-invalid={!!form.formState.errors.state}
-                            aria-describedby={
-                                form.formState.errors.state
-                                    ? "store-location-state-error"
-                                    : undefined
-                            }
-                            {...form.register("state")}
-                        >
-                            <option value="">Selecione um estado</option>
-
-                            {checkoutAddressSchema.shape.state.options.map((state) => (
-                                <option key={state} value={state}>
-                                    {state.toUpperCase()}
-                                </option>
-                            ))}
-                        </select>
-
-                        <FieldError id="store-location-state-error">
-                            {form.formState.errors.state?.message}
-                        </FieldError>
-                    </Field>
+                    <AddressFields
+                        form={form}
+                        idPrefix="store-location"
+                        complementLabel="Complemento (opcional)"
+                    />
 
                     {form.formState.errors.root?.message && (
                         <p role="alert" className="text-sm text-destructive">

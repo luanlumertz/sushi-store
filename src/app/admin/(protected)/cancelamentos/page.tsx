@@ -4,9 +4,9 @@ import {
     InvalidCancellationFilters,
 } from "@/components/admin/cancellations/cancellation-list";
 import { STORE_CONTEXT_ID } from "@/data/store-context";
-import { requireStoreAdmin } from "@/lib/store-admin-session";
-import { parseCancellationSearchParams } from "@/lib/parse-cancellation-search-params";
-import { getStoreAdminCancellationRequests } from "@/services/admin-cancellation";
+import { requireStoreAdmin } from "@/lib/auth/store-admin-session";
+import { parseCancellationSearchParams } from "@/utils/search-params/parse-cancellation-search-params";
+import { getStoreAdminCancellationRequests } from "@/services/orders/cancellations/admin-cancellation";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 

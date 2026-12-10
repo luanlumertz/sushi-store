@@ -1,9 +1,9 @@
 import { redirect } from "next/navigation";
 import { AdminOrdersList, InvalidOrderFilters } from "@/components/admin/orders/orders-list";
 import { STORE_CONTEXT_ID } from "@/data/store-context";
-import { requireStoreAdmin } from "@/lib/store-admin-session";
-import { getStoreAdminOrders } from "@/services/admin-order";
-import { parseOrderSearchParams } from "@/lib/parse-order-search-params";
+import { requireStoreAdmin } from "@/lib/auth/store-admin-session";
+import { getStoreAdminOrders } from "@/services/orders/admin-order";
+import { parseOrderSearchParams } from "@/utils/search-params/parse-order-search-params";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 

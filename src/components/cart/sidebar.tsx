@@ -9,20 +9,17 @@ import {
     SheetTrigger,
 } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
-import { useCartStore } from "@/components/context-stores-provider";
+import { useCartStore } from "@/components/providers/context-stores-provider";
 import { CartItem } from "@/components/cart/item";
-import { useState, type ReactNode } from "react";
-import { CheckoutDialog } from "@/components/checkout/dialog";
-import { formatCurrency } from "@/lib/format-currency";
+import type { ReactNode } from "react";
+import { formatCurrency } from "@/utils/format-currency";
 
 type Props = {
-    checkoutEnabled: boolean;
     cartAction?: ReactNode;
 };
 
-export const CartSidebar = ({ checkoutEnabled, cartAction }: Props) => {
-    const [checkoutOpen, setCheckoutOpen] = useState(false);
-    const { cart } = useCartStore((state) => state);
+export const CartSidebar = ({ cartAction }: Props) => {
+    const cart = useCartStore((state) => state.cart);
 
     // O subtotal fica em centavos; a conversão para reais acontece só na exibição.
     let subtotalInCents = 0;
@@ -69,24 +66,18 @@ export const CartSidebar = ({ checkoutEnabled, cartAction }: Props) => {
 
                     <div className="text-center">
                         {cartAction ?? (
-                            <Button
-                                disabled={cart.length === 0 || !checkoutEnabled}
-                                className="disabled:cursor-not-allowed"
-                                onClick={() => setCheckoutOpen(true)}
-                            >
-                                Finalizar compra
-                            </Button>
+                            <div className="space-y-3">
+                                <Button type="button" disabled>
+                                    Finalizar compra
+                                </Button>
+                                <p className="text-sm text-muted-foreground">
+                                    Compras reais estão desabilitadas neste projeto. Use a Demo para
+                                    experimentar o checkout.
+                                </p>
+                            </div>
                         )}
                     </div>
                 </div>
-
-                {checkoutEnabled ? (
-                    <CheckoutDialog open={checkoutOpen} onOpenChange={setCheckoutOpen} />
-                ) : (
-                    <p className="px-4 text-sm text-muted-foreground text-center">
-                        Compras reais estão desabilitadas neste projeto.
-                    </p>
-                )}
             </SheetContent>
         </Sheet>
     );

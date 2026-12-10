@@ -1,4 +1,4 @@
-import { cleanupExpiredDemoSessions } from "@/services/demo-session-cleanup";
+import { cleanupExpiredDemoSessions } from "@/services/demo/cleanup/demo-session-cleanup";
 
 export async function GET(request: Request) {
     const cronSecret = process.env.CRON_SECRET;

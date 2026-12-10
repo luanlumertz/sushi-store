@@ -1,6 +1,6 @@
 import dotenv from "dotenv";
 import z from "zod";
-import { createStoreAdmin, AdminProvisioningError } from "@/services/store-admin-provisioning";
+import { createStoreAdmin, AdminProvisioningError } from "@/services/auth/store-admin-provisioning";
 
 dotenv.config({ quiet: true });
 

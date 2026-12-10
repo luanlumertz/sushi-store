@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { checkoutAddressSchema, checkoutReviewInputSchema } from "@/schemas/checkout";
+import { addressSchema } from "@/schemas/address";
+import { checkoutReviewInputSchema } from "@/schemas/checkout";
 import { coordinatesSchema } from "@/schemas/location";
 import { OrderStatus, PaymentStatus } from "@/generated/prisma/enums";
 
@@ -25,14 +26,14 @@ export const linkDemoOrdersInputSchema = z.object({
 
 export type LinkDemoOrdersInput = z.infer<typeof linkDemoOrdersInputSchema>;
 
-export const orderStoreLocationSnapshotSchema = checkoutAddressSchema.extend({
+export const orderStoreLocationSnapshotSchema = addressSchema.extend({
     complement: z.string().nullish(),
     formattedAddress: z.string().trim().min(1),
     ...coordinatesSchema.shape,
 });
 
 export const orderDeliveryAddressSnapshotSchema = z.object({
-    address: checkoutAddressSchema,
+    address: addressSchema,
     formattedAddress: z.string().trim().min(1),
     coordinates: coordinatesSchema,
 });

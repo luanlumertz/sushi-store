@@ -1,6 +1,6 @@
 "use client";
 
-import { useCartStore } from "@/components/context-stores-provider";
+import { useCartStore } from "@/components/providers/context-stores-provider";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import type { Cart } from "@/types/cart";

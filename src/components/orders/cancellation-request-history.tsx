@@ -1,7 +1,8 @@
+import { formatDateTime } from "@/utils/format-date-time";
 import type { ReactNode } from "react";
 import type { OrderCancellationRequest, Refund } from "@/generated/prisma/client";
-import { cancellationRequestStatusLabels, refundStatusLabels } from "@/data/order-status";
-import { formatCurrency } from "@/lib/format-currency";
+import { cancellationRequestStatusLabels, refundStatusLabels } from "@/data/order-status-labels";
+import { formatCurrency } from "@/utils/format-currency";
 
 type RefundEntry = Pick<
     Refund,
@@ -20,12 +21,6 @@ type Props = {
     refundsTitle?: string;
     renderRefundActions?: (request: CancellationRequestEntry, refund: RefundEntry) => ReactNode;
 };
-
-const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
-    dateStyle: "short",
-    timeStyle: "short",
-    timeZone: "America/Sao_Paulo",
-});
 
 export function CancellationRequestHistory({
     requests,
@@ -48,7 +43,7 @@ export function CancellationRequestHistory({
                         <p className="text-sm text-muted-foreground">
                             Solicitada em{" "}
                             <time dateTime={request.createdAt.toISOString()}>
-                                {dateFormatter.format(request.createdAt)}
+                                {formatDateTime(request.createdAt)}
                             </time>
                         </p>
 
@@ -56,7 +51,7 @@ export function CancellationRequestHistory({
                             <p className="text-sm text-muted-foreground">
                                 Decidida em{" "}
                                 <time dateTime={request.decidedAt.toISOString()}>
-                                    {dateFormatter.format(request.decidedAt)}
+                                    {formatDateTime(request.decidedAt)}
                                 </time>
                             </p>
                         )}
@@ -78,14 +73,14 @@ export function CancellationRequestHistory({
                                             <p className="text-sm text-muted-foreground">
                                                 Criada em{" "}
                                                 <time dateTime={refund.createdAt.toISOString()}>
-                                                    {dateFormatter.format(refund.createdAt)}
+                                                    {formatDateTime(refund.createdAt)}
                                                 </time>
                                             </p>
 
                                             <p className="text-sm text-muted-foreground">
                                                 Atualizada em{" "}
                                                 <time dateTime={refund.updatedAt.toISOString()}>
-                                                    {dateFormatter.format(refund.updatedAt)}
+                                                    {formatDateTime(refund.updatedAt)}
                                                 </time>
                                             </p>
 
@@ -95,7 +90,7 @@ export function CancellationRequestHistory({
                                                     <time
                                                         dateTime={refund.processedAt.toISOString()}
                                                     >
-                                                        {dateFormatter.format(refund.processedAt)}
+                                                        {formatDateTime(refund.processedAt)}
                                                     </time>
                                                 </p>
                                             )}

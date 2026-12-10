@@ -2,10 +2,10 @@ import {
     InvalidProductFilters,
     ProductsManagement,
 } from "@/components/admin/products/products-management";
-import { requireStoreAdmin } from "@/lib/store-admin-session";
-import { parseProductSearchParams } from "@/lib/parse-product-search-params";
-import { getCategories } from "@/services/category";
-import { getStoreAdminProducts } from "@/services/product";
+import { requireStoreAdmin } from "@/lib/auth/store-admin-session";
+import { parseProductSearchParams } from "@/utils/search-params/parse-product-search-params";
+import { getCategories } from "@/services/catalog/category";
+import { getStoreAdminProducts } from "@/services/catalog/product";
 
 type Props = {
     searchParams: Promise<Record<string, string | string[] | undefined>>;

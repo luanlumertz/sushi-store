@@ -2,7 +2,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { cancellationRequestStatusLabels } from "@/data/order-status";
+import { cancellationRequestStatusLabels } from "@/data/order-status-labels";
 import type { AdminCancellationFilters } from "@/schemas/admin-cancellation";
 
 type Props = { basePath: string; filters: AdminCancellationFilters };

@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { productImages } from "@/data/product-images";
-import { parsePriceToCents } from "@/lib/parse-price-to-cents";
+import { parsePriceToCents } from "@/utils/parse-price-to-cents";
 import { type ProductInput, productInputSchema } from "@/schemas/product";
 import type { Category } from "@/types/category";
 import { zodResolver } from "@hookform/resolvers/zod";

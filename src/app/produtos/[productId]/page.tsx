@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ProductDetailsPage } from "@/components/products/product-details-page";
-import { getStoreProductDetails } from "@/services/product";
+import { getStoreProductDetails } from "@/services/catalog/product";
 
 type Props = { params: Promise<{ productId: string }> };
 

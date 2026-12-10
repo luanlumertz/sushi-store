@@ -1,5 +1,5 @@
-import { parseCancellationSearchParams } from "@/lib/parse-cancellation-search-params";
-import { getStoreAdminCancellationRequestsState } from "@/services/admin-cancellation";
+import { parseCancellationSearchParams } from "@/utils/search-params/parse-cancellation-search-params";
+import { getStoreAdminCancellationRequestsState } from "@/services/orders/cancellations/admin-cancellation";
 
 export const runtime = "nodejs";
 const headers = { "Cache-Control": "private, no-store" };

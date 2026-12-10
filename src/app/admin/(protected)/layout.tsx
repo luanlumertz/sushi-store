@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { logoutStoreAdminAction } from "@/app/actions/store-admin-auth";
+import { logoutStoreAdminAction } from "@/app/actions/store/admin-auth";
 import { Button } from "@/components/ui/button";
-import { requireStoreAdmin } from "@/lib/store-admin-session";
+import { requireStoreAdmin } from "@/lib/auth/store-admin-session";
 
 export default async function StoreAdminLayout({ children }: { children: ReactNode }) {
     const admin = await requireStoreAdmin();

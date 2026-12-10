@@ -1,7 +1,7 @@
 import Stripe from "stripe";
-import { constructStripeWebhookEvent } from "@/lib/stripe-webhook";
-import { processDemoCheckoutWebhook } from "@/services/stripe-webhook";
-import { processDemoRefundWebhook } from "@/services/stripe-refund-webhook";
+import { constructStripeWebhookEvent } from "@/lib/stripe/webhook";
+import { processDemoCheckoutWebhook } from "@/services/payments/webhooks/stripe-webhook";
+import { processDemoRefundWebhook } from "@/services/payments/webhooks/stripe-refund-webhook";
 
 export const runtime = "nodejs";
 

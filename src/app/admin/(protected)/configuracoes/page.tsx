@@ -1,5 +1,5 @@
 import { StoreSettingsManagement } from "@/components/admin/settings/store-settings-management";
-import { getStoreAdminSettings } from "@/services/store-settings";
+import { getStoreAdminSettings } from "@/services/store/store-settings";
 
 export default async function Page() {
     const settings = await getStoreAdminSettings();

@@ -1,4 +1,5 @@
 import z from "zod";
+import { addressSchema } from "@/schemas/address";
 
 const checkoutCartItemSchema = z.object({
     productId: z.uuid({ error: "Produto inválido." }),
@@ -23,50 +24,10 @@ export const checkoutFulfillmentTypeSchema = z.enum(["DELIVERY", "PICKUP"], {
     error: "Escolha entrega ou retirada.",
 });
 
-export const checkoutAddressSchema = z.object({
-    street: z.string().trim().min(2, { error: "Informe a rua." }),
-    number: z.string().trim().min(1, { error: "Informe o número." }),
-    complement: z.string().trim().optional(),
-    district: z.string().trim().min(2, { error: "Informe o bairro." }),
-    city: z.string().trim().min(2, { error: "Informe a cidade." }),
-    state: z.enum(
-        [
-            "ac",
-            "al",
-            "ap",
-            "am",
-            "ba",
-            "ce",
-            "df",
-            "es",
-            "go",
-            "ma",
-            "mt",
-            "ms",
-            "mg",
-            "pa",
-            "pb",
-            "pr",
-            "pe",
-            "pi",
-            "rj",
-            "rn",
-            "rs",
-            "ro",
-            "rr",
-            "sc",
-            "sp",
-            "se",
-            "to",
-        ],
-        { error: "Selecione um estado válido." },
-    ),
-});
-
 export const checkoutFulfillmentSchema = z.discriminatedUnion("fulfillmentType", [
     z.object({
         fulfillmentType: z.literal("DELIVERY"),
-        address: checkoutAddressSchema,
+        address: addressSchema,
     }),
 
     z.object({
@@ -81,7 +42,7 @@ export const checkoutReviewInputSchema = checkoutCartInputSchema.extend({
 
 export type CheckoutReviewInput = z.infer<typeof checkoutReviewInputSchema>;
 export type CheckoutFulfillment = z.infer<typeof checkoutFulfillmentSchema>;
-export type CheckoutAddress = z.infer<typeof checkoutAddressSchema>;
+
 export type CheckoutCustomer = z.infer<typeof checkoutCustomerSchema>;
 export type CheckoutFulfillmentType = z.infer<typeof checkoutFulfillmentTypeSchema>;
 export type CheckoutCartInput = z.infer<typeof checkoutCartInputSchema>;

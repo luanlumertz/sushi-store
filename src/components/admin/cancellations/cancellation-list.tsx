@@ -1,17 +1,18 @@
+import { formatDateTime } from "@/utils/format-date-time";
 import Link from "next/link";
 import {
     cancellationRequestStatusLabels,
     getOrderPaymentStatusLabel,
     orderStatusLabels,
     refundStatusLabels,
-} from "@/data/order-status";
-import { formatCurrency } from "@/lib/format-currency";
-import { getCancellationFiltersQuery } from "@/lib/parse-cancellation-search-params";
+} from "@/data/order-status-labels";
+import { formatCurrency } from "@/utils/format-currency";
+import { getCancellationFiltersQuery } from "@/utils/search-params/parse-cancellation-search-params";
 import type { AdminCancellationFilters } from "@/schemas/admin-cancellation";
 import {
     buildCancellationListState,
     type AdminCancellationListItem,
-} from "@/services/admin-cancellation";
+} from "@/services/orders/cancellations/admin-cancellation";
 import { CancellationFilters } from "@/components/admin/cancellations/cancellation-filters";
 import { CancellationListRefresh } from "@/components/admin/cancellations/cancellation-list-refresh";
 
@@ -21,12 +22,6 @@ type Props = {
     requests: AdminCancellationListItem[];
     filters: AdminCancellationFilters;
 };
-
-const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
-    dateStyle: "short",
-    timeStyle: "short",
-    timeZone: "America/Sao_Paulo",
-});
 
 export function InvalidCancellationFilters({
     mode,
@@ -110,14 +105,14 @@ export function CancellationList({ mode, contextId, requests, filters }: Props) 
                                 <p className="text-sm text-muted-foreground">
                                     Solicitada em{" "}
                                     <time dateTime={request.createdAt.toISOString()}>
-                                        {dateFormatter.format(request.createdAt)}
+                                        {formatDateTime(request.createdAt)}
                                     </time>
                                 </p>
                                 {request.decidedAt && (
                                     <p className="text-sm text-muted-foreground">
                                         Decidida em{" "}
                                         <time dateTime={request.decidedAt.toISOString()}>
-                                            {dateFormatter.format(request.decidedAt)}
+                                            {formatDateTime(request.decidedAt)}
                                         </time>
                                     </p>
                                 )}
@@ -133,7 +128,7 @@ export function CancellationList({ mode, contextId, requests, filters }: Props) 
                                             <p className="text-sm text-muted-foreground">
                                                 Atualizada em{" "}
                                                 <time dateTime={refund.updatedAt.toISOString()}>
-                                                    {dateFormatter.format(refund.updatedAt)}
+                                                    {formatDateTime(refund.updatedAt)}
                                                 </time>
                                             </p>
                                             {refund.processedAt && (
@@ -142,7 +137,7 @@ export function CancellationList({ mode, contextId, requests, filters }: Props) 
                                                     <time
                                                         dateTime={refund.processedAt.toISOString()}
                                                     >
-                                                        {dateFormatter.format(refund.processedAt)}
+                                                        {formatDateTime(refund.processedAt)}
                                                     </time>
                                                 </p>
                                             )}

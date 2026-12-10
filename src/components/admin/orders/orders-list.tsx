@@ -1,17 +1,12 @@
+import { formatDateTime } from "@/utils/format-date-time";
 import Link from "next/link";
-import { formatCurrency } from "@/lib/format-currency";
-import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status";
+import { formatCurrency } from "@/utils/format-currency";
+import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status-labels";
 import { OrdersListRefresh } from "@/components/orders/orders-list-refresh";
-import type { AdminOrderListItem } from "@/services/admin-order";
+import type { AdminOrderListItem } from "@/services/orders/admin-order";
 import type { AdminOrderFilters } from "@/schemas/order";
-import { getOrderFiltersQuery } from "@/lib/parse-order-search-params";
+import { getOrderFiltersQuery } from "@/utils/search-params/parse-order-search-params";
 import { OrderFilters } from "@/components/admin/orders/order-filters";
-
-const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
-    dateStyle: "short",
-    timeStyle: "short",
-    timeZone: "America/Sao_Paulo",
-});
 
 type Props = {
     mode: "STORE" | "DEMO";
@@ -109,7 +104,7 @@ export function AdminOrdersList({ mode, contextId, orders, filters }: Props) {
                                 dateTime={order.createdAt.toISOString()}
                                 className="block text-sm text-muted-foreground"
                             >
-                                {dateFormatter.format(order.createdAt)}
+                                {formatDateTime(order.createdAt)}
                             </time>
 
                             <Link

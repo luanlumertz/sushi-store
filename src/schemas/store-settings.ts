@@ -1,5 +1,5 @@
 import z from "zod";
-import { calculateDeliveryFee } from "@/lib/calculate-delivery-fee";
+import { calculateDeliveryFee } from "@/rules/calculate-delivery-fee";
 
 const moneySchema = z
     .int32({ error: "Informe um valor válido dentro do limite permitido." })

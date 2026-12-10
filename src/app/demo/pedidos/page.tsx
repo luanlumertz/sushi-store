@@ -1,19 +1,14 @@
+import { formatDateTime } from "@/utils/format-date-time";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { getCurrentDemoSession } from "@/lib/demo-session-cookie";
-import { formatCurrency } from "@/lib/format-currency";
-import { getDemoCustomerOrders } from "@/services/customer-orders";
-import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status";
-import { getLinkableDemoOrders } from "@/services/order-linking";
-import { LinkOrdersForm } from "@/components/demo/link-orders-form";
+import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
+import { formatCurrency } from "@/utils/format-currency";
+import { getDemoCustomerOrders } from "@/services/orders/customer-orders";
+import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status-labels";
+import { getLinkableDemoOrders } from "@/services/orders/order-linking";
+import { LinkOrdersForm } from "@/components/demo/orders/link-orders-form";
 import { OrdersListRefresh } from "@/components/orders/orders-list-refresh";
-
-const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
-    dateStyle: "short",
-    timeStyle: "short",
-    timeZone: "America/Sao_Paulo",
-});
 
 export default async function Page() {
     const demoSession = await getCurrentDemoSession();
@@ -118,7 +113,7 @@ export default async function Page() {
                                 dateTime={order.createdAt.toISOString()}
                                 className="block text-sm text-muted-foreground"
                             >
-                                {dateFormatter.format(order.createdAt)}
+                                {formatDateTime(order.createdAt)}
                             </time>
 
                             <Link

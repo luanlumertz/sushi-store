@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { checkoutCustomerSchema, checkoutFulfillmentTypeSchema } from "@/schemas/checkout";
-import { useCheckoutStore } from "@/components/context-stores-provider";
+import { useCheckoutStore } from "@/components/providers/context-stores-provider";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";

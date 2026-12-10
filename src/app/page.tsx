@@ -1,11 +1,11 @@
-import { ContextStoresProvider } from "@/components/context-stores-provider";
-import { Footer } from "@/components/footer";
-import { Header } from "@/components/header";
+import { ContextStoresProvider } from "@/components/providers/context-stores-provider";
+import { Footer } from "@/components/layout/footer";
+import { Header } from "@/components/layout/header";
 import { TabsSkeleton } from "@/components/products/skeleton";
 import { ProductsTab } from "@/components/products/tab";
 import { Suspense } from "react";
 import { RestaurantInformation } from "@/components/restaurant-information";
-import { getStoreSettings } from "@/services/store-settings";
+import { getStoreSettings } from "@/services/store/store-settings";
 import { connection } from "next/server";
 import { STORE_CONTEXT_ID } from "@/data/store-context";
 
@@ -19,7 +19,7 @@ const Page = () => {
     return (
         <div className="w-full max-w-4xl mx-auto">
             <ContextStoresProvider contextKey="STORE">
-                <Header checkoutEnabled={false} />
+                <Header />
                 <Suspense
                     fallback={
                         <p className="px-4 py-3 text-sm text-muted-foreground" role="status">

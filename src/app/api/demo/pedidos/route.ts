@@ -1,7 +1,7 @@
 import z from "zod";
-import { getDemoOrderAccess } from "@/lib/demo-order-access";
-import { getDemoCustomerOrders } from "@/services/customer-orders";
-import { getLinkableDemoOrders } from "@/services/order-linking";
+import { getDemoOrderAccess } from "@/services/access/demo-order-access";
+import { getDemoCustomerOrders } from "@/services/orders/customer-orders";
+import { getLinkableDemoOrders } from "@/services/orders/order-linking";
 
 const querySchema = z.object({ contextId: z.uuid(), userId: z.uuid() });
 const headers = { "Cache-Control": "private, no-store" };
