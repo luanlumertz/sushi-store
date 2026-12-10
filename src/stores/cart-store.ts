@@ -7,17 +7,23 @@ import { createStore } from "zustand/vanilla";
 
 type States = {
     cart: Cart[];
+    revision: string;
+    pendingOrders: Record<string, string>;
 };
 
 type Actions = {
     upsertCartItem: (product: Product, quantityDelta: number) => void;
     setCartItemNotes: (productId: string, notes: string) => void;
+    rememberOrder: (orderId: string, revision: string) => void;
+    settleOrders: (paidIds: string[], cancelledIds: string[]) => void;
 };
 
 export type CartStoreState = States & Actions;
 
 const cartStateCreator: StateCreator<CartStoreState> = (set) => ({
     cart: [],
+    revision: crypto.randomUUID(),
+    pendingOrders: {},
 
     upsertCartItem: (product, quantityDelta) =>
         set((state) => {
@@ -55,15 +61,41 @@ const cartStateCreator: StateCreator<CartStoreState> = (set) => ({
                 newCart = newCart.filter((item) => item.product.id !== product.id);
             }
 
-            return { ...state, cart: newCart };
+            return { cart: newCart, revision: crypto.randomUUID() };
         }),
 
     setCartItemNotes: (productId, notes) =>
+        set((state) => {
+            if (!state.cart.some((item) => item.product.id === productId && item.notes !== notes)) {
+                return state;
+            }
+            return {
+                cart: state.cart.map((item) =>
+                    item.product.id === productId ? { ...item, notes } : item,
+                ),
+                revision: crypto.randomUUID(),
+            };
+        }),
+
+    rememberOrder: (orderId, revision) =>
         set((state) => ({
-            cart: state.cart.map((item) =>
-                item.product.id === productId ? { ...item, notes } : item,
-            ),
+            pendingOrders: { ...state.pendingOrders, [orderId]: revision },
         })),
+
+    settleOrders: (paidIds, cancelledIds) =>
+        set((state) => {
+            const settledIds = new Set([...paidIds, ...cancelledIds]);
+            if (!Object.keys(state.pendingOrders).some((id) => settledIds.has(id))) return state;
+
+            // Um pedido antigo nunca deve apagar uma seleção feita depois da compra.
+            const clearCart = paidIds.some((id) => state.pendingOrders[id] === state.revision);
+            return {
+                pendingOrders: Object.fromEntries(
+                    Object.entries(state.pendingOrders).filter(([id]) => !settledIds.has(id)),
+                ),
+                ...(clearCart ? { cart: [], revision: crypto.randomUUID() } : {}),
+            };
+        }),
 });
 
 export function createCartStore(contextKey: string) {
@@ -74,6 +106,8 @@ export function createCartStore(contextKey: string) {
             version: CART_STORAGE_VERSION,
             partialize: (state) => ({
                 cart: state.cart,
+                revision: state.revision,
+                pendingOrders: state.pendingOrders,
             }),
             skipHydration: true,
         }),

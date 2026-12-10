@@ -19,6 +19,7 @@ type CheckoutCart = Awaited<ReturnType<typeof getDemoCheckoutCartAction>>;
 
 export function DemoCartReview() {
     const cart = useCartStore((state) => state.cart);
+    const revision = useCartStore((state) => state.revision);
 
     const input: CheckoutCartInput = {
         items: cart.map((item) => ({
@@ -28,10 +29,10 @@ export function DemoCartReview() {
         })),
     };
 
-    return <ReviewButton key={JSON.stringify(input)} input={input} />;
+    return <ReviewButton key={revision} input={input} cartRevision={revision} />;
 }
 
-function ReviewButton({ input }: { input: CheckoutCartInput }) {
+function ReviewButton({ input, cartRevision }: { input: CheckoutCartInput; cartRevision: string }) {
     const [open, setOpen] = useState(false);
     const [isCreatingOrder, setIsCreatingOrder] = useState(false);
     const [review, setReview] = useState<CheckoutCart | null>(null);
@@ -94,7 +95,11 @@ function ReviewButton({ input }: { input: CheckoutCartInput }) {
                         {error}
                     </p>
                 ) : review ? (
-                    <CheckoutFlow cart={review} onOrderPendingChange={setIsCreatingOrder} />
+                    <CheckoutFlow
+                        cart={review}
+                        cartRevision={cartRevision}
+                        onOrderPendingChange={setIsCreatingOrder}
+                    />
                 ) : null}
             </DialogContent>
         </Dialog>
