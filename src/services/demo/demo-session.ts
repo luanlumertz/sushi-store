@@ -124,7 +124,7 @@ async function createDemoContext(tx: Prisma.TransactionClient): Promise<string> 
             categoryId: category.id,
             name: product.name,
             image: product.image,
-            description: `${product.name} do catálogo inicial da Sushi Store.`,
+            description: product.description,
             priceInCents: Math.round(product.price * 100),
             status: "PUBLISHED",
             isAvailable: true,

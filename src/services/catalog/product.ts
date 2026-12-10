@@ -23,6 +23,8 @@ const catalogProductSelect = {
     category: { select: { slug: true } },
 } satisfies Prisma.ProductSelect;
 
+const catalogNameCollator = new Intl.Collator("pt-BR", { sensitivity: "base", numeric: true });
+
 function toCartProduct(
     product: Prisma.ProductGetPayload<{ select: typeof catalogProductSelect }>,
 ): Product {
@@ -50,10 +52,15 @@ async function getPublishedProducts(scope: ProductScope): Promise<Product[]> {
             isAvailable: true,
         },
         select: catalogProductSelect,
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     });
 
-    return products.map(toCartProduct);
+    return products
+        .map(toCartProduct)
+        .sort(
+            (left, right) =>
+                catalogNameCollator.compare(left.name, right.name) ||
+                left.id.localeCompare(right.id),
+        );
 }
 
 export async function getStoreProducts(): Promise<Product[]> {
