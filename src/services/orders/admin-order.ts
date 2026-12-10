@@ -1,5 +1,7 @@
 import "server-only";
 
+import { runSerializableTransaction } from "@/lib/prisma-transaction";
+
 import z from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import {
@@ -229,27 +231,7 @@ async function applyOrderAdvance(
 }
 
 async function advanceOrder(scope: AdminOrderScope, data: AdvanceOrderInput) {
-    const { prisma } = await import("@/lib/prisma");
-    const maxAttempts = 3;
-
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
-        try {
-            return await prisma.$transaction((tx) => applyOrderAdvance(tx, scope, data), {
-                isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-            });
-        } catch (error) {
-            if (
-                error instanceof Prisma.PrismaClientKnownRequestError &&
-                error.code === "P2034" &&
-                attempt < maxAttempts - 1
-            ) {
-                continue;
-            }
-            throw error;
-        }
-    }
-
-    throw new Error("Não foi possível avançar o pedido.");
+    return await runSerializableTransaction((tx) => applyOrderAdvance(tx, scope, data));
 }
 
 export async function advanceDemoOrder(input: unknown) {

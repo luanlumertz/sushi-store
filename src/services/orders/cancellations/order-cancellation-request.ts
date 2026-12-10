@@ -1,5 +1,7 @@
 import "server-only";
 
+import { runSerializableTransaction } from "@/lib/prisma-transaction";
+
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/services/access/demo-order-access";
 import {
@@ -120,31 +122,10 @@ export async function applyPaidDemoOrderCancellationRequest(
 
 export async function requestPaidDemoOrderCancellation(input: unknown) {
     const prepared = await preparePaidDemoOrderCancellationRequest(input);
-    const { prisma } = await import("@/lib/prisma");
-    const maxAttempts = 3;
 
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
-        try {
-            return await prisma.$transaction(
-                (tx) => applyPaidDemoOrderCancellationRequest(tx, prepared),
-                {
-                    isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-                },
-            );
-        } catch (error) {
-            if (
-                error instanceof Prisma.PrismaClientKnownRequestError &&
-                error.code === "P2034" &&
-                attempt < maxAttempts - 1
-            ) {
-                continue;
-            }
-
-            throw error;
-        }
-    }
-
-    throw new Error("Não foi possível registrar a solicitação de cancelamento.");
+    return await runSerializableTransaction((tx) =>
+        applyPaidDemoOrderCancellationRequest(tx, prepared),
+    );
 }
 
 export async function prepareDemoOrderCancellationDecision(
@@ -309,29 +290,8 @@ export async function applyDemoOrderCancellationRejection(
 
 export async function rejectDemoOrderCancellationRequest(input: unknown) {
     const prepared = await prepareDemoOrderCancellationDecision(input);
-    const { prisma } = await import("@/lib/prisma");
-    const maxAttempts = 3;
 
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
-        try {
-            return await prisma.$transaction(
-                (tx) => applyDemoOrderCancellationRejection(tx, prepared),
-                {
-                    isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-                },
-            );
-        } catch (error) {
-            if (
-                error instanceof Prisma.PrismaClientKnownRequestError &&
-                error.code === "P2034" &&
-                attempt < maxAttempts - 1
-            ) {
-                continue;
-            }
-
-            throw error;
-        }
-    }
-
-    throw new Error("Não foi possível rejeitar a solicitação de cancelamento.");
+    return await runSerializableTransaction((tx) =>
+        applyDemoOrderCancellationRejection(tx, prepared),
+    );
 }

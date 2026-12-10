@@ -1,5 +1,7 @@
 import "server-only";
 
+import { runSerializableTransaction } from "@/lib/prisma-transaction";
+
 import { Prisma } from "@/generated/prisma/client";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { getNextOrderStatus } from "@/rules/order-transitions";
@@ -12,6 +14,29 @@ import { approveDemoOrderCancellationRequest } from "@/services/orders/cancellat
 
 type DemoSimulationSession = NonNullable<Awaited<ReturnType<typeof getCurrentDemoSession>>>;
 
+function automaticDemoContextWhere(
+    session: DemoSimulationSession,
+    now: Date,
+): Prisma.DataContextWhereInput {
+    return {
+        type: "DEMO",
+        demoSession: {
+            is: { id: session.id, simulationMode: "AUTOMATIC", expiresAt: { gt: now } },
+        },
+    };
+}
+
+function automaticDemoOrderWhere(
+    session: DemoSimulationSession,
+    now: Date,
+): Prisma.OrderWhereInput {
+    return {
+        paymentStatus: "PAID",
+        cancellationRequests: { none: { status: "PENDING" } },
+        context: automaticDemoContextWhere(session, now),
+    };
+}
+
 export async function getDemoOrdersDueForAdvance(
     tx: Prisma.TransactionClient,
     session: DemoSimulationSession,
@@ -19,25 +44,12 @@ export async function getDemoOrdersDueForAdvance(
 ) {
     return tx.order.findMany({
         where: {
+            ...automaticDemoOrderWhere(session, now),
             contextId: session.contextId,
-            paymentStatus: "PAID",
             status: {
                 in: ["RECEIVED", "PREPARING", "OUT_FOR_DELIVERY", "READY_FOR_PICKUP"],
             },
             nextSimulationAt: { lte: now },
-            cancellationRequests: {
-                none: { status: "PENDING" },
-            },
-            context: {
-                type: "DEMO",
-                demoSession: {
-                    is: {
-                        id: session.id,
-                        simulationMode: "AUTOMATIC",
-                        expiresAt: { gt: now },
-                    },
-                },
-            },
         },
         orderBy: [{ nextSimulationAt: "asc" }, { id: "asc" }],
         take: 20,
@@ -67,6 +79,7 @@ export async function getCurrentDemoOrderForAdvance(
 
     const order = await tx.order.findUnique({
         where: {
+            ...automaticDemoOrderWhere(session, now),
             id_contextId: {
                 id: scheduled.id,
                 contextId: session.contextId,
@@ -74,23 +87,9 @@ export async function getCurrentDemoOrderForAdvance(
             version: scheduled.version,
             status: scheduled.status,
             fulfillmentType: scheduled.fulfillmentType,
-            paymentStatus: "PAID",
             nextSimulationAt: {
                 equals: scheduled.nextSimulationAt,
                 lte: now,
-            },
-            cancellationRequests: {
-                none: { status: "PENDING" },
-            },
-            context: {
-                type: "DEMO",
-                demoSession: {
-                    is: {
-                        id: session.id,
-                        simulationMode: "AUTOMATIC",
-                        expiresAt: { gt: now },
-                    },
-                },
             },
         },
         select: {
@@ -146,6 +145,7 @@ export async function applyDemoOrderSimulationAdvance(
 
     return tx.order.update({
         where: {
+            ...automaticDemoOrderWhere(session, now),
             id_contextId: {
                 id: order.id,
                 contextId: session.contextId,
@@ -153,23 +153,9 @@ export async function applyDemoOrderSimulationAdvance(
             version: order.version,
             status: order.status,
             fulfillmentType: order.fulfillmentType,
-            paymentStatus: "PAID",
             nextSimulationAt: {
                 equals: order.nextSimulationAt,
                 lte: now,
-            },
-            cancellationRequests: {
-                none: { status: "PENDING" },
-            },
-            context: {
-                type: "DEMO",
-                demoSession: {
-                    is: {
-                        id: session.id,
-                        simulationMode: "AUTOMATIC",
-                        expiresAt: { gt: now },
-                    },
-                },
             },
         },
         data: {
@@ -201,33 +187,15 @@ export async function advanceScheduledDemoOrder(
     session: DemoSimulationSession,
     scheduled: ScheduledDemoOrder,
 ) {
-    const { prisma } = await import("@/lib/prisma");
-    const maxAttempts = 3;
-
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
-        try {
-            return await prisma.$transaction(
-                (tx) => applyDemoOrderSimulationAdvance(tx, session, scheduled, new Date()),
-                {
-                    isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-                },
-            );
-        } catch (error) {
-            if (error instanceof Prisma.PrismaClientKnownRequestError) {
-                if (error.code === "P2025") {
-                    return null;
-                }
-
-                if (error.code === "P2034" && attempt < maxAttempts - 1) {
-                    continue;
-                }
-            }
-
-            throw error;
-        }
+    try {
+        return await runSerializableTransaction((tx) =>
+            applyDemoOrderSimulationAdvance(tx, session, scheduled, new Date()),
+        );
+    } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025")
+            return null;
+        throw error;
     }
-
-    throw new Error("Não foi possível processar o avanço automático.");
 }
 
 export async function processDemoOrderAdvances(expectedContextId: string) {
@@ -281,16 +249,7 @@ export async function getDemoCancellationRequestsDueForApproval(
                 is: {
                     status: "RECEIVED",
                     paymentStatus: "PAID",
-                    context: {
-                        type: "DEMO",
-                        demoSession: {
-                            is: {
-                                id: session.id,
-                                simulationMode: "AUTOMATIC",
-                                expiresAt: { gt: now },
-                            },
-                        },
-                    },
+                    context: automaticDemoContextWhere(session, now),
                 },
             },
         },
@@ -341,16 +300,7 @@ export async function getCurrentDemoCancellationForAutomaticApproval(
                     version: scheduled.order.version,
                     status: "RECEIVED",
                     paymentStatus: "PAID",
-                    context: {
-                        type: "DEMO",
-                        demoSession: {
-                            is: {
-                                id: session.id,
-                                simulationMode: "AUTOMATIC",
-                                expiresAt: { gt: now },
-                            },
-                        },
-                    },
+                    context: automaticDemoContextWhere(session, now),
                 },
             },
         },

@@ -1,5 +1,7 @@
 import "server-only";
 
+import { storeSettingsSelect } from "@/services/store/store-settings-select";
+
 import z from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { STORE_CONTEXT_ID } from "@/data/store-context";
@@ -51,27 +53,7 @@ async function readSettings(scope: SettingsReadScope) {
         select: {
             id: true,
             storeSettings: {
-                select: {
-                    name: true,
-                    isOpen: true,
-                    deliveryBaseFeeInCents: true,
-                    deliveryIncludedDistanceInMeters: true,
-                    deliveryExtraFeePerKmInCents: true,
-                    deliveryMaxDistanceInMeters: true,
-                    location: {
-                        select: {
-                            street: true,
-                            number: true,
-                            complement: true,
-                            district: true,
-                            city: true,
-                            state: true,
-                            formattedAddress: true,
-                            latitude: true,
-                            longitude: true,
-                        },
-                    },
-                },
+                select: storeSettingsSelect,
             },
         },
     });

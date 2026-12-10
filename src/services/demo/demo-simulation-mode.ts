@@ -1,5 +1,7 @@
 import "server-only";
 
+import { runSerializableTransaction } from "@/lib/prisma-transaction";
+
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { updateDemoSimulationModeInputSchema } from "@/schemas/demo-simulation";
 import { Prisma } from "@/generated/prisma/client";
@@ -171,26 +173,6 @@ export async function applyDemoSimulationModeUpdate(
 
 export async function updateDemoSimulationMode(input: unknown) {
     const prepared = await prepareDemoSimulationModeUpdate(input);
-    const { prisma } = await import("@/lib/prisma");
-    const maxAttempts = 3;
 
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
-        try {
-            return await prisma.$transaction((tx) => applyDemoSimulationModeUpdate(tx, prepared), {
-                isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-            });
-        } catch (error) {
-            if (
-                error instanceof Prisma.PrismaClientKnownRequestError &&
-                error.code === "P2034" &&
-                attempt < maxAttempts - 1
-            ) {
-                continue;
-            }
-
-            throw error;
-        }
-    }
-
-    throw new Error("Não foi possível alterar o modo da simulação.");
+    return await runSerializableTransaction((tx) => applyDemoSimulationModeUpdate(tx, prepared));
 }

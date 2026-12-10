@@ -1,5 +1,7 @@
 import "server-only";
 
+import { storeSettingsSelect } from "@/services/store/store-settings-select";
+
 import z from "zod";
 import { orderDetailsSelect } from "@/services/orders/order-select";
 import { getCurrentDemoGuestSession } from "@/lib/auth/guest-session-cookie";
@@ -184,27 +186,7 @@ export async function validatePreparedDemoOrder(
         },
         select: {
             storeSettings: {
-                select: {
-                    name: true,
-                    isOpen: true,
-                    deliveryBaseFeeInCents: true,
-                    deliveryIncludedDistanceInMeters: true,
-                    deliveryExtraFeePerKmInCents: true,
-                    deliveryMaxDistanceInMeters: true,
-                    location: {
-                        select: {
-                            street: true,
-                            number: true,
-                            complement: true,
-                            district: true,
-                            city: true,
-                            state: true,
-                            formattedAddress: true,
-                            latitude: true,
-                            longitude: true,
-                        },
-                    },
-                },
+                select: storeSettingsSelect,
             },
             products: {
                 where: {

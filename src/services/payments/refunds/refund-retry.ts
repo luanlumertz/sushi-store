@@ -1,5 +1,7 @@
 import "server-only";
 
+import { runSerializableTransaction } from "@/lib/prisma-transaction";
+
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { retryDemoRefundInputSchema, stripeRefundParamsSchema } from "@/schemas/refund";
 import { Prisma } from "@/generated/prisma/client";
@@ -356,28 +358,8 @@ export async function applyDemoRefundRetry(
 
 export async function reserveDemoRefundRetry(input: unknown) {
     const prepared = await prepareValidatedDemoRefundRetry(input);
-    const { prisma } = await import("@/lib/prisma");
-    const maxAttempts = 3;
 
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
-        try {
-            return await prisma.$transaction((tx) => applyDemoRefundRetry(tx, prepared), {
-                isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-            });
-        } catch (error) {
-            if (
-                error instanceof Prisma.PrismaClientKnownRequestError &&
-                error.code === "P2034" &&
-                attempt < maxAttempts - 1
-            ) {
-                continue;
-            }
-
-            throw error;
-        }
-    }
-
-    throw new Error("Não foi possível reservar a nova tentativa de reembolso.");
+    return await runSerializableTransaction((tx) => applyDemoRefundRetry(tx, prepared));
 }
 
 export async function retryDemoRefund(input: unknown) {
