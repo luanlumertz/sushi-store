@@ -26,15 +26,12 @@ function automaticDemoContextWhere(
     };
 }
 
-function automaticDemoOrderWhere(
-    session: DemoSimulationSession,
-    now: Date,
-): Prisma.OrderWhereInput {
+function automaticDemoOrderWhere(session: DemoSimulationSession, now: Date) {
     return {
         paymentStatus: "PAID",
         cancellationRequests: { none: { status: "PENDING" } },
         context: automaticDemoContextWhere(session, now),
-    };
+    } satisfies Prisma.OrderWhereInput;
 }
 
 export async function getDemoOrdersDueForAdvance(
