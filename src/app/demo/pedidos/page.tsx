@@ -6,7 +6,7 @@ import { formatCurrency } from "@/utils/format-currency";
 import { getDemoCustomerOrders } from "@/services/orders/customer-orders";
 import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status";
 import { getLinkableDemoOrders } from "@/services/orders/order-linking";
-import { LinkOrdersForm } from "@/components/demo/link-orders-form";
+import { LinkOrdersForm } from "@/components/demo/orders/link-orders-form";
 import { OrdersListRefresh } from "@/components/orders/orders-list-refresh";
 
 const dateFormatter = new Intl.DateTimeFormat("pt-BR", {

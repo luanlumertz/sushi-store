@@ -4,54 +4,33 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { loginDemoCustomerAction } from "@/app/actions/demo-auth";
+import { loginStoreAdminAction } from "@/app/actions/store/admin-auth";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { loginInputSchema, type LoginInput } from "@/schemas/auth";
 
-type Props = {
-    contextId: string;
-};
-
 const fields = [
-    {
-        name: "email",
-        label: "E-mail",
-        type: "email",
-        autoComplete: "username",
-    },
-    {
-        name: "password",
-        label: "Senha",
-        type: "password",
-        autoComplete: "current-password",
-    },
+    { name: "email", label: "E-mail", type: "email", autoComplete: "username" },
+    { name: "password", label: "Senha", type: "password", autoComplete: "current-password" },
 ] as const;
 
-export function DemoLoginForm({ contextId }: Props) {
+export function StoreAdminLoginForm() {
     const router = useRouter();
-
     const form = useForm<LoginInput>({
         resolver: zodResolver(loginInputSchema),
-        defaultValues: {
-            email: "",
-            password: "",
-        },
+        defaultValues: { email: "", password: "" },
     });
 
     async function onSubmit(values: LoginInput) {
         try {
-            const result = await loginDemoCustomerAction(contextId, values);
-
+            const result = await loginStoreAdminAction(values);
             if (!result.success) {
-                toast.error(result.message);
+                form.setError("root", { message: result.message });
                 return;
             }
-
             form.reset();
-            toast.success("Login realizado.");
-            router.replace("/demo");
+            router.replace("/admin");
             router.refresh();
         } catch {
             toast.error("Não foi possível entrar. Tente novamente.");
@@ -62,13 +41,11 @@ export function DemoLoginForm({ contextId }: Props) {
         <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
             <fieldset disabled={form.formState.isSubmitting} className="space-y-4">
                 {fields.map((field) => {
-                    const id = `login-${field.name}`;
+                    const id = `admin-login-${field.name}`;
                     const error = form.formState.errors[field.name];
-
                     return (
                         <Field key={field.name} data-invalid={!!error}>
                             <FieldLabel htmlFor={id}>{field.label}</FieldLabel>
-
                             <Input
                                 id={id}
                                 type={field.type}
@@ -77,14 +54,14 @@ export function DemoLoginForm({ contextId }: Props) {
                                 aria-describedby={error ? `${id}-error` : undefined}
                                 {...form.register(field.name)}
                             />
-
                             <FieldError id={`${id}-error`}>{error?.message}</FieldError>
                         </Field>
                     );
                 })}
 
+                <FieldError role="alert">{form.formState.errors.root?.message}</FieldError>
                 <Button type="submit">
-                    {form.formState.isSubmitting ? "Entrando..." : "Entrar"}
+                    {form.formState.isSubmitting ? "Entrando..." : "Entrar na administração"}
                 </Button>
             </fieldset>
         </form>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCheckoutStore } from "@/components/context-stores-provider";
+import { useCheckoutStore } from "@/components/providers/context-stores-provider";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";

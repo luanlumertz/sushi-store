@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { startDemoPaymentAction } from "@/app/actions/demo-payment";
+import { startDemoPaymentAction } from "@/app/actions/demo/payment";
 import type { StartPaymentInput } from "@/schemas/payment";
 import { Button } from "@/components/ui/button";
 

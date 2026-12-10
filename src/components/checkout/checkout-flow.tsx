@@ -4,16 +4,16 @@ import { useRef, useState, useTransition } from "react";
 import {
     getDemoCheckoutReviewAction,
     type getDemoCheckoutCartAction,
-} from "@/app/actions/demo-checkout";
+} from "@/app/actions/demo/checkout";
 import type { CheckoutReviewInput } from "@/schemas/checkout";
-import { useCheckoutStore } from "@/components/context-stores-provider";
+import { useCheckoutStore } from "@/components/providers/context-stores-provider";
 import { CheckoutCustomerForm } from "@/components/checkout/customer-form";
 import { CheckoutAddressForm } from "@/components/checkout/address-form";
 import { CartReview } from "@/components/checkout/cart-review";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/utils/format-currency";
 import { GeoapifyAttribution } from "@/components/geoapify-attribution";
-import { createDemoOrderAction } from "@/app/actions/demo-order";
+import { createDemoOrderAction } from "@/app/actions/demo/order";
 import { CreateOrderInput } from "@/schemas/order";
 import { CreateOrderButton } from "@/components/checkout/create-order-button";
 import Link from "next/link";

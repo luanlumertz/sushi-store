@@ -10,11 +10,11 @@ import {
 } from "@/schemas/order";
 import { GeoapifyAttribution } from "@/components/geoapify-attribution";
 import { OrderTrackingRefresh } from "@/components/orders/order-tracking-refresh";
-import { StartPaymentButton } from "@/components/demo/start-payment-button";
+import { StartPaymentButton } from "@/components/demo/orders/start-payment-button";
 import { canCancelUnpaidOrder, canRequestPaidOrderCancellation } from "@/rules/order-cancellation";
-import { CancelUnpaidOrderButton } from "@/components/demo/cancel-unpaid-order-button";
-import { RequestOrderCancellationButton } from "@/components/demo/request-order-cancellation-button";
-import { CancellationRequestHistory } from "@/components/demo/cancellation-request-history";
+import { CancelUnpaidOrderButton } from "@/components/demo/orders/cancel-unpaid-order-button";
+import { RequestOrderCancellationButton } from "@/components/demo/orders/request-order-cancellation-button";
+import { CancellationRequestHistory } from "@/components/demo/orders/cancellation-request-history";
 
 type Props = {
     params: Promise<{ orderId: string }>;

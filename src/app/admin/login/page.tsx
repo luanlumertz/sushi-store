@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { StoreAdminLoginForm } from "@/components/admin/login-form";
+import { StoreAdminLoginForm } from "@/components/admin/store-admin-login-form";
 import { getCurrentStoreAdmin } from "@/lib/auth/store-admin-session";
 
 export default async function StoreAdminLoginPage() {

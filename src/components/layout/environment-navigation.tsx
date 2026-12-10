@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { startDemoSession } from "@/app/actions/demo-session";
+import { startDemoSession } from "@/app/actions/demo/session";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,

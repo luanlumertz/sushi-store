@@ -9,7 +9,7 @@ import {
     SheetTrigger,
 } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
-import { useCartStore } from "@/components/context-stores-provider";
+import { useCartStore } from "@/components/providers/context-stores-provider";
 import { CartItem } from "@/components/cart/item";
 import type { ReactNode } from "react";
 import { formatCurrency } from "@/utils/format-currency";

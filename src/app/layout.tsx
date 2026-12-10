@@ -3,10 +3,10 @@ import { Inter as FontSans } from "next/font/google";
 import "./globals.css";
 
 import { cn } from "@/utils/cn";
-import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
-import { ContextStoreRegistryProvider } from "@/components/context-store-registry-provider";
-import { EnvironmentNavigation } from "@/components/environment-navigation";
+import { ContextStoreRegistryProvider } from "@/components/providers/context-store-registry-provider";
+import { EnvironmentNavigation } from "@/components/layout/environment-navigation";
 import { Suspense } from "react";
 
 const fontSans = FontSans({

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { createDemoOrderAction } from "@/app/actions/demo-order";
+import { createDemoOrderAction } from "@/app/actions/demo/order";
 import type { CreateOrderInput } from "@/schemas/order";
 import { Button } from "@/components/ui/button";
 

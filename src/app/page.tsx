@@ -1,6 +1,6 @@
-import { ContextStoresProvider } from "@/components/context-stores-provider";
-import { Footer } from "@/components/footer";
-import { Header } from "@/components/header";
+import { ContextStoresProvider } from "@/components/providers/context-stores-provider";
+import { Footer } from "@/components/layout/footer";
+import { Header } from "@/components/layout/header";
 import { TabsSkeleton } from "@/components/products/skeleton";
 import { ProductsTab } from "@/components/products/tab";
 import { Suspense } from "react";

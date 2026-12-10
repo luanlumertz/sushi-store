@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { createStoreProductAction } from "@/app/actions/store-product";
+import { createStoreProductAction } from "@/app/actions/store/product";
 import { ProductForm } from "@/components/admin/products/product-form";
 import { requireStoreAdmin } from "@/lib/auth/store-admin-session";
 import { getCategories } from "@/services/catalog/category";

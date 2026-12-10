@@ -1,5 +1,5 @@
 import { ProductForm } from "@/components/admin/products/product-form";
-import { updateDemoProductAction } from "@/app/actions/demo-product";
+import { updateDemoProductAction } from "@/app/actions/demo/product";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { getCategories } from "@/services/catalog/category";
 import { getDemoAdminProductById } from "@/services/catalog/product";

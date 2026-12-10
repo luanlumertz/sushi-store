@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ContextStoresProvider } from "@/components/context-stores-provider";
-import { Header } from "@/components/header";
-import { Footer } from "@/components/footer";
+import { ContextStoresProvider } from "@/components/providers/context-stores-provider";
+import { Header } from "@/components/layout/header";
+import { Footer } from "@/components/layout/footer";
 import { DemoCartReview } from "@/components/checkout/demo-cart-review";
 import { AddToCartForm } from "@/components/products/add-to-cart-form";
 import { formatCurrency } from "@/utils/format-currency";

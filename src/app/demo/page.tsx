@@ -2,22 +2,22 @@ import "server-only";
 
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { redirect } from "next/navigation";
-import { ContextStoresProvider } from "@/components/context-stores-provider";
-import { Header } from "@/components/header";
+import { ContextStoresProvider } from "@/components/providers/context-stores-provider";
+import { Header } from "@/components/layout/header";
 import { Suspense } from "react";
 import { TabsSkeleton } from "@/components/products/skeleton";
 import { ProductsTab } from "@/components/products/tab";
-import { Footer } from "@/components/footer";
-import { RestoreDemoButton } from "@/components/demo/restore-demo-button";
+import { Footer } from "@/components/layout/footer";
+import { RestoreDemoButton } from "@/components/demo/session/restore-demo-button";
 import Link from "next/link";
 import { getDemoStoreSettings } from "@/services/store/store-settings";
 import { DemoCartReview } from "@/components/checkout/demo-cart-review";
 import { auth } from "@/auth";
-import { logoutDemoCustomerAction } from "@/app/actions/demo-auth";
+import { logoutDemoCustomerAction } from "@/app/actions/demo/auth";
 import { Button } from "@/components/ui/button";
 import { getLinkableDemoOrders } from "@/services/orders/order-linking";
 import { RestaurantInformation } from "@/components/restaurant-information";
-import { DemoActiveOrders } from "@/components/demo/active-orders";
+import { DemoActiveOrders } from "@/components/demo/orders/active-orders";
 import { getDemoActiveOrders } from "@/services/orders/customer-orders";
 
 const Page = async () => {

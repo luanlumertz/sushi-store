@@ -2,11 +2,11 @@ import Link from "next/link";
 import {
     setDemoProductAvailabilityAction,
     setDemoProductStatusAction,
-} from "@/app/actions/demo-product";
+} from "@/app/actions/demo/product";
 import {
     setStoreProductAvailabilityAction,
     setStoreProductStatusAction,
-} from "@/app/actions/store-product";
+} from "@/app/actions/store/product";
 import { ProductAvailabilityButton } from "@/components/admin/products/product-availability-button";
 import { ProductFilters } from "@/components/admin/products/product-filters";
 import { ProductStatusSelect } from "@/components/admin/products/product-status-select";

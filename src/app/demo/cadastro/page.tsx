@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { DemoRegisterForm } from "@/components/demo/register-form";
+import { DemoRegisterForm } from "@/components/demo/account/register-form";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 
 export default async function Page() {

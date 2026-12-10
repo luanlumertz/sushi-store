@@ -2,8 +2,8 @@ import Link from "next/link";
 import {
     updateDemoStoreLocationAction,
     updateDemoStoreSettingsAction,
-} from "@/app/actions/demo-store-settings";
-import { updateStoreLocationAction, updateStoreSettingsAction } from "@/app/actions/store-settings";
+} from "@/app/actions/demo/store-settings";
+import { updateStoreLocationAction, updateStoreSettingsAction } from "@/app/actions/store/settings";
 import { StoreSettingsForm } from "@/components/admin/settings/store-settings-form";
 import { StoreLocationForm } from "@/components/admin/settings/store-location-form";
 import type { StoreSettingsSnapshot } from "@/services/store/store-settings";

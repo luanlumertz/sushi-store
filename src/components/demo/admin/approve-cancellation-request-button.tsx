@@ -3,7 +3,7 @@
 import { useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { approveDemoOrderCancellationRequestAction } from "@/app/actions/demo-order";
+import { approveDemoOrderCancellationRequestAction } from "@/app/actions/demo/order";
 import { Button } from "@/components/ui/button";
 import type { DecideDemoOrderCancellationInput } from "@/schemas/order";
 

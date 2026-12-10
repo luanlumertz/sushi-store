@@ -4,7 +4,7 @@ import { useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import type { DemoSimulationMode } from "@/generated/prisma/client";
-import { updateDemoSimulationModeAction } from "@/app/actions/demo-simulation";
+import { updateDemoSimulationModeAction } from "@/app/actions/demo/simulation";
 import { Button } from "@/components/ui/button";
 
 type Props = {

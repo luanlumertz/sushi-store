@@ -1,12 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Logo } from "@/components/logo";
+import { Logo } from "@/components/layout/logo";
 import type { ReactNode } from "react";
 
 // Esses controles usam o estado do navegador e são carregados apenas no cliente.
 const ThemeToggle = dynamic(
-    () => import("@/components/theme-toggle").then((mod) => mod.ThemeToggle),
+    () => import("@/components/layout/theme-toggle").then((mod) => mod.ThemeToggle),
     {
         ssr: false,
     },

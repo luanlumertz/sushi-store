@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { processDemoSimulationAction } from "@/app/actions/demo-simulation";
+import { processDemoSimulationAction } from "@/app/actions/demo/simulation";
 
 type Props = {
     contextId: string;

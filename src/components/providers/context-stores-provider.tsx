@@ -2,7 +2,7 @@
 
 import type { ContextStores } from "@/stores/context-store-registry";
 import { createContext, useContext, useEffect, type ReactNode } from "react";
-import { useContextStoreRegistry } from "@/components/context-store-registry-provider";
+import { useContextStoreRegistry } from "@/components/providers/context-store-registry-provider";
 import { useStore } from "zustand";
 import type { CartStoreState } from "@/stores/cart-store";
 import type { CheckoutStoreState } from "@/stores/checkout-store";

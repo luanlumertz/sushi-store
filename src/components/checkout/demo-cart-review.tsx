@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { getDemoCheckoutCartAction } from "@/app/actions/demo-checkout";
-import { useCartStore } from "@/components/context-stores-provider";
+import { getDemoCheckoutCartAction } from "@/app/actions/demo/checkout";
+import { useCartStore } from "@/components/providers/context-stores-provider";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,

@@ -4,48 +4,57 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { registerDemoCustomerAction } from "@/app/actions/demo-auth";
+import { loginDemoCustomerAction } from "@/app/actions/demo/auth";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { registerInputSchema, type RegisterInput } from "@/schemas/auth";
+import { loginInputSchema, type LoginInput } from "@/schemas/auth";
 
 type Props = {
     contextId: string;
 };
 
 const fields = [
-    { name: "name", label: "Nome", type: "text", autoComplete: "name" },
-    { name: "email", label: "E-mail", type: "email", autoComplete: "email" },
+    {
+        name: "email",
+        label: "E-mail",
+        type: "email",
+        autoComplete: "username",
+    },
     {
         name: "password",
         label: "Senha",
         type: "password",
-        autoComplete: "new-password",
+        autoComplete: "current-password",
     },
 ] as const;
 
-export function DemoRegisterForm({ contextId }: Props) {
+export function DemoLoginForm({ contextId }: Props) {
     const router = useRouter();
 
-    const form = useForm<RegisterInput>({
-        resolver: zodResolver(registerInputSchema),
+    const form = useForm<LoginInput>({
+        resolver: zodResolver(loginInputSchema),
         defaultValues: {
-            name: "",
             email: "",
             password: "",
         },
     });
 
-    async function onSubmit(values: RegisterInput) {
+    async function onSubmit(values: LoginInput) {
         try {
-            await registerDemoCustomerAction(contextId, values);
+            const result = await loginDemoCustomerAction(contextId, values);
+
+            if (!result.success) {
+                toast.error(result.message);
+                return;
+            }
 
             form.reset();
-            toast.success("Conta criada. Entre com seu e-mail e senha.");
-            router.push("/demo/login");
+            toast.success("Login realizado.");
+            router.replace("/demo");
+            router.refresh();
         } catch {
-            toast.error("Não foi possível criar a conta. Confira os dados e tente novamente.");
+            toast.error("Não foi possível entrar. Tente novamente.");
         }
     }
 
@@ -53,7 +62,7 @@ export function DemoRegisterForm({ contextId }: Props) {
         <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
             <fieldset disabled={form.formState.isSubmitting} className="space-y-4">
                 {fields.map((field) => {
-                    const id = `register-${field.name}`;
+                    const id = `login-${field.name}`;
                     const error = form.formState.errors[field.name];
 
                     return (
@@ -74,12 +83,8 @@ export function DemoRegisterForm({ contextId }: Props) {
                     );
                 })}
 
-                <p className="text-sm text-muted-foreground">
-                    Use uma senha de 12 a 128 caracteres.
-                </p>
-
                 <Button type="submit">
-                    {form.formState.isSubmitting ? "Criando conta..." : "Criar conta"}
+                    {form.formState.isSubmitting ? "Entrando..." : "Entrar"}
                 </Button>
             </fieldset>
         </form>

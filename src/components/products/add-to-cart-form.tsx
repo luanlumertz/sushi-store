@@ -7,7 +7,7 @@ import {
     getDemoProductForCartAction,
     getStoreProductForCartAction,
 } from "@/app/actions/catalog-product";
-import { useCartStore } from "@/components/context-stores-provider";
+import { useCartStore } from "@/components/providers/context-stores-provider";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";

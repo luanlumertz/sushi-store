@@ -2,8 +2,8 @@
 
 import { useTransition } from "react";
 import { toast } from "sonner";
-import { restoreDemoSession } from "@/app/actions/demo-session";
-import { useContextStoreRegistry } from "@/components/context-store-registry-provider";
+import { restoreDemoSession } from "@/app/actions/demo/session";
+import { useContextStoreRegistry } from "@/components/providers/context-store-registry-provider";
 import { Button } from "@/components/ui/button";
 
 type Props = {

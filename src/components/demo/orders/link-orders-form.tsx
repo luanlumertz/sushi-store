@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { linkDemoOrdersAction } from "@/app/actions/demo-order";
+import { linkDemoOrdersAction } from "@/app/actions/demo/order";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
