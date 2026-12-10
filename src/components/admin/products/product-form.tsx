@@ -20,6 +20,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { useFormChanges } from "@/hooks/use-form-changes";
 
 type Props = {
     categories: Category[];
@@ -44,8 +45,10 @@ export function ProductForm({ categories, product, saveAction, returnPath }: Pro
             priceInCents: product?.priceInCents ?? Number.NaN,
         },
     });
+    const hasChanges = useFormChanges(form, productInputSchema);
 
     async function onSubmit(values: ProductInput) {
+        if (product && !hasChanges) return;
         try {
             await saveAction(values);
             toast.success(product ? "Produto atualizado." : "Produto criado como rascunho.");
@@ -214,7 +217,11 @@ export function ProductForm({ categories, product, saveAction, returnPath }: Pro
                     )}
                 />
 
-                <Button type="submit" variant="outline" disabled={form.formState.isSubmitting}>
+                <Button
+                    type="submit"
+                    variant="outline"
+                    disabled={form.formState.isSubmitting || (!!product && !hasChanges)}
+                >
                     {form.formState.isSubmitting
                         ? "Salvando..."
                         : product

@@ -11,6 +11,7 @@ import { addressSchema, type Address } from "@/schemas/address";
 import { Button } from "@/components/ui/button";
 
 import { GeoapifyAttribution } from "@/components/geoapify-attribution";
+import { useFormChanges } from "@/hooks/use-form-changes";
 
 type Props = {
     location: StoreSettingsSnapshot["location"];
@@ -32,8 +33,10 @@ export function StoreLocationForm({ location, saveAction }: Props) {
             state: parsedState.success ? parsedState.data : undefined,
         },
     });
+    const hasChanges = useFormChanges(form, addressSchema);
 
     async function onSubmit(values: Address) {
+        if (location && !hasChanges) return;
         form.clearErrors("root");
 
         try {
@@ -72,7 +75,7 @@ export function StoreLocationForm({ location, saveAction }: Props) {
                         </p>
                     )}
 
-                    <Button type="submit">
+                    <Button type="submit" disabled={!!location && !hasChanges}>
                         {form.formState.isSubmitting
                             ? "Verificando e salvando..."
                             : "Salvar localização"}

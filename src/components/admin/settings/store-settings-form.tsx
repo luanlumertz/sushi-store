@@ -10,6 +10,7 @@ import { Controller, useForm } from "react-hook-form";
 import { useState } from "react";
 import { parseDecimalToInteger } from "@/utils/parse-decimal-to-integer";
 import { toast } from "sonner";
+import { useFormChanges } from "@/hooks/use-form-changes";
 
 type Props = {
     settings: StoreSettingsInput;
@@ -72,8 +73,10 @@ export function StoreSettingsForm({ settings, saveAction }: Props) {
         resolver: zodResolver(storeSettingsInputSchema),
         defaultValues: settings,
     });
+    const hasChanges = useFormChanges(form, storeSettingsInputSchema);
 
     async function onSubmit(values: StoreSettingsInput) {
+        if (!hasChanges) return;
         try {
             await saveAction(values);
 
@@ -184,7 +187,7 @@ export function StoreSettingsForm({ settings, saveAction }: Props) {
                     ))}
                 </section>
 
-                <Button type="submit">
+                <Button type="submit" disabled={!hasChanges}>
                     {form.formState.isSubmitting ? "Salvando..." : "Salvar configurações"}
                 </Button>
             </fieldset>
