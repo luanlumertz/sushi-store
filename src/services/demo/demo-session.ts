@@ -1,9 +1,9 @@
 import "server-only";
 
 import { generateSessionToken, hashSessionToken } from "@/lib/auth/session-token";
-import { products as initialProducts } from "@/data/products";
+import { products as initialProducts } from "@/data/defaults/products";
 import { Prisma } from "@/generated/prisma/client";
-import { demoStoreLocation } from "@/data/demo-store-location";
+import { demoStoreLocation } from "@/data/defaults/demo-store-location";
 import {
     expireDemoCheckoutsForCleanup,
     getDemoPendingPaymentsForCleanup,

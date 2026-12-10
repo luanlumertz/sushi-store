@@ -3,7 +3,7 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
 
-import { products } from "@/data/products";
+import { products } from "@/data/defaults/products";
 import { STORE_CONTEXT_ID } from "@/data/store-context";
 
 function createPrismaClient() {

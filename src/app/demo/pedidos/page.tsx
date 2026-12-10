@@ -4,7 +4,7 @@ import { auth } from "@/auth";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { formatCurrency } from "@/utils/format-currency";
 import { getDemoCustomerOrders } from "@/services/orders/customer-orders";
-import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status";
+import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status-labels";
 import { getLinkableDemoOrders } from "@/services/orders/order-linking";
 import { LinkOrdersForm } from "@/components/demo/orders/link-orders-form";
 import { OrdersListRefresh } from "@/components/orders/orders-list-refresh";

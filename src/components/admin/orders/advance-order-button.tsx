@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { advanceDemoOrderAction } from "@/app/actions/demo/order";
 import { advanceStoreOrderAction } from "@/app/actions/store/order";
 import { Button } from "@/components/ui/button";
-import { orderStatusLabels } from "@/data/order-status";
+import { orderStatusLabels } from "@/data/order-status-labels";
 import type { OrderStatus } from "@/generated/prisma/client";
 import type { AdvanceOrderInput } from "@/schemas/order";
 

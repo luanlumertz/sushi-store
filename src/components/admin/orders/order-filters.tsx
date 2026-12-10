@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { orderStatusLabels } from "@/data/order-status";
+import { orderStatusLabels } from "@/data/order-status-labels";
 import type { AdminOrderFilters } from "@/schemas/order";
 
 type Props = { filters: AdminOrderFilters; basePath: string };

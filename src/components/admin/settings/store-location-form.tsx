@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import type { StoreSettingsSnapshot } from "@/services/store/store-settings";
-import { checkoutAddressSchema, type CheckoutAddress } from "@/schemas/checkout";
+import { addressSchema, type Address } from "@/schemas/address";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -13,7 +13,7 @@ import { GeoapifyAttribution } from "@/components/geoapify-attribution";
 
 type Props = {
     location: StoreSettingsSnapshot["location"];
-    saveAction: (data: CheckoutAddress) => Promise<void>;
+    saveAction: (data: Address) => Promise<void>;
 };
 
 const addressFields = [
@@ -26,10 +26,10 @@ const addressFields = [
 
 export function StoreLocationForm({ location, saveAction }: Props) {
     const router = useRouter();
-    const parsedState = checkoutAddressSchema.shape.state.safeParse(location?.state);
+    const parsedState = addressSchema.shape.state.safeParse(location?.state);
 
-    const form = useForm<CheckoutAddress>({
-        resolver: zodResolver(checkoutAddressSchema),
+    const form = useForm<Address>({
+        resolver: zodResolver(addressSchema),
         defaultValues: {
             street: location?.street ?? "",
             number: location?.number ?? "",
@@ -40,7 +40,7 @@ export function StoreLocationForm({ location, saveAction }: Props) {
         },
     });
 
-    async function onSubmit(values: CheckoutAddress) {
+    async function onSubmit(values: Address) {
         form.clearErrors("root");
 
         try {
@@ -103,7 +103,7 @@ export function StoreLocationForm({ location, saveAction }: Props) {
                         >
                             <option value="">Selecione um estado</option>
 
-                            {checkoutAddressSchema.shape.state.options.map((state) => (
+                            {addressSchema.shape.state.options.map((state) => (
                                 <option key={state} value={state}>
                                     {state.toUpperCase()}
                                 </option>

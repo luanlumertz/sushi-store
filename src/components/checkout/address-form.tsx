@@ -6,28 +6,28 @@ import { useForm } from "react-hook-form";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { checkoutAddressSchema, type CheckoutAddress } from "@/schemas/checkout";
+import { addressSchema, type Address } from "@/schemas/address";
 
 type Props = {
     onBack: () => void;
-    onContinue: (address: CheckoutAddress) => void;
+    onContinue: (address: Address) => void;
 };
 
 export const CheckoutAddressForm = ({ onBack, onContinue }: Props) => {
     const address = useCheckoutStore((state) => state.address);
     const setAddress = useCheckoutStore((state) => state.setAddress);
 
-    const parsedState = checkoutAddressSchema.shape.state.safeParse(address.state);
+    const parsedState = addressSchema.shape.state.safeParse(address.state);
 
-    const form = useForm<CheckoutAddress>({
-        resolver: zodResolver(checkoutAddressSchema),
+    const form = useForm<Address>({
+        resolver: zodResolver(addressSchema),
         defaultValues: {
             ...address,
             state: parsedState.success ? parsedState.data : undefined,
         },
     });
 
-    function onSubmit(values: CheckoutAddress) {
+    function onSubmit(values: Address) {
         setAddress(values);
         onContinue(values);
     }
@@ -125,7 +125,7 @@ export const CheckoutAddressForm = ({ onBack, onContinue }: Props) => {
                     >
                         <option value="">Selecione um estado</option>
 
-                        {checkoutAddressSchema.shape.state.options.map((state) => (
+                        {addressSchema.shape.state.options.map((state) => (
                             <option key={state} value={state}>
                                 {state.toUpperCase()}
                             </option>

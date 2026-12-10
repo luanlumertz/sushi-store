@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CartReview } from "@/components/checkout/cart-review";
-import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status";
+import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status-labels";
 import { formatCurrency } from "@/utils/format-currency";
 import { getDemoOrderById } from "@/services/orders/order";
 import {

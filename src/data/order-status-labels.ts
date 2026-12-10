@@ -5,14 +5,6 @@ import type {
     RefundStatus,
 } from "@/generated/prisma/client";
 
-export const activeOrderStatuses = [
-    "AWAITING_PAYMENT",
-    "RECEIVED",
-    "PREPARING",
-    "OUT_FOR_DELIVERY",
-    "READY_FOR_PICKUP",
-] as const satisfies readonly OrderStatus[];
-
 export const orderStatusLabels = {
     AWAITING_PAYMENT: "Aguardando pagamento",
     RECEIVED: "Pedido recebido",

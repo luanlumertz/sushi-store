@@ -1,6 +1,6 @@
 import "server-only";
 
-import { checkoutAddressSchema } from "@/schemas/checkout";
+import { addressSchema } from "@/schemas/address";
 import { brazilianStateNames } from "@/data/brazilian-states";
 import { searchAddressLocations } from "@/lib/geoapify/geocoding";
 
@@ -14,7 +14,7 @@ function normalizeAddressPart(value: string | undefined) {
 }
 
 export async function resolveAddressLocation(input: unknown) {
-    const address = checkoutAddressSchema.parse(input);
+    const address = addressSchema.parse(input);
     const candidates = await searchAddressLocations(address);
     const minimumConfidence = 0.95;
 

@@ -1,7 +1,7 @@
 import "server-only";
 
 import z from "zod";
-import { checkoutAddressSchema } from "@/schemas/checkout";
+import { addressSchema } from "@/schemas/address";
 import { coordinatesSchema } from "@/schemas/location";
 
 const confidenceSchema = z.number().min(0).max(1);
@@ -29,7 +29,7 @@ const geocodingResponseSchema = z.object({
 });
 
 export async function searchAddressLocations(input: unknown) {
-    const address = checkoutAddressSchema.parse(input);
+    const address = addressSchema.parse(input);
     const apiKey = process.env.GEOAPIFY_API_KEY?.trim();
 
     if (!apiKey) {

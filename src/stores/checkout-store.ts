@@ -1,12 +1,9 @@
-import type {
-    CheckoutAddress,
-    CheckoutCustomer,
-    CheckoutFulfillmentType,
-} from "@/schemas/checkout";
+import type { Address } from "@/schemas/address";
+import type { CheckoutCustomer, CheckoutFulfillmentType } from "@/schemas/checkout";
 import type { StateCreator } from "zustand";
 import { createStore } from "zustand/vanilla";
 
-type CheckoutAddressDraft = Omit<CheckoutAddress, "state"> & {
+type CheckoutAddressDraft = Omit<Address, "state"> & {
     state: string;
 };
 

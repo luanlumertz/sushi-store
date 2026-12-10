@@ -1,4 +1,4 @@
-import type { CheckoutAddress } from "@/schemas/checkout";
+import type { Address } from "@/schemas/address";
 import type { Coordinates } from "@/schemas/location";
 
 export const demoStoreLocation = {
@@ -16,7 +16,7 @@ export const demoStoreLocation = {
         longitude: -46.6557115,
     },
 } satisfies {
-    address: CheckoutAddress;
+    address: Address;
     formattedAddress: string;
     coordinates: Coordinates;
 };

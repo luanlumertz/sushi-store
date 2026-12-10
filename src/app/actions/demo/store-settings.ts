@@ -1,6 +1,6 @@
 "use server";
 
-import type { CheckoutAddress } from "@/schemas/checkout";
+import type { Address } from "@/schemas/address";
 import type { StoreSettingsInput } from "@/schemas/store-settings";
 import { updateDemoStoreLocation, updateDemoStoreSettings } from "@/services/store/store-settings";
 import { revalidatePath } from "next/cache";
@@ -17,7 +17,7 @@ export async function updateDemoStoreSettingsAction(
 
 export async function updateDemoStoreLocationAction(
     expectedContextId: string,
-    data: CheckoutAddress,
+    data: Address,
 ): Promise<void> {
     await updateDemoStoreLocation(expectedContextId, data);
 

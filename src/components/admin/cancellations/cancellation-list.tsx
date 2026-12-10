@@ -4,7 +4,7 @@ import {
     getOrderPaymentStatusLabel,
     orderStatusLabels,
     refundStatusLabels,
-} from "@/data/order-status";
+} from "@/data/order-status-labels";
 import { formatCurrency } from "@/utils/format-currency";
 import { getCancellationFiltersQuery } from "@/utils/search-params/parse-cancellation-search-params";
 import type { AdminCancellationFilters } from "@/schemas/admin-cancellation";

@@ -7,7 +7,7 @@ import {
     type DemoOrderAccess,
 } from "@/services/access/demo-order-access";
 import { linkDemoOrdersInputSchema } from "@/schemas/order";
-import { activeOrderStatuses } from "@/data/order-status";
+import { activeOrderStatuses } from "@/rules/order-status";
 
 function buildLinkableOrdersWhere(
     access: DemoOrderAccess,
