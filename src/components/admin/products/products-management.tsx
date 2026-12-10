@@ -47,6 +47,12 @@ export function ProductsManagement({ mode, products, categories, filters }: Prop
         ? setStoreProductAvailabilityAction
         : setDemoProductAvailabilityAction;
     const setStatusAction = isStore ? setStoreProductStatusAction : setDemoProductStatusAction;
+    const hasFilters = !!(
+        filters.search ||
+        filters.categoryId ||
+        filters.status ||
+        filters.isAvailable !== undefined
+    );
 
     return (
         <main className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8">
@@ -75,9 +81,16 @@ export function ProductsManagement({ mode, products, categories, filters }: Prop
             />
 
             {products.length === 0 ? (
-                <p className="rounded-lg border p-4 text-sm text-muted-foreground">
-                    Nenhum produto encontrado.
-                </p>
+                <div className="space-y-3 rounded-lg border p-4 text-sm">
+                    <p className="text-muted-foreground">
+                        {hasFilters
+                            ? "Nenhum produto corresponde aos filtros informados."
+                            : "Nenhum produto cadastrado. Adicione o primeiro produto para começar."}
+                    </p>
+                    <Link href={hasFilters ? basePath : `${basePath}/novo`} className="underline">
+                        {hasFilters ? "Limpar filtros" : "Cadastrar produto"}
+                    </Link>
+                </div>
             ) : (
                 <ul className="divide-y rounded-lg border">
                     {products.map((product) => (

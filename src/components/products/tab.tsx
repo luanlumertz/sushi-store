@@ -34,8 +34,16 @@ export const ProductsTab = async ({ mode, contextId }: Props) => {
         products: products.filter((product) => product.category === category.slug),
     }));
 
+    if (tabs.length === 0) {
+        return <ProductEmpty message="O cardápio ainda não tem categorias disponíveis." />;
+    }
+
+    const defaultCategory = tabs.some((tab) => tab.value === DEFAULT_CATEGORY)
+        ? DEFAULT_CATEGORY
+        : tabs[0].value;
+
     return (
-        <Tabs defaultValue={DEFAULT_CATEGORY}>
+        <Tabs defaultValue={defaultCategory}>
             <TabsList className="flex w-full">
                 {tabs.map((item) => (
                     <TabsTrigger key={item.value} value={item.value} className="flex-1">
@@ -54,7 +62,7 @@ export const ProductsTab = async ({ mode, contextId }: Props) => {
                                     mode={mode}
                                     contextId={contextId}
                                     loading={
-                                        item.value === DEFAULT_CATEGORY && index === 0
+                                        item.value === defaultCategory && index === 0
                                             ? "eager"
                                             : "lazy"
                                     }

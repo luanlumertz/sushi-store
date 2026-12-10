@@ -7,9 +7,9 @@ export function PageLoading({ message = "Carregando página..." }: { message?: s
                 {message}
             </p>
             <div aria-hidden="true" className="space-y-6">
-                <Skeleton className="h-8 w-2/3 motion-reduce:animate-none" />
-                <Skeleton className="h-5 w-1/2 motion-reduce:animate-none" />
-                <Skeleton className="h-40 w-full motion-reduce:animate-none" />
+                <Skeleton className="h-8 w-2/3" />
+                <Skeleton className="h-5 w-1/2" />
+                <Skeleton className="h-40 w-full" />
             </div>
         </main>
     );
