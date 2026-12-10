@@ -50,7 +50,7 @@ async function getPublishedProducts(scope: ProductScope): Promise<Product[]> {
             isAvailable: true,
         },
         select: catalogProductSelect,
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        orderBy: [{ name: "asc" }, { id: "asc" }],
     });
 
     return products.map(toCartProduct);

@@ -89,7 +89,7 @@ async function main() {
                     contextId: storeContext.id,
                     categoryId: category.id,
                     name: product.name,
-                    description: `${product.name} do catálogo inicial da Sushi Store.`,
+                    description: product.description,
                     image: product.image,
                     priceInCents,
                     // Importa o catálogo já visível; novos cadastros continuam começando em DRAFT.
