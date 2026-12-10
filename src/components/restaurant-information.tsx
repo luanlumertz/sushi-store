@@ -1,5 +1,6 @@
 import { GeoapifyAttribution } from "@/components/geoapify-attribution";
 import type { StoreSettingsSnapshot } from "@/services/store/store-settings";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 type Props = {
     settings: Pick<StoreSettingsSnapshot, "name" | "isOpen" | "location">;
@@ -7,17 +8,22 @@ type Props = {
 
 export function RestaurantInformation({ settings }: Props) {
     return (
-        <section aria-label="Informações do restaurante" className="space-y-3 px-4 py-3">
-            <h1 className="wrap-break-word text-xl font-semibold">{settings.name}</h1>
-            <p className="text-sm text-muted-foreground">
-                {settings.isOpen
-                    ? "Restaurante aberto"
-                    : "Restaurante fechado — o cardápio continua disponível."}
-            </p>
+        <section aria-label="Informações do restaurante" className="section-card space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <h2 className="wrap-break-word text-xl font-semibold">{settings.name}</h2>
+                <StatusBadge variant={settings.isOpen ? "success" : "warning"}>
+                    {settings.isOpen ? "Restaurante aberto" : "Restaurante fechado"}
+                </StatusBadge>
+            </div>
+            {!settings.isOpen && (
+                <p className="text-muted-foreground">
+                    O cardápio continua disponível para consulta.
+                </p>
+            )}
             {settings.location && (
                 <div className="space-y-2">
-                    <h2 className="text-sm font-medium">Endereço do restaurante</h2>
-                    <address className="space-y-1 text-sm not-italic">
+                    <h3 className="text-sm font-medium">Endereço do restaurante</h3>
+                    <address className="space-y-1 text-sm not-italic text-muted-foreground">
                         <p className="whitespace-pre-wrap wrap-break-word">
                             {settings.location.formattedAddress}
                         </p>

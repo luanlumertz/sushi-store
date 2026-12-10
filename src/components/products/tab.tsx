@@ -43,18 +43,22 @@ export const ProductsTab = async ({ mode, contextId }: Props) => {
         : tabs[0].value;
 
     return (
-        <Tabs defaultValue={defaultCategory}>
-            <TabsList className="flex w-full">
+        <Tabs defaultValue={defaultCategory} className="gap-6">
+            <TabsList
+                variant="pills"
+                aria-label="Categorias do cardápio"
+                className="flex w-full flex-wrap justify-start"
+            >
                 {tabs.map((item) => (
-                    <TabsTrigger key={item.value} value={item.value} className="flex-1">
+                    <TabsTrigger key={item.value} value={item.value}>
                         {item.title}
                     </TabsTrigger>
                 ))}
             </TabsList>
             {tabs.map((item) => (
-                <TabsContent key={item.value} value={item.value} className="mt-5">
+                <TabsContent key={item.value} value={item.value}>
                     {item.products.length > 0 && (
-                        <div className="grid gap-5 grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
+                        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                             {item.products.map((product, index) => (
                                 <ProductItem
                                     key={product.id}
