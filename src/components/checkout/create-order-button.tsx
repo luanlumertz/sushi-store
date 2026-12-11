@@ -4,16 +4,18 @@ import { useRef, useState, useTransition } from "react";
 import { createDemoOrderAction } from "@/app/actions/demo/order";
 import type { CreateOrderInput } from "@/schemas/order";
 import { Button } from "@/components/ui/button";
+import { formatCurrency } from "@/utils/format-currency";
 
 type CreatedOrder = Awaited<ReturnType<typeof createDemoOrderAction>>;
 
 type Props = {
     input: CreateOrderInput;
+    totalInCents: number;
     onCreated: (order: CreatedOrder) => void;
     onPendingChange: (pending: boolean) => void;
 };
 
-export function CreateOrderButton({ input, onCreated, onPendingChange }: Props) {
+export function CreateOrderButton({ input, totalInCents, onCreated, onPendingChange }: Props) {
     const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
     const submitting = useRef(false);
@@ -49,8 +51,15 @@ export function CreateOrderButton({ input, onCreated, onPendingChange }: Props) 
                 </p>
             )}
 
-            <Button type="button" className="w-full" disabled={isPending} onClick={handleCreate}>
-                {isPending ? "Criando pedido…" : "Confirmar pedido Demo"}
+            <Button
+                type="button"
+                className="h-auto min-h-[46px] w-full whitespace-normal"
+                disabled={isPending}
+                onClick={handleCreate}
+            >
+                {isPending
+                    ? "Criando pedido…"
+                    : `Confirmar pedido · ${formatCurrency(totalInCents)}`}
             </Button>
         </div>
     );

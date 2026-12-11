@@ -83,7 +83,9 @@ function ReviewButton({ input, cartRevision }: { input: CheckoutCartInput; cartR
             >
                 {!review && (
                     <DialogHeader className="pr-8">
-                        <DialogTitle className="page-title">Finalizar pedido</DialogTitle>
+                        <DialogTitle className="text-[30px] leading-[1.45] font-semibold md:text-[36px]">
+                            Finalizar pedido
+                        </DialogTitle>
                         <DialogDescription>
                             Confira seu carrinho antes de continuar.
                         </DialogDescription>

@@ -48,7 +48,9 @@ function CheckoutLayout({
     return (
         <>
             <DialogHeader className="pr-8">
-                <DialogTitle className="page-title">{title}</DialogTitle>
+                <DialogTitle className="text-[30px] leading-[1.45] font-semibold md:text-[36px]">
+                    {title}
+                </DialogTitle>
                 <DialogDescription>{description}</DialogDescription>
             </DialogHeader>
             <div className={summary ? "grid items-start gap-6 lg:grid-cols-[2fr_1fr]" : undefined}>
@@ -339,6 +341,7 @@ export function CheckoutFlow({ cart, cartRevision, onOrderPendingChange }: Props
                     {orderInput && (
                         <CreateOrderButton
                             input={orderInput}
+                            totalInCents={review.totalInCents}
                             onCreated={(order) => {
                                 rememberOrder(order.id, cartRevision);
                                 setCreatedOrder(order);

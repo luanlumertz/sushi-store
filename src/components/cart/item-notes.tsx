@@ -17,7 +17,7 @@ export function CartItemNotes({ cartItem }: Props) {
 
     return (
         <details className="group border-t pt-2">
-            <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-md text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-2 rounded-md text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
                 {cartItem.notes.trim() ? "Editar observação" : "Adicionar observação"}
                 <ChevronDown aria-hidden="true" className="size-4 group-open:rotate-180" />
             </summary>
@@ -29,7 +29,7 @@ export function CartItemNotes({ cartItem }: Props) {
                     id={fieldId}
                     rows={2}
                     placeholder="Ex.: sem cebolinha"
-                    className="min-h-20 bg-card px-3.5 py-3 dark:bg-card"
+                    className="min-h-19 bg-card px-3.5 py-3 dark:bg-card"
                     value={cartItem.notes}
                     onChange={(event) => setCartItemNotes(cartItem.product.id, event.target.value)}
                 />
