@@ -167,6 +167,11 @@
 }
 
 @layer components {
+    .admin-sticky-panel {
+        --admin-sticky-top: calc(var(--site-header-height, 86px) + 1rem);
+        @apply lg:sticky lg:top-(--admin-sticky-top) lg:max-h-[calc(100dvh-var(--admin-sticky-top)-1rem)] lg:overflow-y-auto;
+    }
+
     .site-container {
         @apply mx-auto w-full max-w-[1200px] px-5 md:px-12;
     }

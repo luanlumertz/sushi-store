@@ -168,7 +168,7 @@ export function StoreSettingsForm({ settings, saveAction, locationCard }: Props)
                         ))}
                     </section>
 
-                    <div className="min-w-0 space-y-5 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+                    <div className="admin-sticky-panel min-w-0 space-y-5 lg:col-start-2 lg:row-span-2 lg:row-start-1">
                         <section className="section-card space-y-4">
                             <StatusBadge variant={isOpen ? "success" : "warning"}>
                                 {isOpen ? "Restaurante aberto" : "Restaurante fechado"}
