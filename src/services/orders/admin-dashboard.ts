@@ -8,6 +8,7 @@ import {
     type AdminOrderScope,
 } from "@/services/access/admin-order-scope";
 import type { AdminDashboardState } from "@/schemas/admin-dashboard";
+import { adminOrderSummarySelect } from "@/services/orders/order-select";
 
 async function readDashboard(scope: AdminOrderScope): Promise<AdminDashboardState> {
     const { prisma } = await import("@/lib/prisma");
@@ -19,12 +20,18 @@ async function readDashboard(scope: AdminOrderScope): Promise<AdminDashboardStat
         _count: { _all: true },
     });
 
-    // As duas contagens usam a mesma visão dos dados, mesmo se um pedido mudar durante a consulta.
-    const [groups, pendingCancellationRequests] = await prisma.$transaction(
+    // Os indicadores e a lista usam a mesma visão dos pedidos.
+    const [groups, pendingCancellationRequests, recentOrders] = await prisma.$transaction(
         [
             groupedOrders,
             prisma.orderCancellationRequest.count({
                 where: { contextId: scope.contextId, status: "PENDING", order: where },
+            }),
+            prisma.order.findMany({
+                where,
+                select: adminOrderSummarySelect,
+                orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+                take: 5,
             }),
         ],
         { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
@@ -38,6 +45,10 @@ async function readDashboard(scope: AdminOrderScope): Promise<AdminDashboardStat
         preparingOrders: counts.get("PREPARING") ?? 0,
         completedOrders: (counts.get("DELIVERED") ?? 0) + (counts.get("PICKED_UP") ?? 0),
         pendingCancellationRequests,
+        recentOrders: recentOrders.map((order) => ({
+            ...order,
+            createdAt: order.createdAt.toISOString(),
+        })),
     };
 }
 
