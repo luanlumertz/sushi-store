@@ -7,11 +7,7 @@ export const TabsSkeleton = () => {
                 Carregando produtos...
             </p>
             <div aria-hidden="true">
-                <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
-                    {Array.from({ length: 4 }, (_, index) => (
-                        <Skeleton key={index} className="h-[46px] w-full rounded-lg sm:w-20" />
-                    ))}
-                </div>
+                <Skeleton className="h-10 w-full rounded-lg" />
                 <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     {Array.from({ length: 6 }, (_item, index) => (
                         <div key={index} className="overflow-hidden rounded-xl border bg-card">

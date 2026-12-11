@@ -44,17 +44,18 @@ export const ProductsTab = async ({ mode, contextId }: Props) => {
 
     return (
         <Tabs defaultValue={defaultCategory} className="gap-6">
-            <TabsList
-                variant="pills"
-                aria-label="Categorias do cardápio"
-                className="grid w-full grid-cols-2 sm:flex sm:flex-wrap sm:justify-start"
-            >
-                {tabs.map((item) => (
-                    <TabsTrigger key={item.value} value={item.value}>
-                        {item.title}
-                    </TabsTrigger>
-                ))}
-            </TabsList>
+            <div className="overflow-x-auto pb-1">
+                <TabsList
+                    aria-label="Categorias do cardápio"
+                    className="flex h-10 w-full min-w-[320px]"
+                >
+                    {tabs.map((item) => (
+                        <TabsTrigger key={item.value} value={item.value}>
+                            {item.title}
+                        </TabsTrigger>
+                    ))}
+                </TabsList>
+            </div>
             {tabs.map((item) => (
                 <TabsContent key={item.value} value={item.value}>
                     {item.products.length > 0 && (

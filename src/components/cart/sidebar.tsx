@@ -12,13 +12,13 @@ import { useCartStore } from "@/components/providers/context-stores-provider";
 import { CartItem } from "@/components/cart/item";
 import type { ReactNode } from "react";
 import { formatCurrency } from "@/utils/format-currency";
+import { ShoppingCart } from "lucide-react";
 
 type Props = {
     cartAction?: ReactNode;
-    triggerVariant?: "button" | "navigation";
 };
 
-export const CartSidebar = ({ cartAction, triggerVariant = "button" }: Props) => {
+export const CartSidebar = ({ cartAction }: Props) => {
     const cart = useCartStore((state) => state.cart);
 
     // O subtotal fica em centavos; a conversão para reais acontece só na exibição.
@@ -32,15 +32,13 @@ export const CartSidebar = ({ cartAction, triggerVariant = "button" }: Props) =>
         <Sheet>
             <SheetTrigger asChild>
                 <Button
-                    variant={triggerVariant === "navigation" ? "ghost" : "default"}
-                    className={
-                        triggerVariant === "navigation"
-                            ? "-my-3 h-11 rounded-none px-0 text-[13px] text-muted-foreground hover:bg-transparent hover:text-foreground"
-                            : undefined
-                    }
+                    aria-label={cart.length > 0 ? `Carrinho (${cart.length})` : "Carrinho"}
+                    className="size-11 p-0 md:h-[46px] md:w-auto md:px-[18px] md:py-3"
                 >
-                    Carrinho
-                    {cart.length > 0 && <span>({cart.length})</span>}
+                    <ShoppingCart aria-hidden="true" />
+                    <span className="hidden md:inline">
+                        Carrinho{cart.length > 0 && ` (${cart.length})`}
+                    </span>
                 </Button>
             </SheetTrigger>
             <SheetContent className="overflow-y-auto">

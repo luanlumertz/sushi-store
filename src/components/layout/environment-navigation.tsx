@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
+import { ShoppingCart, Sun, X } from "lucide-react";
 import { startDemoSession } from "@/app/actions/demo/session";
 import { Header } from "@/components/layout/header";
 import { CartSidebar } from "@/components/cart/sidebar";
@@ -31,8 +32,8 @@ const ThemeToggle = dynamic(
     {
         ssr: false,
         loading: () => (
-            <Button variant="outline" className="min-w-[84px]" disabled>
-                Tema
+            <Button variant="outline" size="icon" aria-label="Carregando tema" disabled>
+                <Sun aria-hidden="true" />
             </Button>
         ),
     },
@@ -53,33 +54,23 @@ const adminLinks = [
     ["/configuracoes", "Configurações"],
 ] as const;
 
-function HeaderCart({
-    mode,
-    contextId,
-    navigation = false,
-}: {
-    mode: Mode;
-    contextId: string | null;
-    navigation?: boolean;
-}) {
+function HeaderCart({ mode, contextId }: { mode: Mode; contextId: string | null }) {
     const contextKey = mode === "STORE" ? "STORE" : contextId ? `DEMO:${contextId}` : null;
     if (!contextKey) {
         return (
             <Button
-                variant={navigation ? "ghost" : "default"}
+                className="size-11 p-0 md:h-11.5 md:w-auto md:px-4.5 md:py-3"
                 aria-label="Carregando carrinho"
                 disabled
             >
-                Carrinho
+                <ShoppingCart aria-hidden="true" />
+                <span className="hidden md:inline">Carrinho</span>
             </Button>
         );
     }
     return (
         <ContextStoresProvider key={contextKey} contextKey={contextKey}>
-            <CartSidebar
-                triggerVariant={navigation ? "navigation" : "button"}
-                cartAction={mode === "DEMO" ? <DemoCartReview /> : undefined}
-            />
+            <CartSidebar cartAction={mode === "DEMO" ? <DemoCartReview /> : undefined} />
         </ContextStoresProvider>
     );
 }
@@ -94,6 +85,7 @@ export function EnvironmentNavigation() {
     const isAdmin = isDemoAdmin || isStoreAdmin;
     const mode: Mode = isDemo ? "DEMO" : "STORE";
     const [requestedMode, setRequestedMode] = useState<Mode | null>(null);
+    const [dismissedNotices, setDismissedNotices] = useState<Partial<Record<Mode, boolean>>>({});
     const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
     const navigating = useRef(false);
@@ -177,10 +169,7 @@ export function EnvironmentNavigation() {
                                 if (value === "STORE" || value === "DEMO") requestMode(value);
                             }}
                         >
-                            <SelectTrigger
-                                aria-label="Ambiente"
-                                className="min-w-[75px] gap-1 px-3"
-                            >
+                            <SelectTrigger aria-label="Ambiente" className="min-w-18.75 gap-1 px-3">
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent position="popper" align="end">
@@ -189,33 +178,47 @@ export function EnvironmentNavigation() {
                             </SelectContent>
                         </Select>
                         <ThemeToggle />
-                        {!isAdmin && (
-                            <div className="hidden md:block">
-                                <HeaderCart mode={mode} contextId={contextId} />
-                            </div>
-                        )}
+                        {!isAdmin && <HeaderCart mode={mode} contextId={contextId} />}
                     </>
                 }
                 notice={
-                    <div className="bg-info text-info-foreground">
-                        <div className="site-container space-y-1.5 py-3">
-                            <p className="text-[13px] font-semibold">
-                                {isDemo
-                                    ? "DEMONSTRAÇÃO · Dados fictícios"
-                                    : "MODO LOJA · Compras reais desabilitadas"}
-                            </p>
-                            <p className="text-xs">
-                                {isDemo
-                                    ? "Pedidos fictícios e pagamentos de teste. As alterações afetam apenas esta sessão."
-                                    : "Explore o cardápio. Selecione Demo para experimentar pedidos e pagamentos de teste."}
-                            </p>
+                    !dismissedNotices[mode] && (
+                        <div className="bg-info text-info-foreground">
+                            <div className="site-container flex items-start gap-4 py-3">
+                                <div className="min-w-0 flex-1 space-y-1.5">
+                                    <p className="text-[13px] font-semibold">
+                                        {isDemo
+                                            ? "DEMONSTRAÇÃO · Dados fictícios"
+                                            : "MODO LOJA · Compras reais desabilitadas"}
+                                    </p>
+                                    <p className="text-xs">
+                                        {isDemo
+                                            ? "Pedidos fictícios e pagamentos de teste. As alterações afetam apenas esta sessão."
+                                            : "Explore o cardápio. Selecione Demo para experimentar pedidos e pagamentos de teste."}
+                                    </p>
+                                </div>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label="Fechar aviso"
+                                    className="-my-1 shrink-0 text-info-foreground hover:bg-info-foreground/10 hover:text-info-foreground self-center"
+                                    onClick={() =>
+                                        setDismissedNotices((current) => ({
+                                            ...current,
+                                            [mode]: true,
+                                        }))
+                                    }
+                                >
+                                    <X aria-hidden="true" />
+                                </Button>
+                            </div>
                         </div>
-                    </div>
+                    )
                 }
             >
                 <nav
                     aria-label="Navegação principal"
-                    className="flex min-h-[19px] flex-wrap items-center gap-x-6 gap-y-3 text-[13px]"
+                    className="flex min-h-4.75 flex-wrap items-center gap-x-6 gap-y-3 text-[13px]"
                 >
                     {links.map(({ href, label, mobileLabel }) => (
                         <Link
@@ -242,11 +245,6 @@ export function EnvironmentNavigation() {
                         >
                             Ver Loja
                         </Link>
-                    )}
-                    {!isAdmin && (
-                        <div className="md:hidden">
-                            <HeaderCart mode={mode} contextId={contextId} navigation />
-                        </div>
                     )}
                 </nav>
                 {isPending && (

@@ -17,8 +17,12 @@ export function ThemeToggle() {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="min-w-[84px]" aria-label="Alternar tema">
-                    {resolvedTheme === "dark" ? "Claro" : "Escuro"}
+                <Button variant="outline" size="icon" aria-label="Alternar tema">
+                    {resolvedTheme === "dark" ? (
+                        <Moon aria-hidden="true" />
+                    ) : (
+                        <Sun aria-hidden="true" />
+                    )}
                 </Button>
             </DropdownMenuTrigger>
 
