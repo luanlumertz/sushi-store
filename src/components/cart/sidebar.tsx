@@ -20,6 +20,7 @@ type Props = {
 
 export const CartSidebar = ({ cartAction }: Props) => {
     const cart = useCartStore((state) => state.cart);
+    const clearCart = useCartStore((state) => state.clearCart);
 
     // O subtotal fica em centavos; a conversão para reais acontece só na exibição.
     let subtotalInCents = 0;
@@ -33,12 +34,18 @@ export const CartSidebar = ({ cartAction }: Props) => {
             <SheetTrigger asChild>
                 <Button
                     aria-label={cart.length > 0 ? `Carrinho (${cart.length})` : "Carrinho"}
-                    className="size-11 p-0 md:h-[46px] md:w-auto md:px-[18px] md:py-3"
+                    className="relative size-11 p-0 md:h-[46px] md:w-auto md:px-[18px] md:py-3"
                 >
                     <ShoppingCart aria-hidden="true" />
                     <span className="hidden md:inline">
                         Carrinho{cart.length > 0 && ` (${cart.length})`}
                     </span>
+                    {cart.length > 0 && (
+                        <span
+                            aria-hidden="true"
+                            className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-red-600 ring-2 ring-header md:hidden"
+                        />
+                    )}
                 </Button>
             </SheetTrigger>
             <SheetContent className="gap-0 overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-[440px]">
@@ -56,11 +63,24 @@ export const CartSidebar = ({ cartAction }: Props) => {
                             </p>
                         </div>
                     ) : (
-                        <ul aria-label="Itens do carrinho" className="space-y-4">
-                            {cart.map((item) => (
-                                <CartItem key={item.product.id} item={item} />
-                            ))}
-                        </ul>
+                        <div className="space-y-3">
+                            <div className="flex justify-end">
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    className="text-muted-foreground hover:text-destructive"
+                                    onClick={clearCart}
+                                >
+                                    Limpar carrinho
+                                </Button>
+                            </div>
+                            <ul aria-label="Itens do carrinho" className="space-y-4">
+                                {cart.map((item) => (
+                                    <CartItem key={item.product.id} item={item} />
+                                ))}
+                            </ul>
+                        </div>
                     )}
                 </div>
 
