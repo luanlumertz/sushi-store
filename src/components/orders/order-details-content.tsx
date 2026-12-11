@@ -8,81 +8,94 @@ import {
 } from "@/schemas/order";
 import { GeoapifyAttribution } from "@/components/geoapify-attribution";
 import type { OrderDetails } from "@/services/orders/order-select";
+import { cn } from "@/utils/cn";
 
-export function OrderDetailsContent({ order }: { order: OrderDetails }) {
+export function OrderAddresses({
+    order,
+    className,
+    title = "Endereços",
+}: {
+    order: OrderDetails;
+    className?: string;
+    title?: string;
+}) {
     const storeLocation = orderStoreLocationSnapshotSchema.safeParse(order.storeLocationSnapshot);
     const deliveryAddress = orderDeliveryAddressSnapshotSchema.safeParse(
         order.deliveryAddressSnapshot,
     );
     return (
-        <>
-            <section className="space-y-4">
-                <h2 className="font-semibold">Endereços</h2>
+        <section className={cn("space-y-4", className)}>
+            <h2 className="font-semibold">{title}</h2>
 
+            <div className="space-y-1">
+                <h3 className="font-medium">
+                    {order.fulfillmentType === "PICKUP" ? "Local da retirada" : "Restaurante"}
+                </h3>
+
+                {storeLocation.success ? (
+                    <>
+                        <p className="whitespace-pre-wrap wrap-break-word">
+                            {storeLocation.data.formattedAddress}
+                        </p>
+
+                        {storeLocation.data.complement && (
+                            <p className="whitespace-pre-wrap wrap-break-word">
+                                Complemento: {storeLocation.data.complement}
+                            </p>
+                        )}
+                    </>
+                ) : (
+                    <p className="text-sm text-muted-foreground">
+                        Endereço do restaurante indisponível para este pedido.
+                    </p>
+                )}
+            </div>
+
+            {order.fulfillmentType === "DELIVERY" && (
                 <div className="space-y-1">
-                    <h3 className="font-medium">
-                        {order.fulfillmentType === "PICKUP" ? "Local da retirada" : "Restaurante"}
-                    </h3>
+                    <h3 className="font-medium">Endereço de entrega</h3>
 
-                    {storeLocation.success ? (
+                    {deliveryAddress.success ? (
                         <>
                             <p className="whitespace-pre-wrap wrap-break-word">
-                                {storeLocation.data.formattedAddress}
+                                {deliveryAddress.data.formattedAddress}
                             </p>
 
-                            {storeLocation.data.complement && (
+                            {deliveryAddress.data.address.complement && (
                                 <p className="whitespace-pre-wrap wrap-break-word">
-                                    Complemento: {storeLocation.data.complement}
+                                    Complemento: {deliveryAddress.data.address.complement}
+                                </p>
+                            )}
+
+                            {order.deliveryDistanceInMeters !== null && (
+                                <p className="text-sm text-muted-foreground">
+                                    Distância da rota:{" "}
+                                    {Math.ceil(order.deliveryDistanceInMeters).toLocaleString(
+                                        "pt-BR",
+                                    )}{" "}
+                                    m
                                 </p>
                             )}
                         </>
                     ) : (
                         <p className="text-sm text-muted-foreground">
-                            Endereço do restaurante indisponível para este pedido.
+                            Endereço de entrega indisponível para este pedido.
                         </p>
                     )}
                 </div>
+            )}
 
-                {order.fulfillmentType === "DELIVERY" && (
-                    <div className="space-y-1">
-                        <h3 className="font-medium">Endereço de entrega</h3>
+            {(storeLocation.success ||
+                (order.fulfillmentType === "DELIVERY" && deliveryAddress.success)) && (
+                <GeoapifyAttribution />
+            )}
+        </section>
+    );
+}
 
-                        {deliveryAddress.success ? (
-                            <>
-                                <p className="whitespace-pre-wrap wrap-break-word">
-                                    {deliveryAddress.data.formattedAddress}
-                                </p>
-
-                                {deliveryAddress.data.address.complement && (
-                                    <p className="whitespace-pre-wrap wrap-break-word">
-                                        Complemento: {deliveryAddress.data.address.complement}
-                                    </p>
-                                )}
-
-                                {order.deliveryDistanceInMeters !== null && (
-                                    <p className="text-sm text-muted-foreground">
-                                        Distância da rota:{" "}
-                                        {Math.ceil(order.deliveryDistanceInMeters).toLocaleString(
-                                            "pt-BR",
-                                        )}{" "}
-                                        m
-                                    </p>
-                                )}
-                            </>
-                        ) : (
-                            <p className="text-sm text-muted-foreground">
-                                Endereço de entrega indisponível para este pedido.
-                            </p>
-                        )}
-                    </div>
-                )}
-
-                {(storeLocation.success ||
-                    (order.fulfillmentType === "DELIVERY" && deliveryAddress.success)) && (
-                    <GeoapifyAttribution />
-                )}
-            </section>
-
+export function OrderSummary({ order }: { order: OrderDetails }) {
+    return (
+        <>
             <CartReview
                 cart={{
                     contextId: order.contextId,
@@ -111,7 +124,15 @@ export function OrderDetailsContent({ order }: { order: OrderDetails }) {
                     <span className="tabular-nums">{formatCurrency(order.totalInCents)}</span>
                 </div>
             </section>
+        </>
+    );
+}
 
+export function OrderDetailsContent({ order }: { order: OrderDetails }) {
+    return (
+        <>
+            <OrderAddresses order={order} />
+            <OrderSummary order={order} />
             <section className="space-y-3">
                 <h2 className="font-semibold">Histórico do pedido</h2>
 

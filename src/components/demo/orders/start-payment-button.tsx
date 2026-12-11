@@ -69,7 +69,7 @@ export function StartPaymentButton({ input }: Props) {
                 </p>
             )}
 
-            <Button type="button" disabled={isPending} onClick={handlePayment}>
+            <Button type="button" className="w-full" disabled={isPending} onClick={handlePayment}>
                 {isPending ? "Preparando pagamento..." : "Pagar com cartão de teste"}
             </Button>
         </div>
