@@ -44,6 +44,7 @@ export function DemoProfileForm({ contextId, userId, name, email }: Props) {
 
                     <Input
                         id="profile-name"
+                        defaultValue={name}
                         autoComplete="name"
                         maxLength={100}
                         aria-invalid={!!form.formState.errors.name}
