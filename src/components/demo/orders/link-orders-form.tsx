@@ -65,8 +65,8 @@ export function LinkOrdersForm({ contextId, userId, email, orders }: Props) {
     if (orders.length === 0) return null;
 
     return (
-        <section className="space-y-4 rounded-lg border p-4" aria-labelledby="link-orders-title">
-            <h2 id="link-orders-title" className="font-semibold">
+        <section className="section-card min-w-0 space-y-4" aria-labelledby="link-orders-title">
+            <h2 id="link-orders-title" className="text-xl font-semibold">
                 Pedidos feitos sem login
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -76,9 +76,13 @@ export function LinkOrdersForm({ contextId, userId, email, orders }: Props) {
             <fieldset disabled={isPending} className="space-y-3">
                 <legend className="sr-only">Selecione os pedidos para vincular</legend>
                 {orders.map((order) => (
-                    <label key={order.id} className="flex items-start gap-3">
+                    <label
+                        key={order.id}
+                        className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-muted"
+                    >
                         <input
                             type="checkbox"
+                            className="mt-0.5 size-4 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-ring"
                             checked={selected.includes(order.id)}
                             disabled={
                                 !selected.includes(order.id) &&
@@ -92,14 +96,20 @@ export function LinkOrdersForm({ contextId, userId, email, orders }: Props) {
                                 )
                             }
                         />
-                        <span className="break-all">
-                            Pedido {order.id} — {orderStatusLabels[order.status]} —{" "}
-                            {formatCurrency(order.totalInCents)}
+                        <span className="min-w-0 space-y-1">
+                            <span className="block font-medium">
+                                Pedido #{order.id.slice(0, 8)}
+                            </span>
+                            <span className="block text-sm text-muted-foreground">
+                                {orderStatusLabels[order.status]} ·{" "}
+                                {formatCurrency(order.totalInCents)}
+                            </span>
                         </span>
                     </label>
                 ))}
                 <Button
                     type="button"
+                    className="w-full"
                     disabled={selection.length === 0}
                     onClick={() => setOpen(true)}
                 >
@@ -115,7 +125,7 @@ export function LinkOrdersForm({ contextId, userId, email, orders }: Props) {
                 <DialogContent showCloseButton={!isPending}>
                     <DialogHeader>
                         <DialogTitle>Confirmar vinculação</DialogTitle>
-                        <DialogDescription>
+                        <DialogDescription className="wrap-break-word">
                             Vincular {selection.length} pedido(s) à conta {email}? Eles passarão a
                             fazer parte do histórico desta conta.
                         </DialogDescription>

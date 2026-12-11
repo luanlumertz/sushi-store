@@ -73,19 +73,21 @@ const Page = async () => {
                             </>
                         ) : (
                             <>
-                                <Link href="/demo/login" className="text-sm underline">
-                                    Entrar na conta
-                                </Link>
-
-                                <Link href="/demo/cadastro" className="text-sm underline">
-                                    Criar conta
-                                </Link>
+                                <Button asChild variant="outline">
+                                    <Link href="/demo/login">Entrar na conta</Link>
+                                </Button>
+                                <Button asChild variant="outline">
+                                    <Link href="/demo/cadastro">Criar conta</Link>
+                                </Button>
                             </>
                         )}
                     </section>
 
                     {customer && linkableOrders.length > 0 && (
-                        <p role="status" className="my-4 rounded-lg border p-4 text-sm">
+                        <p
+                            role="status"
+                            className="rounded-xl bg-info p-4 text-sm text-info-foreground"
+                        >
                             Você tem {linkableOrders.length} pedido(s) ativo(s) feitos sem login
                             nesta sessão.{" "}
                             <Link href="/demo/pedidos#link-orders-title" className="underline">
