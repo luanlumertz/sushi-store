@@ -7,12 +7,21 @@ import { RetryRefundButton } from "@/components/demo/admin/retry-refund-button";
 type Props = {
     requests: ComponentProps<typeof SharedCancellationRequestHistory>["requests"];
     refundRecoveryInput?: Omit<ResumeDemoRefundInput, "refundId">;
+    className?: string;
+    showRefundBadges?: boolean;
 };
 
-export function CancellationRequestHistory({ requests, refundRecoveryInput }: Props) {
+export function CancellationRequestHistory({
+    requests,
+    refundRecoveryInput,
+    className,
+    showRefundBadges,
+}: Props) {
     return (
         <SharedCancellationRequestHistory
             requests={requests}
+            className={className}
+            showRefundBadges={showRefundBadges}
             refundsTitle="Reembolsos de teste"
             renderRefundActions={
                 refundRecoveryInput

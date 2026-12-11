@@ -7,6 +7,7 @@ import { AdvanceOrderButton } from "@/components/admin/orders/advance-order-butt
 import { RejectCancellationRequestButton } from "@/components/demo/admin/reject-cancellation-request-button";
 import { ApproveCancellationRequestButton } from "@/components/demo/admin/approve-cancellation-request-button";
 import { CancellationRequestHistory } from "@/components/demo/orders/cancellation-request-history";
+import { formatCurrency } from "@/utils/format-currency";
 
 type Props = { params: Promise<{ orderId: string }> };
 
@@ -18,83 +19,68 @@ export default async function Page({ params }: Props) {
     const order = await getDemoAdminOrderById(orderId);
     if (!order) notFound();
 
-    const pendingCancellationRequest =
-        order.cancellationRequests.find((request) => request.status === "PENDING") ?? null;
-    const hasPendingCancellationRequest = pendingCancellationRequest !== null;
-    const nextStatus =
-        session.simulationMode === "MANUAL" && !hasPendingCancellationRequest
-            ? getNextOrderStatus(order)
-            : null;
+    const pendingRequest = order.cancellationRequests.find(
+        (request) => request.status === "PENDING",
+    );
+    const isManual = session.simulationMode === "MANUAL";
+    const nextStatus = isManual && !pendingRequest ? getNextOrderStatus(order) : null;
+    const input = {
+        contextId: order.contextId,
+        orderId: order.id,
+        expectedVersion: order.version,
+    };
+    const decisionInput = pendingRequest && { ...input, cancellationRequestId: pendingRequest.id };
+    const canRecoverRefund =
+        order.status === "CANCELLED" && order.paymentStatus === "REFUND_PENDING";
 
     return (
         <AdminOrderDetails
             mode="DEMO"
             order={order}
-            actions={
-                <>
-                    {pendingCancellationRequest && (
-                        <div className="space-y-3">
-                            <p role="status" className="text-sm text-muted-foreground">
-                                Solicitação de cancelamento pendente. O avanço do pedido está
-                                bloqueado até a decisão.
-                            </p>
-
-                            {session.simulationMode === "MANUAL" ? (
-                                <div className="flex flex-wrap gap-3">
+            advanceAction={
+                nextStatus && (
+                    <AdvanceOrderButton
+                        mode="DEMO"
+                        key={`${order.id}:${order.version}`}
+                        input={input}
+                        nextStatus={nextStatus}
+                    />
+                )
+            }
+            pendingCancellation={
+                decisionInput && (
+                    <div className="space-y-3">
+                        {isManual ? (
+                            <>
+                                <p className="text-sm text-muted-foreground">
+                                    Aprovar cancela o pedido e solicita o reembolso de teste de{" "}
+                                    {formatCurrency(order.totalInCents)}.
+                                </p>
+                                <div className="grid gap-3">
                                     <ApproveCancellationRequestButton
-                                        key={`approve:${pendingCancellationRequest.id}:${order.version}`}
-                                        input={{
-                                            contextId: order.contextId,
-                                            orderId: order.id,
-                                            cancellationRequestId: pendingCancellationRequest.id,
-                                            expectedVersion: order.version,
-                                        }}
+                                        key={`approve:${decisionInput.cancellationRequestId}:${order.version}`}
+                                        input={decisionInput}
                                     />
-
                                     <RejectCancellationRequestButton
-                                        key={`reject:${pendingCancellationRequest.id}:${order.version}`}
-                                        input={{
-                                            contextId: order.contextId,
-                                            orderId: order.id,
-                                            cancellationRequestId: pendingCancellationRequest.id,
-                                            expectedVersion: order.version,
-                                        }}
+                                        key={`reject:${decisionInput.cancellationRequestId}:${order.version}`}
+                                        input={decisionInput}
                                     />
                                 </div>
-                            ) : (
-                                <p className="text-sm text-muted-foreground">
-                                    Pause a simulação para decidir o cancelamento manualmente.
-                                </p>
-                            )}
-                        </div>
-                    )}
-
-                    {nextStatus && (
-                        <AdvanceOrderButton
-                            mode="DEMO"
-                            key={`${order.id}:${order.version}`}
-                            input={{
-                                contextId: order.contextId,
-                                orderId: order.id,
-                                expectedVersion: order.version,
-                            }}
-                            nextStatus={nextStatus}
-                        />
-                    )}
-                </>
+                            </>
+                        ) : (
+                            <p className="text-sm text-muted-foreground">
+                                Pause a simulação para decidir o cancelamento manualmente.
+                            </p>
+                        )}
+                    </div>
+                )
             }
             cancellationHistory={
                 <CancellationRequestHistory
+                    className="section-card"
+                    showRefundBadges
                     requests={order.cancellationRequests}
-                    refundRecoveryInput={
-                        order.status === "CANCELLED" && order.paymentStatus === "REFUND_PENDING"
-                            ? {
-                                  contextId: order.contextId,
-                                  orderId: order.id,
-                                  expectedVersion: order.version,
-                              }
-                            : undefined
-                    }
+                    refundRecoveryInput={canRecoverRefund ? input : undefined}
                 />
             }
         />

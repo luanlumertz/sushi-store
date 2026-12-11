@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import type { OrderCancellationRequest, Refund } from "@/generated/prisma/client";
 import { cancellationRequestStatusLabels, refundStatusLabels } from "@/data/order-status-labels";
 import { formatCurrency } from "@/utils/format-currency";
+import { RefundStatusBadge } from "@/components/orders/refund-status-badge";
+import { cn } from "@/utils/cn";
 
 type RefundEntry = Pick<
     Refund,
@@ -20,19 +22,23 @@ type Props = {
     requests: CancellationRequestEntry[];
     refundsTitle?: string;
     renderRefundActions?: (request: CancellationRequestEntry, refund: RefundEntry) => ReactNode;
+    className?: string;
+    showRefundBadges?: boolean;
 };
 
 export function CancellationRequestHistory({
     requests,
     refundsTitle = "Reembolsos",
     renderRefundActions,
+    className,
+    showRefundBadges = false,
 }: Props) {
     if (requests.length === 0) {
         return null;
     }
 
     return (
-        <section className="space-y-3">
+        <section className={cn("space-y-3", className)}>
             <h2 className="font-semibold">Solicitações de cancelamento</h2>
 
             <ol className="space-y-3">
@@ -63,10 +69,19 @@ export function CancellationRequestHistory({
                                 <ol className="space-y-3">
                                     {request.refunds.map((refund) => (
                                         <li key={refund.id} className="space-y-1">
-                                            <p>
-                                                Tentativa {refund.attemptNumber} —{" "}
-                                                {refundStatusLabels[refund.status]}
-                                            </p>
+                                            {showRefundBadges ? (
+                                                <>
+                                                    <p className="text-sm font-medium">
+                                                        Tentativa {refund.attemptNumber}
+                                                    </p>
+                                                    <RefundStatusBadge status={refund.status} />
+                                                </>
+                                            ) : (
+                                                <p>
+                                                    Tentativa {refund.attemptNumber} —{" "}
+                                                    {refundStatusLabels[refund.status]}
+                                                </p>
+                                            )}
 
                                             <p>{formatCurrency(refund.amountInCents)}</p>
 

@@ -37,7 +37,13 @@ export function RefundActionButton({ input, operation }: Props) {
     }
 
     return (
-        <Button type="button" variant="outline" disabled={isPending} onClick={handleAction}>
+        <Button
+            type="button"
+            variant="outline"
+            className="h-auto min-h-11.5 whitespace-normal"
+            disabled={isPending}
+            onClick={handleAction}
+        >
             {isPending
                 ? "Processando..."
                 : operation === "resume"
