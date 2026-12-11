@@ -8,7 +8,8 @@ export function useFormChanges<Values extends FieldValues>(
     schema: ZodType<Values>,
 ) {
     const values = useWatch({ control: form.control });
-    const saved = schema.safeParse(form.formState.defaultValues);
+    const { defaultValues, isDirty } = form.formState;
+    const saved = schema.safeParse(defaultValues);
     const current = schema.safeParse(values);
 
     // Compara os valores normalizados, como centavos e textos sem espaços nas pontas.
@@ -16,5 +17,5 @@ export function useFormChanges<Values extends FieldValues>(
         return JSON.stringify(saved.data) !== JSON.stringify(current.data);
     }
 
-    return form.formState.isDirty;
+    return isDirty;
 }

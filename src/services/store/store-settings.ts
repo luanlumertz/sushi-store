@@ -7,7 +7,12 @@ import type { Prisma } from "@/generated/prisma/client";
 import { STORE_CONTEXT_ID } from "@/data/store-context";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { requireStoreAdmin } from "@/lib/auth/store-admin-session";
-import { storeSettingsInputSchema } from "@/schemas/store-settings";
+import {
+    deliverySettingsInputSchema,
+    storeSettingsInputSchema,
+    type DeliverySettingsInput,
+    type StoreSettingsInput,
+} from "@/schemas/store-settings";
 import { resolveAddressLocation } from "@/services/delivery/geocoding";
 
 type SettingsWriteScope =
@@ -77,8 +82,10 @@ async function readSettings(scope: SettingsReadScope) {
 
 export type StoreSettingsSnapshot = Awaited<ReturnType<typeof readSettings>>;
 
-async function saveSettings(scope: SettingsWriteScope, input: unknown): Promise<void> {
-    const data = storeSettingsInputSchema.parse(input);
+async function saveSettings(
+    scope: SettingsWriteScope,
+    data: StoreSettingsInput | DeliverySettingsInput,
+): Promise<void> {
     const { prisma } = await import("@/lib/prisma");
 
     await prisma.dataContext.update({
@@ -124,7 +131,14 @@ export async function getStoreAdminSettings() {
 }
 
 export async function updateStoreSettings(input: unknown): Promise<void> {
-    return saveSettings(await getStoreAdminSettingsScope(), input);
+    return saveSettings(await getStoreAdminSettingsScope(), storeSettingsInputSchema.parse(input));
+}
+
+export async function updateStoreDeliverySettings(input: unknown): Promise<void> {
+    return saveSettings(
+        await getStoreAdminSettingsScope(),
+        deliverySettingsInputSchema.parse(input),
+    );
 }
 
 export async function updateStoreLocation(input: unknown): Promise<void> {
@@ -139,7 +153,20 @@ export async function updateDemoStoreSettings(
     expectedContextId: string,
     input: unknown,
 ): Promise<void> {
-    return saveSettings(await getDemoSettingsScope(z.uuid().parse(expectedContextId)), input);
+    return saveSettings(
+        await getDemoSettingsScope(z.uuid().parse(expectedContextId)),
+        storeSettingsInputSchema.parse(input),
+    );
+}
+
+export async function updateDemoStoreDeliverySettings(
+    expectedContextId: string,
+    input: unknown,
+): Promise<void> {
+    return saveSettings(
+        await getDemoSettingsScope(z.uuid().parse(expectedContextId)),
+        deliverySettingsInputSchema.parse(input),
+    );
 }
 
 export async function updateDemoStoreLocation(
