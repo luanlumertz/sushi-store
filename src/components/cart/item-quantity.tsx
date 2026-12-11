@@ -8,7 +8,7 @@ type Props = {
 };
 
 export const CartItemQuantity = ({ cartItem }: Props) => {
-    const { upsertCartItem } = useCartStore((state) => state);
+    const upsertCartItem = useCartStore((state) => state.upsertCartItem);
 
     const handlePlusButton = () => {
         upsertCartItem(cartItem.product, 1);
@@ -21,25 +21,29 @@ export const CartItemQuantity = ({ cartItem }: Props) => {
     return (
         <div className="flex items-center gap-2">
             <Button
-                onClick={handlePlusButton}
-                variant={"outline"}
-                size={"icon"}
-                aria-label={`Aumentar quantidade de ${cartItem.product.name}`}
-                className="size-5"
-            >
-                <PlusIcon className="size-5" />
-            </Button>
-
-            <div className="text-xs">{cartItem.quantity}</div>
-
-            <Button
+                type="button"
                 onClick={handleMinusButton}
                 variant={"outline"}
                 size={"icon"}
                 aria-label={`Diminuir quantidade de ${cartItem.product.name}`}
-                className="size-5"
+                className="size-10"
             >
-                <MinusIcon className="size-5" />
+                <MinusIcon aria-hidden="true" />
+            </Button>
+
+            <span className="min-w-5 text-center font-medium tabular-nums">
+                {cartItem.quantity}
+            </span>
+
+            <Button
+                type="button"
+                onClick={handlePlusButton}
+                variant={"outline"}
+                size={"icon"}
+                aria-label={`Aumentar quantidade de ${cartItem.product.name}`}
+                className="size-10"
+            >
+                <PlusIcon aria-hidden="true" />
             </Button>
         </div>
     );

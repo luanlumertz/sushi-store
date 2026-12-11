@@ -3,11 +3,11 @@ import {
     Sheet,
     SheetContent,
     SheetDescription,
+    SheetFooter,
     SheetHeader,
     SheetTitle,
     SheetTrigger,
 } from "@/components/ui/sheet";
-import { Separator } from "@/components/ui/separator";
 import { useCartStore } from "@/components/providers/context-stores-provider";
 import { CartItem } from "@/components/cart/item";
 import type { ReactNode } from "react";
@@ -41,45 +41,49 @@ export const CartSidebar = ({ cartAction }: Props) => {
                     </span>
                 </Button>
             </SheetTrigger>
-            <SheetContent className="overflow-y-auto">
-                <SheetHeader className="pb-0">
-                    <SheetTitle>Carrinho</SheetTitle>
-                    <SheetDescription className="sr-only">
-                        &quot;Este é o seu carrinho de compras, onde você pode revisar os itens
-                        antes de finalizar a compra.&quot;
-                    </SheetDescription>
+            <SheetContent className="gap-0 overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-[440px]">
+                <SheetHeader className="gap-2 border-b p-5 pr-12 md:p-7 md:pr-12">
+                    <SheetTitle className="text-xl font-semibold">Seu carrinho</SheetTitle>
+                    <SheetDescription>Confira os itens e ajuste as quantidades.</SheetDescription>
                 </SheetHeader>
 
-                <div className="px-4">
-                    <div className="flex flex-col gap-4 mb-3">
-                        {cart.map((item) => (
-                            <CartItem key={item.product.id} item={item} />
-                        ))}
-                    </div>
-
-                    <Separator className="my-4" />
-
-                    <div className="flex justify-between items-center text-xs">
-                        <div>Subtotal</div>
-                        <div>{formatCurrency(subtotalInCents)}</div>
-                    </div>
-
-                    <Separator className="my-4" />
-
-                    <div className="text-center">
-                        {cartAction ?? (
-                            <div className="space-y-3">
-                                <Button type="button" disabled>
-                                    Finalizar compra
-                                </Button>
-                                <p className="text-sm text-muted-foreground">
-                                    Compras reais estão desabilitadas neste projeto. Use a Demo para
-                                    experimentar o checkout.
-                                </p>
-                            </div>
-                        )}
-                    </div>
+                <div className="p-5 md:p-7">
+                    {cart.length === 0 ? (
+                        <div className="section-card space-y-2">
+                            <p className="font-semibold">Seu carrinho está vazio</p>
+                            <p className="text-muted-foreground">
+                                Adicione produtos do cardápio para começar.
+                            </p>
+                        </div>
+                    ) : (
+                        <ul aria-label="Itens do carrinho" className="space-y-4">
+                            {cart.map((item) => (
+                                <CartItem key={item.product.id} item={item} />
+                            ))}
+                        </ul>
+                    )}
                 </div>
+
+                <SheetFooter className="gap-4 border-t bg-card p-5 md:p-7">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span>Subtotal</span>
+                        <strong className="text-xl tabular-nums">
+                            {formatCurrency(subtotalInCents)}
+                        </strong>
+                    </div>
+
+                    {cartAction ?? (
+                        <div className="space-y-3">
+                            <Button type="button" className="w-full" disabled>
+                                Finalizar compra
+                            </Button>
+                            <p className="rounded-lg bg-info p-3 text-xs text-info-foreground">
+                                Compras reais estão desabilitadas. Use a Demo para experimentar o
+                                checkout.
+                            </p>
+                        </div>
+                    )}
+                </SheetFooter>
             </SheetContent>
         </Sheet>
     );
