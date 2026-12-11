@@ -14,9 +14,10 @@ type Props = {
     contextId: string;
     userId: string;
     name: string;
+    email: string;
 };
 
-export function DemoProfileForm({ contextId, userId, name }: Props) {
+export function DemoProfileForm({ contextId, userId, name, email }: Props) {
     const form = useForm<UpdateCustomerProfileInput>({
         resolver: zodResolver(updateCustomerProfileInputSchema),
         defaultValues: { name },
@@ -39,7 +40,7 @@ export function DemoProfileForm({ contextId, userId, name }: Props) {
         <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
             <fieldset disabled={form.formState.isSubmitting} className="space-y-4">
                 <Field data-invalid={!!form.formState.errors.name}>
-                    <FieldLabel htmlFor="profile-name">Nome</FieldLabel>
+                    <FieldLabel htmlFor="profile-name">Nome completo</FieldLabel>
 
                     <Input
                         id="profile-name"
@@ -57,8 +58,20 @@ export function DemoProfileForm({ contextId, userId, name }: Props) {
                     </FieldError>
                 </Field>
 
-                <Button type="submit" disabled={!hasChanges}>
-                    {form.formState.isSubmitting ? "Salvando..." : "Salvar nome"}
+                <Field>
+                    <FieldLabel htmlFor="profile-email">E-mail</FieldLabel>
+                    <Input
+                        id="profile-email"
+                        type="email"
+                        autoComplete="email"
+                        value={email}
+                        readOnly
+                        className="text-muted-foreground"
+                    />
+                </Field>
+
+                <Button type="submit" className="w-full" disabled={!hasChanges}>
+                    {form.formState.isSubmitting ? "Salvando..." : "Salvar alterações"}
                 </Button>
             </fieldset>
         </form>

@@ -2,25 +2,29 @@ import { Check } from "lucide-react";
 import { orderStatusLabels } from "@/data/order-status-labels";
 import { getNextOrderStatus } from "@/rules/order-transitions";
 import type { OrderDetails } from "@/services/orders/order-select";
+import type { OrderStatus } from "@/generated/prisma/client";
 import { cn } from "@/utils/cn";
 import { formatDateTime } from "@/utils/format-date-time";
+
+type Step = { key: string; status: OrderStatus; date: Date | null };
 
 export function OrderProgress({ order }: { order: OrderDetails }) {
     const steps = order.statusHistory
         .filter((entry) => entry.fromStatus !== entry.toStatus)
-        .map((entry) => ({
+        .map<Step>((entry) => ({
+            key: `history:${entry.orderVersion}`,
             status: entry.toStatus,
-            date: entry.createdAt as Date | null,
+            date: entry.createdAt,
         }));
 
     if (steps.at(-1)?.status !== order.status) {
-        steps.push({ status: order.status, date: null });
+        steps.push({ key: `current:${order.status}`, status: order.status, date: null });
     }
     const currentIndex = steps.length - 1;
 
     let nextStatus = getNextOrderStatus(order);
     while (nextStatus) {
-        steps.push({ status: nextStatus, date: null });
+        steps.push({ key: `next:${nextStatus}`, status: nextStatus, date: null });
         nextStatus = getNextOrderStatus({ ...order, status: nextStatus });
     }
 
@@ -35,7 +39,7 @@ export function OrderProgress({ order }: { order: OrderDetails }) {
                     const completed = index < currentIndex;
                     return (
                         <li
-                            key={index}
+                            key={step.key}
                             aria-current={current ? "step" : undefined}
                             className="flex items-start gap-3"
                         >

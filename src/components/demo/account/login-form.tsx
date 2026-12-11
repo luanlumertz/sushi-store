@@ -8,6 +8,7 @@ import { loginDemoCustomerAction } from "@/app/actions/demo/auth";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { DemoPasswordInput } from "@/components/demo/account/password-input";
 import { loginInputSchema, type LoginInput } from "@/schemas/auth";
 
 type Props = {
@@ -64,12 +65,13 @@ export function DemoLoginForm({ contextId }: Props) {
                 {fields.map((field) => {
                     const id = `login-${field.name}`;
                     const error = form.formState.errors[field.name];
+                    const Control = field.type === "password" ? DemoPasswordInput : Input;
 
                     return (
                         <Field key={field.name} data-invalid={!!error}>
                             <FieldLabel htmlFor={id}>{field.label}</FieldLabel>
 
-                            <Input
+                            <Control
                                 id={id}
                                 type={field.type}
                                 autoComplete={field.autoComplete}
@@ -83,7 +85,7 @@ export function DemoLoginForm({ contextId }: Props) {
                     );
                 })}
 
-                <Button type="submit">
+                <Button type="submit" className="w-full">
                     {form.formState.isSubmitting ? "Entrando..." : "Entrar"}
                 </Button>
             </fieldset>

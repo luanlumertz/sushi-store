@@ -95,7 +95,11 @@ export default async function Page({ params }: Props) {
                 <div className="grid items-start gap-6 lg:grid-cols-[2fr_1fr]">
                     <div className="min-w-0 space-y-5">
                         <div className="section-card space-y-5">
-                            <OrderStatusBadge status={order.status} />
+                            {paymentNeedsRetry ? (
+                                <OrderPaymentBadge order={order} />
+                            ) : (
+                                <OrderStatusBadge status={order.status} />
+                            )}
                             {canPayOrCancel && (
                                 <section className="space-y-4">
                                     <h2 className="text-xl font-semibold">
@@ -128,6 +132,14 @@ export default async function Page({ params }: Props) {
                                         O reembolso foi registrado pelo Stripe no cartão de teste.
                                     </p>
                                 </section>
+                            )}
+                            {order.paymentStatus === "REFUND_PENDING" && (
+                                <p
+                                    role="status"
+                                    className="rounded-lg bg-warning p-4 text-warning-foreground"
+                                >
+                                    O reembolso de teste aguarda confirmação do Stripe.
+                                </p>
                             )}
                             {hasPendingCancellationRequest && (
                                 <p
