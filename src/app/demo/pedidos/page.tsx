@@ -147,10 +147,10 @@ export default async function Page() {
                             <aside className="section-card space-y-4">
                                 <h2 className="text-xl font-semibold">Fez um pedido sem entrar?</h2>
                                 <p className="text-muted-foreground">
-                                    Veja os pedidos ativos disponíveis nesta sessão da Demo.
+                                    Seus pedidos ativos aparecem na página inicial desta sessão.
                                 </p>
                                 <Button asChild className="w-full">
-                                    <Link href="/demo#pedidos-ativos">Ver pedidos ativos</Link>
+                                    <Link href="/demo#pedidos-ativos">Voltar para a Demo</Link>
                                 </Button>
                             </aside>
                         )

@@ -17,21 +17,20 @@ type Props = {
     children: ReactNode;
 };
 
+type ActiveDemo = { contextId: string; customerName: string | null };
+
 type RegistryContext = {
     registry: Registry;
-    activeDemoContextId: string | null;
-    setActiveDemoContextId: Dispatch<SetStateAction<string | null>>;
+    activeDemo: ActiveDemo | null;
+    setActiveDemo: Dispatch<SetStateAction<ActiveDemo | null>>;
 };
 
 const context = createContext<RegistryContext | null>(null);
 
 export function ContextStoreRegistryProvider({ children }: Props) {
     const [registry] = useState(createContextStoreRegistry);
-    const [activeDemoContextId, setActiveDemoContextId] = useState<string | null>(null);
-    const value = useMemo(
-        () => ({ registry, activeDemoContextId, setActiveDemoContextId }),
-        [registry, activeDemoContextId],
-    );
+    const [activeDemo, setActiveDemo] = useState<ActiveDemo | null>(null);
+    const value = useMemo(() => ({ registry, activeDemo, setActiveDemo }), [registry, activeDemo]);
 
     return <context.Provider value={value}>{children}</context.Provider>;
 }
@@ -53,6 +52,6 @@ export function useContextStoreRegistry(): Registry {
 }
 
 export function useActiveDemoContext() {
-    const { activeDemoContextId, setActiveDemoContextId } = useRegistryContext();
-    return { contextId: activeDemoContextId, setContextId: setActiveDemoContextId };
+    const { activeDemo, setActiveDemo } = useRegistryContext();
+    return { activeDemo, setActiveDemo };
 }

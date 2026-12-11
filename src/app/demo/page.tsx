@@ -11,8 +11,6 @@ import { RestoreDemoButton } from "@/components/demo/session/restore-demo-button
 import Link from "next/link";
 import { getDemoStoreSettings } from "@/services/store/store-settings";
 import { auth } from "@/auth";
-import { logoutDemoCustomerAction } from "@/app/actions/demo/auth";
-import { Button } from "@/components/ui/button";
 import { getLinkableDemoOrders } from "@/services/orders/order-linking";
 import { RestaurantInformation } from "@/components/restaurant-information";
 import { DemoActiveOrders } from "@/components/demo/orders/active-orders";
@@ -54,34 +52,6 @@ const Page = async () => {
                     </div>
 
                     <RestaurantInformation settings={settings} />
-
-                    <section
-                        aria-label="Conta do cliente"
-                        className="my-4 flex flex-wrap items-center gap-4"
-                    >
-                        {customer ? (
-                            <>
-                                <p>Olá, {customer.name ?? "cliente"}.</p>
-
-                                <form
-                                    action={logoutDemoCustomerAction.bind(null, session.contextId)}
-                                >
-                                    <Button type="submit" variant="outline">
-                                        Sair da conta
-                                    </Button>
-                                </form>
-                            </>
-                        ) : (
-                            <>
-                                <Button asChild variant="outline">
-                                    <Link href="/demo/login">Entrar na conta</Link>
-                                </Button>
-                                <Button asChild variant="outline">
-                                    <Link href="/demo/cadastro">Criar conta</Link>
-                                </Button>
-                            </>
-                        )}
-                    </section>
 
                     {customer && linkableOrders.length > 0 && (
                         <p
