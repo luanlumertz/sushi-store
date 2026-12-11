@@ -1,6 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { BackLink } from "@/components/layout/back-navigation";
 import { ContextStoresProvider } from "@/components/providers/context-stores-provider";
 import { Footer } from "@/components/layout/footer";
 import { AddToCartForm } from "@/components/products/add-to-cart-form";
@@ -17,13 +16,7 @@ export function ProductDetailsPage({ mode, product }: Props) {
             <ContextStoresProvider contextKey={isDemo ? `DEMO:${product.contextId}` : "STORE"}>
                 <main className="site-container space-y-6 py-5 md:py-12">
                     <div>
-                        <Link
-                            href={isDemo ? "/demo" : "/"}
-                            className="inline-flex origin-left items-center gap-2 rounded-sm text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline motion-safe:transition-transform motion-safe:hover:scale-[1.03]"
-                        >
-                            <ArrowLeft className="size-4" aria-hidden="true" />
-                            Voltar ao cardápio
-                        </Link>
+                        <BackLink href={isDemo ? "/demo" : "/"}>Voltar ao cardápio</BackLink>
                     </div>
                     <div className="grid gap-6 sm:grid-cols-2">
                         <div className="self-start overflow-hidden rounded-xl border bg-card">

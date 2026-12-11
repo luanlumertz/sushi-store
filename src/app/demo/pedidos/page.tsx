@@ -9,6 +9,7 @@ import { OrdersListRefresh } from "@/components/orders/orders-list-refresh";
 import { DemoOrderCard, isActiveCustomerOrder } from "@/components/demo/orders/order-card";
 import { CustomerPhoto } from "@/components/demo/customer-photo";
 import { Footer } from "@/components/layout/footer";
+import { BackLink } from "@/components/layout/back-navigation";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/utils/cn";
 
@@ -149,9 +150,7 @@ export default async function Page() {
                                 <p className="text-muted-foreground">
                                     Seus pedidos ativos aparecem na página inicial desta sessão.
                                 </p>
-                                <Button asChild className="w-full">
-                                    <Link href="/demo#pedidos-ativos">Voltar para a Demo</Link>
-                                </Button>
+                                <BackLink href="/demo#pedidos-ativos">Voltar para a Demo</BackLink>
                             </aside>
                         )
                     )}

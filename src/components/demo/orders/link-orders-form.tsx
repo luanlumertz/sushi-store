@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { linkDemoOrdersAction } from "@/app/actions/demo/order";
 import { Button } from "@/components/ui/button";
+import { BackButton } from "@/components/layout/back-navigation";
 import {
     Dialog,
     DialogContent,
@@ -130,15 +131,10 @@ export function LinkOrdersForm({ contextId, userId, email, orders }: Props) {
                             fazer parte do histórico desta conta.
                         </DialogDescription>
                     </DialogHeader>
-                    <DialogFooter>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            disabled={isPending}
-                            onClick={() => setOpen(false)}
-                        >
-                            Voltar
-                        </Button>
+                    <DialogFooter className="sm:items-center">
+                        <BackButton disabled={isPending} onClick={() => setOpen(false)}>
+                            Voltar à seleção
+                        </BackButton>
                         <Button
                             type="button"
                             disabled={isPending || selection.length === 0}

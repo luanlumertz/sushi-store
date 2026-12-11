@@ -50,7 +50,7 @@ export default async function Page() {
                             <form
                                 action={logoutDemoCustomerAction.bind(null, demoSession.contextId)}
                             >
-                                <Button type="submit" variant="outline" className="w-full">
+                                <Button type="submit" variant="destructive" className="w-full">
                                     Sair da conta
                                 </Button>
                             </form>

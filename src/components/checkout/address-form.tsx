@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { BackButton } from "@/components/layout/back-navigation";
 import { addressSchema, type Address } from "@/schemas/address";
 
 type Props = {
@@ -40,10 +41,8 @@ export const CheckoutAddressForm = ({ onBack, onContinue }: Props) => {
                 <AddressFields form={form} idPrefix="checkout" />
             </div>
 
-            <div className="flex flex-wrap gap-3">
-                <Button type="button" variant="outline" onClick={onBack}>
-                    Voltar
-                </Button>
+            <div className="flex flex-wrap items-center gap-3">
+                <BackButton onClick={onBack}>Voltar aos dados</BackButton>
 
                 <Button type="submit" className="flex-1">
                     Revisar pedido
