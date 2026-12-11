@@ -36,18 +36,17 @@ export const CheckoutAddressForm = ({ onBack, onContinue }: Props) => {
 
     return (
         <form onSubmit={form.handleSubmit(onSubmit)} className="section-card min-w-0 space-y-4">
-            <h2 className="text-xl font-semibold">Endereço de entrega</h2>
+            <header className="space-y-2">
+                <BackButton onClick={onBack}>Voltar aos dados</BackButton>
+                <h2 className="text-xl font-semibold">Endereço de entrega</h2>
+            </header>
             <div className="grid gap-4 sm:grid-cols-2 [&_select]:h-[46px] [&_select]:rounded-lg [&_select]:border-input [&_select]:bg-card [&_select]:px-3.5 [&_select]:focus-visible:outline-2 [&_select]:focus-visible:outline-ring">
                 <AddressFields form={form} idPrefix="checkout" />
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-                <BackButton onClick={onBack}>Voltar aos dados</BackButton>
-
-                <Button type="submit" className="flex-1">
-                    Revisar pedido
-                </Button>
-            </div>
+            <Button type="submit" className="w-full">
+                Revisar pedido
+            </Button>
         </form>
     );
 };

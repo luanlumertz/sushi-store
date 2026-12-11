@@ -36,7 +36,9 @@ export function OrderProgress({ order }: { order: OrderDetails }) {
             <ol className="space-y-4">
                 {steps.map((step, index) => {
                     const current = index === currentIndex;
-                    const completed = index < currentIndex;
+                    const completed =
+                        index < currentIndex ||
+                        (current && (step.status === "DELIVERED" || step.status === "PICKED_UP"));
                     return (
                         <li
                             key={step.key}
@@ -47,7 +49,7 @@ export function OrderProgress({ order }: { order: OrderDetails }) {
                                 aria-hidden="true"
                                 className={cn(
                                     "grid size-9 shrink-0 place-items-center rounded-full bg-muted font-medium",
-                                    current && "bg-info text-info-foreground",
+                                    current && !completed && "bg-info text-info-foreground",
                                     completed && "bg-success text-success-foreground",
                                 )}
                             >

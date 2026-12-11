@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/layout/footer";
-import { BackLink } from "@/components/layout/back-navigation";
+import { OrderBackButton } from "@/components/demo/orders/order-back-button";
 import { OrderAddresses, OrderSummary } from "@/components/orders/order-details-content";
 import { OrderProgress } from "@/components/demo/orders/order-progress";
 import { OrderPaymentBadge, OrderStatusBadge } from "@/components/orders/order-status-badge";
@@ -63,7 +63,7 @@ export default async function Page({ params }: Props) {
         <>
             <main className="site-container space-y-6 py-5 md:py-12">
                 <header className="space-y-2">
-                    <BackLink href="/demo">Voltar ao cardápio</BackLink>
+                    <OrderBackButton />
                     <h1 className="page-title">{title}</h1>
                     <p className="text-muted-foreground">
                         {isPickup ? "Retirada no estabelecimento" : "Entrega"} ·{" "}

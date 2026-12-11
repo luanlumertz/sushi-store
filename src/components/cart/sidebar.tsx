@@ -12,6 +12,7 @@ import { useCartStore } from "@/components/providers/context-stores-provider";
 import { CartItem } from "@/components/cart/item";
 import type { ReactNode } from "react";
 import { formatCurrency } from "@/utils/format-currency";
+import { cn } from "@/utils/cn";
 import { ShoppingCart } from "lucide-react";
 
 type Props = {
@@ -54,7 +55,7 @@ export const CartSidebar = ({ cartAction }: Props) => {
                     <SheetDescription>Confira os itens e ajuste as quantidades.</SheetDescription>
                 </SheetHeader>
 
-                <div className="p-5 md:p-7">
+                <div className={cn("p-5 md:p-7", cart.length > 0 && "pt-2 md:pt-3")}>
                     {cart.length === 0 ? (
                         <div className="section-card space-y-2">
                             <p className="font-semibold">Seu carrinho está vazio</p>
