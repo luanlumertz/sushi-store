@@ -8,9 +8,10 @@ import { Button } from "@/components/ui/button";
 
 type Props = {
     contextId: string;
+    label?: string;
 };
 
-export function RestoreDemoButton({ contextId }: Props) {
+export function RestoreDemoButton({ contextId, label = "Restaurar" }: Props) {
     const [isPending, startTransition] = useTransition();
 
     const registry = useContextStoreRegistry();
@@ -31,7 +32,7 @@ export function RestoreDemoButton({ contextId }: Props) {
 
     return (
         <Button type="button" disabled={isPending} onClick={handleRestore}>
-            {isPending ? "Restaurando..." : "Restaurar"}
+            {isPending ? "Restaurando..." : label}
         </Button>
     );
 }

@@ -53,8 +53,14 @@ export function AdvanceOrderButton({ mode, input, nextStatus }: Props) {
     }
 
     return (
-        <Button type="button" disabled={isPending} onClick={handleAdvance}>
-            {isPending ? "Atualizando..." : `Avançar para: ${orderStatusLabels[nextStatus]}`}
-        </Button>
+        <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">Próximo status</p>
+            <p className="rounded-lg border bg-background px-3 py-2.5 text-sm font-medium">
+                {orderStatusLabels[nextStatus]}
+            </p>
+            <Button type="button" className="w-full" disabled={isPending} onClick={handleAdvance}>
+                {isPending ? "Atualizando..." : "Confirmar avanço"}
+            </Button>
+        </div>
     );
 }

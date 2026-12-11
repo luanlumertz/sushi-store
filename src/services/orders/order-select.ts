@@ -2,6 +2,16 @@ import "server-only";
 
 import type { Prisma } from "@/generated/prisma/client";
 
+export const adminOrderSummarySelect = {
+    id: true,
+    customerName: true,
+    fulfillmentType: true,
+    status: true,
+    paymentStatus: true,
+    totalInCents: true,
+    createdAt: true,
+} satisfies Prisma.OrderSelect;
+
 export const orderDetailsSelect = {
     id: true,
     contextId: true,

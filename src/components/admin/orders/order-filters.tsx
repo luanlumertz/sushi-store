@@ -1,5 +1,6 @@
 import Form from "next/form";
 import Link from "next/link";
+import { AdminFilterSelect } from "@/components/admin/admin-filter-select";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -10,27 +11,15 @@ type Props = { filters: AdminOrderFilters; basePath: string };
 
 export function OrderFilters({ filters, basePath }: Props) {
     return (
-        <Form
-            action={basePath}
-            scroll={false}
-            className="grid gap-4 rounded-lg border p-4 md:grid-cols-3"
-        >
-            <Field>
-                <FieldLabel htmlFor="order-filter-status">Status do pedido</FieldLabel>
-                <select
-                    id="order-filter-status"
-                    name="status"
-                    defaultValue={filters.status ?? ""}
-                    className="h-9 w-full rounded-md border bg-background px-3 text-sm"
-                >
-                    <option value="">Todos os status</option>
-                    {Object.entries(orderStatusLabels).map(([status, label]) => (
-                        <option key={status} value={status}>
-                            {label}
-                        </option>
-                    ))}
-                </select>
-            </Field>
+        <Form action={basePath} scroll={false} className="grid gap-4 sm:grid-cols-3">
+            <AdminFilterSelect
+                id="order-filter-status"
+                name="status"
+                label="Status do pedido"
+                value={filters.status}
+                allLabel="Todos os status"
+                options={Object.entries(orderStatusLabels)}
+            />
 
             <Field>
                 <FieldLabel htmlFor="order-filter-from">Data inicial</FieldLabel>
@@ -56,16 +45,15 @@ export function OrderFilters({ filters, basePath }: Props) {
                 />
             </Field>
 
-            <p className="text-sm text-muted-foreground md:col-span-3">
-                Período pela data de criação do pedido, no horário de Brasília. O dia final está
-                incluído.
+            <p className="text-xs text-muted-foreground sm:col-span-3">
+                Período pela data de criação do pedido, incluindo o dia final.
             </p>
 
-            <div className="flex items-center gap-3 md:col-span-3">
+            <div className="flex flex-wrap items-center gap-3 sm:col-span-3">
                 <Button type="submit">Filtrar</Button>
-                <Link href={basePath} className="text-sm underline">
-                    Limpar filtros
-                </Link>
+                <Button asChild variant="outline">
+                    <Link href={basePath}>Limpar filtros</Link>
+                </Button>
             </div>
         </Form>
     );

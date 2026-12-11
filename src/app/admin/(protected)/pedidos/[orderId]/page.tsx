@@ -22,13 +22,16 @@ export default async function Page({ params }: Props) {
         <AdminOrderDetails
             mode="STORE"
             order={order}
-            actions={
-                hasPendingCancellationRequest ? (
+            pendingCancellation={
+                hasPendingCancellationRequest && (
                     <p role="status" className="text-sm text-muted-foreground">
-                        Solicitação de cancelamento pendente. O avanço do pedido está bloqueado até
-                        a decisão.
+                        A solicitação continua em análise. Consulte o histórico abaixo para
+                        acompanhar a decisão e o reembolso.
                     </p>
-                ) : nextStatus ? (
+                )
+            }
+            advanceAction={
+                nextStatus && (
                     <AdvanceOrderButton
                         key={`${order.id}:${order.version}`}
                         mode="STORE"
@@ -39,7 +42,7 @@ export default async function Page({ params }: Props) {
                         }}
                         nextStatus={nextStatus}
                     />
-                ) : null
+                )
             }
         />
     );

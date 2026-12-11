@@ -128,31 +128,31 @@ export function OrderSummary({ order }: { order: OrderDetails }) {
     );
 }
 
-export function OrderDetailsContent({ order }: { order: OrderDetails }) {
+export function OrderStatusHistory({
+    order,
+    className,
+}: {
+    order: OrderDetails;
+    className?: string;
+}) {
     return (
-        <>
-            <OrderAddresses order={order} />
-            <OrderSummary order={order} />
-            <section className="space-y-3">
-                <h2 className="font-semibold">Histórico do pedido</h2>
+        <section className={cn("space-y-4", className)}>
+            <h2 className="text-lg font-semibold">Histórico do pedido</h2>
 
-                <ol className="space-y-3">
-                    {order.statusHistory.map((entry) => (
-                        <li key={entry.orderVersion} className="space-y-1">
-                            <p>{orderStatusLabels[entry.toStatus]}</p>
+            <ol className="space-y-3 border-l pl-4">
+                {order.statusHistory.map((entry) => (
+                    <li key={entry.orderVersion} className="space-y-1">
+                        <p>{orderStatusLabels[entry.toStatus]}</p>
 
-                            <time
-                                dateTime={entry.createdAt.toISOString()}
-                                className="text-sm text-muted-foreground"
-                            >
-                                {formatDateTime(entry.createdAt)}
-                            </time>
-                        </li>
-                    ))}
-                </ol>
-
-                <p className="text-xs text-muted-foreground">Horários de Brasília.</p>
-            </section>
-        </>
+                        <time
+                            dateTime={entry.createdAt.toISOString()}
+                            className="text-sm text-muted-foreground"
+                        >
+                            {formatDateTime(entry.createdAt)}
+                        </time>
+                    </li>
+                ))}
+            </ol>
+        </section>
     );
 }

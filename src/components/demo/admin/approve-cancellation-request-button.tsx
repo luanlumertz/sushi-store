@@ -43,7 +43,13 @@ export function ApproveCancellationRequestButton({ input }: Props) {
     }
 
     return (
-        <Button type="button" variant="destructive" disabled={isPending} onClick={handleApprove}>
+        <Button
+            type="button"
+            variant="destructive"
+            className="h-auto min-h-11.5 whitespace-normal"
+            disabled={isPending}
+            onClick={handleApprove}
+        >
             {isPending ? "Aprovando..." : "Aprovar e solicitar reembolso"}
         </Button>
     );

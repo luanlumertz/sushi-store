@@ -10,7 +10,7 @@ import {
     getStoreAdminOrderScope,
     type AdminOrderScope,
 } from "@/services/access/admin-order-scope";
-import { orderDetailsSelect } from "@/services/orders/order-select";
+import { adminOrderSummarySelect, orderDetailsSelect } from "@/services/orders/order-select";
 import { getNextOrderStatus } from "@/rules/order-transitions";
 import {
     adminOrderFiltersSchema,
@@ -33,13 +33,7 @@ function orderByIdWhere(
 }
 
 const adminOrderListSelect = {
-    id: true,
-    customerName: true,
-    fulfillmentType: true,
-    status: true,
-    paymentStatus: true,
-    totalInCents: true,
-    createdAt: true,
+    ...adminOrderSummarySelect,
     version: true,
     updatedAt: true,
 } satisfies Prisma.OrderSelect;

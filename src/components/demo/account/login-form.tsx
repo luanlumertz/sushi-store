@@ -8,7 +8,7 @@ import { loginDemoCustomerAction } from "@/app/actions/demo/auth";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { DemoPasswordInput } from "@/components/demo/account/password-input";
+import { PasswordInput } from "@/components/forms/password-input";
 import { loginInputSchema, type LoginInput } from "@/schemas/auth";
 
 type Props = {
@@ -65,7 +65,7 @@ export function DemoLoginForm({ contextId }: Props) {
                 {fields.map((field) => {
                     const id = `login-${field.name}`;
                     const error = form.formState.errors[field.name];
-                    const Control = field.type === "password" ? DemoPasswordInput : Input;
+                    const Control = field.type === "password" ? PasswordInput : Input;
 
                     return (
                         <Field key={field.name} data-invalid={!!error}>
