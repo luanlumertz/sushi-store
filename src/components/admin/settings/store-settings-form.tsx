@@ -7,7 +7,15 @@ import { Input } from "@/components/ui/input";
 import { storeSettingsInputSchema, type StoreSettingsInput } from "@/schemas/store-settings";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { parseDecimalToInteger } from "@/utils/parse-decimal-to-integer";
 import { toast } from "sonner";
 import { useFormChanges } from "@/hooks/use-form-changes";
@@ -15,6 +23,7 @@ import { useFormChanges } from "@/hooks/use-form-changes";
 type Props = {
     settings: StoreSettingsInput;
     saveAction: (data: StoreSettingsInput) => Promise<void>;
+    locationCard: ReactNode;
 };
 
 const deliveryFields = [
@@ -66,14 +75,17 @@ function getDeliveryTexts(settings: StoreSettingsInput) {
     };
 }
 
-export function StoreSettingsForm({ settings, saveAction }: Props) {
+export function StoreSettingsForm({ settings, saveAction, locationCard }: Props) {
     const router = useRouter();
+    const [saved, setSaved] = useState(false);
     const [deliveryTexts, setDeliveryTexts] = useState(() => getDeliveryTexts(settings));
     const form = useForm<StoreSettingsInput>({
         resolver: zodResolver(storeSettingsInputSchema),
         defaultValues: settings,
     });
     const hasChanges = useFormChanges(form, storeSettingsInputSchema);
+    const { errors, isSubmitting, defaultValues } = form.formState;
+    const isOpen = defaultValues?.isOpen ?? settings.isOpen;
 
     async function onSubmit(values: StoreSettingsInput) {
         if (!hasChanges) return;
@@ -82,6 +94,7 @@ export function StoreSettingsForm({ settings, saveAction }: Props) {
 
             form.reset(values);
             setDeliveryTexts(getDeliveryTexts(values));
+            setSaved(true);
             toast.success("Configurações atualizadas.");
             router.refresh();
         } catch {
@@ -90,107 +103,155 @@ export function StoreSettingsForm({ settings, saveAction }: Props) {
     }
 
     return (
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-            <fieldset disabled={form.formState.isSubmitting} className="space-y-4">
-                <Field data-invalid={!!form.formState.errors.name}>
-                    <FieldLabel htmlFor="settings-name">Nome do restaurante</FieldLabel>
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(240px,1fr)]">
+            {locationCard}
+            <form onSubmit={form.handleSubmit(onSubmit)} className="contents">
+                <fieldset disabled={isSubmitting} className="contents">
+                    <section
+                        aria-labelledby="delivery-settings-title"
+                        className="section-card min-w-0 space-y-4 lg:col-start-1 lg:row-start-2"
+                    >
+                        <div className="space-y-2">
+                            <h2 id="delivery-settings-title" className="text-lg font-semibold">
+                                Entrega
+                            </h2>
+                            <p className="text-sm text-muted-foreground">
+                                Informe as distâncias em quilômetros, com até três casas decimais.
+                                Pedidos já criados mantêm o frete registrado.
+                            </p>
+                        </div>
+                        {deliveryFields.map((item) => (
+                            <Controller
+                                key={item.name}
+                                name={item.name}
+                                control={form.control}
+                                render={({ field, fieldState }) => {
+                                    const id = `settings-${item.name}`;
+                                    return (
+                                        <Field data-invalid={fieldState.invalid}>
+                                            <FieldLabel htmlFor={id}>{item.label}</FieldLabel>
+                                            <Input
+                                                id={id}
+                                                name={field.name}
+                                                ref={field.ref}
+                                                type="text"
+                                                inputMode="decimal"
+                                                placeholder={item.placeholder}
+                                                value={deliveryTexts[item.name]}
+                                                onBlur={field.onBlur}
+                                                onChange={(event) => {
+                                                    const text = event.target.value;
+                                                    setDeliveryTexts((current) => ({
+                                                        ...current,
+                                                        [item.name]: text,
+                                                    }));
+                                                    field.onChange(
+                                                        parseDecimalToInteger(
+                                                            text,
+                                                            item.decimalPlaces,
+                                                        ),
+                                                    );
+                                                }}
+                                                aria-invalid={fieldState.invalid}
+                                                aria-describedby={`${id}-description${fieldState.error ? ` ${id}-error` : ""}`}
+                                            />
+                                            <FieldDescription id={`${id}-description`}>
+                                                {item.description}
+                                            </FieldDescription>
+                                            <FieldError id={`${id}-error`}>
+                                                {fieldState.error?.message}
+                                            </FieldError>
+                                        </Field>
+                                    );
+                                }}
+                            />
+                        ))}
+                    </section>
 
-                    <Input
-                        id="settings-name"
-                        maxLength={100}
-                        aria-invalid={!!form.formState.errors.name}
-                        aria-describedby={
-                            form.formState.errors.name ? "settings-name-error" : undefined
-                        }
-                        {...form.register("name")}
-                    />
+                    <div className="min-w-0 space-y-5 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+                        <section className="section-card space-y-4">
+                            <StatusBadge variant={isOpen ? "success" : "warning"}>
+                                {isOpen ? "Restaurante aberto" : "Restaurante fechado"}
+                            </StatusBadge>
+                            <h2 className="text-lg font-semibold">Funcionamento</h2>
+                            <Field data-invalid={!!errors.name}>
+                                <FieldLabel htmlFor="settings-name">Nome do restaurante</FieldLabel>
+                                <Input
+                                    id="settings-name"
+                                    maxLength={100}
+                                    aria-invalid={!!errors.name}
+                                    aria-describedby={
+                                        errors.name ? "settings-name-error" : undefined
+                                    }
+                                    {...form.register("name")}
+                                />
+                                <FieldError id="settings-name-error">
+                                    {errors.name?.message}
+                                </FieldError>
+                            </Field>
 
-                    <FieldError id="settings-name-error">
-                        {form.formState.errors.name?.message}
-                    </FieldError>
-                </Field>
-
-                <Field data-invalid={!!form.formState.errors.isOpen}>
-                    <div className="flex items-center gap-2">
-                        <input
-                            id="settings-open"
-                            type="checkbox"
-                            className="size-4 accent-primary"
-                            aria-invalid={!!form.formState.errors.isOpen}
-                            aria-describedby={
-                                form.formState.errors.isOpen ? "settings-open-error" : undefined
-                            }
-                            {...form.register("isOpen")}
-                        />
-
-                        <FieldLabel htmlFor="settings-open">Restaurante aberto</FieldLabel>
-                    </div>
-
-                    <FieldError id="settings-open-error">
-                        {form.formState.errors.isOpen?.message}
-                    </FieldError>
-                </Field>
-
-                <section aria-labelledby="delivery-settings-title" className="space-y-4">
-                    <div className="space-y-1">
-                        <h2 id="delivery-settings-title" className="text-xl font-semibold">
-                            Entrega
-                        </h2>
-                        <p className="text-sm text-muted-foreground">
-                            Informe as distâncias em quilômetros, com até três casas decimais.
-                            Pedidos já criados mantêm o frete registrado.
-                        </p>
-                    </div>
-
-                    {deliveryFields.map((item) => (
-                        <Controller
-                            key={item.name}
-                            name={item.name}
-                            control={form.control}
-                            render={({ field, fieldState }) => {
-                                const id = `settings-${item.name}`;
-                                return (
+                            <Controller
+                                name="isOpen"
+                                control={form.control}
+                                render={({ field, fieldState }) => (
                                     <Field data-invalid={fieldState.invalid}>
-                                        <FieldLabel htmlFor={id}>{item.label}</FieldLabel>
-                                        <Input
-                                            id={id}
-                                            name={field.name}
-                                            ref={field.ref}
-                                            type="text"
-                                            inputMode="decimal"
-                                            placeholder={item.placeholder}
-                                            value={deliveryTexts[item.name]}
-                                            onBlur={field.onBlur}
-                                            onChange={(event) => {
-                                                const text = event.target.value;
-                                                setDeliveryTexts((current) => ({
-                                                    ...current,
-                                                    [item.name]: text,
-                                                }));
-                                                field.onChange(
-                                                    parseDecimalToInteger(text, item.decimalPlaces),
-                                                );
-                                            }}
-                                            aria-invalid={fieldState.invalid}
-                                            aria-describedby={`${id}-description${fieldState.error ? ` ${id}-error` : ""}`}
-                                        />
-                                        <FieldDescription id={`${id}-description`}>
-                                            {item.description}
+                                        <FieldLabel htmlFor="settings-open">
+                                            Status do restaurante
+                                        </FieldLabel>
+                                        <Select
+                                            value={field.value ? "open" : "closed"}
+                                            onValueChange={(value) =>
+                                                field.onChange(value === "open")
+                                            }
+                                            disabled={isSubmitting}
+                                        >
+                                            <SelectTrigger
+                                                id="settings-open"
+                                                ref={field.ref}
+                                                onBlur={field.onBlur}
+                                                aria-invalid={fieldState.invalid}
+                                                aria-describedby={`settings-open-description${fieldState.error ? " settings-open-error" : ""}`}
+                                                className="w-full"
+                                            >
+                                                <SelectValue />
+                                            </SelectTrigger>
+                                            <SelectContent position="popper" align="start">
+                                                <SelectItem value="open">Aberto</SelectItem>
+                                                <SelectItem value="closed">Fechado</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                        <FieldDescription id="settings-open-description">
+                                            A abertura e o fechamento são manuais.
                                         </FieldDescription>
-                                        <FieldError id={`${id}-error`}>
+                                        <FieldError id="settings-open-error">
                                             {fieldState.error?.message}
                                         </FieldError>
                                     </Field>
-                                );
-                            }}
-                        />
-                    ))}
-                </section>
+                                )}
+                            />
 
-                <Button type="submit" disabled={!hasChanges}>
-                    {form.formState.isSubmitting ? "Salvando..." : "Salvar configurações"}
-                </Button>
-            </fieldset>
-        </form>
+                            <Button
+                                type="submit"
+                                className="w-full"
+                                disabled={isSubmitting || !hasChanges}
+                            >
+                                {isSubmitting ? "Salvando..." : "Salvar configurações"}
+                            </Button>
+                        </section>
+
+                        {saved && !hasChanges && (
+                            <div className="section-card space-y-3" role="status">
+                                <StatusBadge variant="success">
+                                    Configurações atualizadas
+                                </StatusBadge>
+                                <p className="text-sm text-muted-foreground">
+                                    As novas tarifas valem para os próximos pedidos.
+                                </p>
+                            </div>
+                        )}
+                    </div>
+                </fieldset>
+            </form>
+        </div>
     );
 }

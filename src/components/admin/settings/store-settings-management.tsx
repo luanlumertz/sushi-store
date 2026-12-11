@@ -1,9 +1,9 @@
-import Link from "next/link";
 import {
     updateDemoStoreLocationAction,
     updateDemoStoreSettingsAction,
 } from "@/app/actions/demo/store-settings";
 import { updateStoreLocationAction, updateStoreSettingsAction } from "@/app/actions/store/settings";
+import { AdminPageHeading } from "@/components/admin/admin-page-heading";
 import { StoreSettingsForm } from "@/components/admin/settings/store-settings-form";
 import { StoreLocationForm } from "@/components/admin/settings/store-location-form";
 import type { StoreSettingsSnapshot } from "@/services/store/store-settings";
@@ -20,26 +20,17 @@ export function StoreSettingsManagement({ mode, settings }: Props) {
         : updateDemoStoreLocationAction.bind(null, settings.contextId);
 
     return (
-        <main className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8">
-            <header className="space-y-2">
-                <h1 className="text-2xl font-semibold">
-                    Configurações da {isStore ? "Loja" : "Demo"}
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                    {isStore
-                        ? "As alterações afetam as informações públicas da Loja."
-                        : "Configurações exclusivas desta demonstração."}
-                </p>
-                <Link
-                    href={isStore ? "/admin" : "/demo"}
-                    className="inline-block text-sm underline"
-                >
-                    {isStore ? "Voltar para a administração" : "Voltar para a Demo"}
-                </Link>
-            </header>
-
+        <main className="space-y-6 px-5 py-6 sm:p-8">
+            <AdminPageHeading
+                title="Configurações do restaurante"
+                description={
+                    isStore
+                        ? "Gerencie os dados, o funcionamento e a área de entrega da Loja."
+                        : "Gerencie o restaurante fictício e as entregas desta sessão."
+                }
+            />
             <StoreSettingsForm
-                key={`settings:${settings.contextId}`}
+                key={settings.contextId}
                 settings={{
                     name: settings.name,
                     isOpen: settings.isOpen,
@@ -49,11 +40,12 @@ export function StoreSettingsManagement({ mode, settings }: Props) {
                     deliveryMaxDistanceInMeters: settings.delivery.maxDistanceInMeters,
                 }}
                 saveAction={saveSettingsAction}
-            />
-            <StoreLocationForm
-                key={`location:${settings.contextId}`}
-                location={settings.location}
-                saveAction={saveLocationAction}
+                locationCard={
+                    <StoreLocationForm
+                        location={settings.location}
+                        saveAction={saveLocationAction}
+                    />
+                }
             />
         </main>
     );

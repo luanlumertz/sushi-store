@@ -53,9 +53,9 @@ export function StoreLocationForm({ location, saveAction }: Props) {
     }
 
     return (
-        <section className="space-y-4">
+        <section className="section-card min-w-0 space-y-4 lg:col-start-1 lg:row-start-1">
             <div className="space-y-1">
-                <h2 className="text-xl font-semibold">Localização do restaurante</h2>
+                <h2 className="text-lg font-semibold">Endereço do restaurante</h2>
                 <p className="text-sm text-muted-foreground">
                     Endereço do restaurante e origem para o cálculo do frete.
                 </p>
@@ -75,7 +75,11 @@ export function StoreLocationForm({ location, saveAction }: Props) {
                         </p>
                     )}
 
-                    <Button type="submit" disabled={!!location && !hasChanges}>
+                    <Button
+                        type="submit"
+                        className="w-full sm:w-auto"
+                        disabled={form.formState.isSubmitting || (!!location && !hasChanges)}
+                    >
                         {form.formState.isSubmitting
                             ? "Verificando e salvando..."
                             : "Salvar localização"}
@@ -84,7 +88,7 @@ export function StoreLocationForm({ location, saveAction }: Props) {
             </form>
 
             {location && (
-                <p className="text-sm whitespace-pre-wrap wrap-break-word">
+                <p className="rounded-lg bg-muted/55 p-3 text-sm whitespace-pre-wrap wrap-break-word text-muted-foreground">
                     Localização salva: {location.formattedAddress}
                 </p>
             )}
