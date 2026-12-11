@@ -1,9 +1,10 @@
 "use client";
 
-import type { UseFormReturn } from "react-hook-form";
+import { Controller, type UseFormReturn } from "react-hook-form";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { addressSchema, type Address } from "@/schemas/address";
+import type { Address } from "@/schemas/address";
+import { StateCombobox } from "@/components/forms/state-combobox";
 
 type Props = {
     form: UseFormReturn<Address>;
@@ -45,20 +46,21 @@ export function AddressFields({ form, idPrefix, complementLabel = "Complemento" 
             })}
             <Field data-invalid={!!stateError}>
                 <FieldLabel htmlFor={stateId}>Estado</FieldLabel>
-                <select
-                    id={stateId}
-                    className="w-full rounded-md border bg-background p-2"
-                    aria-invalid={!!stateError}
-                    aria-describedby={stateError ? `${stateId}-error` : undefined}
-                    {...form.register("state")}
-                >
-                    <option value="">Selecione um estado</option>
-                    {addressSchema.shape.state.options.map((state) => (
-                        <option key={state} value={state}>
-                            {state.toUpperCase()}
-                        </option>
-                    ))}
-                </select>
+                <Controller
+                    name="state"
+                    control={form.control}
+                    render={({ field }) => (
+                        <StateCombobox
+                            id={stateId}
+                            value={field.value}
+                            onChange={field.onChange}
+                            onBlur={field.onBlur}
+                            triggerRef={field.ref}
+                            errorId={stateError ? `${stateId}-error` : undefined}
+                            disabled={form.formState.isSubmitting}
+                        />
+                    )}
+                />
                 <FieldError id={`${stateId}-error`}>{stateError?.message}</FieldError>
             </Field>
         </>

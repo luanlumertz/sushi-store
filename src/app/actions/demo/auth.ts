@@ -94,6 +94,5 @@ export async function updateDemoCustomerProfileAction(
 ): Promise<void> {
     await updateDemoCustomerProfile(expectedContextId, expectedUserId, data);
 
-    revalidatePath("/demo");
-    revalidatePath("/demo/conta");
+    revalidatePath("/demo", "layout");
 }

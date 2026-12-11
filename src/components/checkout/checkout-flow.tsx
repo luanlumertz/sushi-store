@@ -11,6 +11,7 @@ import { CheckoutCustomerForm } from "@/components/checkout/customer-form";
 import { CheckoutAddressForm } from "@/components/checkout/address-form";
 import { CartReview } from "@/components/checkout/cart-review";
 import { Button } from "@/components/ui/button";
+import { BackButton } from "@/components/layout/back-navigation";
 import { DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatCurrency } from "@/utils/format-currency";
@@ -253,9 +254,9 @@ export function CheckoutFlow({ cart, cartRevision, onOrderPendingChange }: Props
                         {error}
                     </p>
 
-                    <Button type="button" variant="outline" onClick={handleBack}>
-                        Voltar
-                    </Button>
+                    <BackButton onClick={handleBack}>
+                        {fulfillmentType === "DELIVERY" ? "Voltar ao endereço" : "Voltar aos dados"}
+                    </BackButton>
                 </div>
             </CheckoutLayout>
         );

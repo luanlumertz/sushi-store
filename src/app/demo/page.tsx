@@ -11,8 +11,6 @@ import { RestoreDemoButton } from "@/components/demo/session/restore-demo-button
 import Link from "next/link";
 import { getDemoStoreSettings } from "@/services/store/store-settings";
 import { auth } from "@/auth";
-import { logoutDemoCustomerAction } from "@/app/actions/demo/auth";
-import { Button } from "@/components/ui/button";
 import { getLinkableDemoOrders } from "@/services/orders/order-linking";
 import { RestaurantInformation } from "@/components/restaurant-information";
 import { DemoActiveOrders } from "@/components/demo/orders/active-orders";
@@ -55,37 +53,11 @@ const Page = async () => {
 
                     <RestaurantInformation settings={settings} />
 
-                    <section
-                        aria-label="Conta do cliente"
-                        className="my-4 flex flex-wrap items-center gap-4"
-                    >
-                        {customer ? (
-                            <>
-                                <p>Olá, {customer.name ?? "cliente"}.</p>
-
-                                <form
-                                    action={logoutDemoCustomerAction.bind(null, session.contextId)}
-                                >
-                                    <Button type="submit" variant="outline">
-                                        Sair da conta
-                                    </Button>
-                                </form>
-                            </>
-                        ) : (
-                            <>
-                                <Link href="/demo/login" className="text-sm underline">
-                                    Entrar na conta
-                                </Link>
-
-                                <Link href="/demo/cadastro" className="text-sm underline">
-                                    Criar conta
-                                </Link>
-                            </>
-                        )}
-                    </section>
-
                     {customer && linkableOrders.length > 0 && (
-                        <p role="status" className="my-4 rounded-lg border p-4 text-sm">
+                        <p
+                            role="status"
+                            className="rounded-xl bg-info p-4 text-sm text-info-foreground"
+                        >
                             Você tem {linkableOrders.length} pedido(s) ativo(s) feitos sem login
                             nesta sessão.{" "}
                             <Link href="/demo/pedidos#link-orders-title" className="underline">

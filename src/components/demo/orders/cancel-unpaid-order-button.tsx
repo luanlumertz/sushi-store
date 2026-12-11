@@ -41,7 +41,13 @@ export function CancelUnpaidOrderButton({ input }: Props) {
     }
 
     return (
-        <Button type="button" variant="destructive" disabled={isPending} onClick={handleCancel}>
+        <Button
+            type="button"
+            variant="destructive"
+            className="w-full"
+            disabled={isPending}
+            onClick={handleCancel}
+        >
             {isPending ? "Cancelando..." : "Cancelar pedido"}
         </Button>
     );

@@ -8,6 +8,7 @@ import { registerDemoCustomerAction } from "@/app/actions/demo/auth";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { DemoPasswordInput } from "@/components/demo/account/password-input";
 import { registerInputSchema, type RegisterInput } from "@/schemas/auth";
 
 type Props = {
@@ -15,7 +16,7 @@ type Props = {
 };
 
 const fields = [
-    { name: "name", label: "Nome", type: "text", autoComplete: "name" },
+    { name: "name", label: "Nome completo", type: "text", autoComplete: "name" },
     { name: "email", label: "E-mail", type: "email", autoComplete: "email" },
     {
         name: "password",
@@ -55,12 +56,13 @@ export function DemoRegisterForm({ contextId }: Props) {
                 {fields.map((field) => {
                     const id = `register-${field.name}`;
                     const error = form.formState.errors[field.name];
+                    const Control = field.type === "password" ? DemoPasswordInput : Input;
 
                     return (
                         <Field key={field.name} data-invalid={!!error}>
                             <FieldLabel htmlFor={id}>{field.label}</FieldLabel>
 
-                            <Input
+                            <Control
                                 id={id}
                                 type={field.type}
                                 autoComplete={field.autoComplete}
@@ -78,7 +80,7 @@ export function DemoRegisterForm({ contextId }: Props) {
                     Use uma senha de 12 a 128 caracteres.
                 </p>
 
-                <Button type="submit">
+                <Button type="submit" className="w-full">
                     {form.formState.isSubmitting ? "Criando conta..." : "Criar conta"}
                 </Button>
             </fieldset>

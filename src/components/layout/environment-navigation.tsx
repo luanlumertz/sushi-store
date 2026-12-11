@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { ShoppingCart, Sun, X } from "lucide-react";
+import { LogIn, ShoppingCart, Sun, UserRound, X } from "lucide-react";
 import { startDemoSession } from "@/app/actions/demo/session";
 import { Header } from "@/components/layout/header";
 import { CartSidebar } from "@/components/cart/sidebar";
@@ -54,6 +54,58 @@ const adminLinks = [
     ["/configuracoes", "Configurações"],
 ] as const;
 
+function HeaderSelect({
+    label,
+    value,
+    options,
+    disabled,
+    onValueChange,
+}: {
+    label: string;
+    value: string;
+    options: readonly (readonly [value: string, text: string])[];
+    disabled: boolean;
+    onValueChange: (value: string) => void;
+}) {
+    return (
+        <Select value={value} disabled={disabled} onValueChange={onValueChange}>
+            <SelectTrigger aria-label={label} className="min-w-18.75 gap-1 px-3">
+                <SelectValue />
+            </SelectTrigger>
+            <SelectContent position="popper" align="end">
+                {options.map(([option, text]) => (
+                    <SelectItem key={option} value={option}>
+                        {text}
+                    </SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+    );
+}
+
+function HeaderAccount({ customerName }: { customerName: string | null }) {
+    const Icon = customerName ? UserRound : LogIn;
+
+    return (
+        <Button
+            asChild
+            variant="outline"
+            className="size-11 p-0 md:h-11.5 md:w-auto md:px-4.5 md:py-3"
+        >
+            <Link
+                href={customerName ? "/demo/conta" : "/demo/login"}
+                aria-label={customerName ? `Minha conta: ${customerName}` : "Entrar"}
+                title={customerName ?? "Entrar"}
+            >
+                <Icon aria-hidden="true" />
+                <span className="hidden max-w-24 truncate md:block">
+                    {customerName ?? "Entrar"}
+                </span>
+            </Link>
+        </Button>
+    );
+}
+
 function HeaderCart({ mode, contextId }: { mode: Mode; contextId: string | null }) {
     const contextKey = mode === "STORE" ? "STORE" : contextId ? `DEMO:${contextId}` : null;
     if (!contextKey) {
@@ -78,7 +130,7 @@ function HeaderCart({ mode, contextId }: { mode: Mode; contextId: string | null 
 export function EnvironmentNavigation() {
     const pathname = usePathname();
     const router = useRouter();
-    const { contextId } = useActiveDemoContext();
+    const { activeDemo } = useActiveDemoContext();
     const isDemo = pathname === "/demo" || pathname.startsWith("/demo/");
     const isDemoAdmin = pathname === "/demo/admin" || pathname.startsWith("/demo/admin/");
     const isStoreAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
@@ -149,37 +201,65 @@ export function EnvironmentNavigation() {
           ? [
                 { href: "/demo", label: "Cardápio" },
                 { href: "/demo/pedidos", label: "Meus pedidos", mobileLabel: "Pedidos" },
-                { href: "/demo/conta", label: "Minha conta", mobileLabel: "Conta" },
             ]
           : [
                 { href: "/", label: "Cardápio" },
                 { href: "/admin", label: "Administração" },
             ];
 
+    const environmentSelector = (
+        <HeaderSelect
+            label="Ambiente"
+            value={mode}
+            disabled={isPending}
+            options={[
+                ["STORE", "Loja"],
+                ["DEMO", "Demo"],
+            ]}
+            onValueChange={(value) => {
+                if (value === "STORE" || value === "DEMO") requestMode(value);
+            }}
+        />
+    );
+
     return (
         <>
             <Header
                 homeHref={isDemo ? "/demo" : "/"}
+                selectors={
+                    isDemo ? (
+                        <>
+                            {environmentSelector}
+                            <HeaderSelect
+                                label="Área da Demo"
+                                value={isDemoAdmin ? "admin" : "customer"}
+                                options={[
+                                    ["customer", "Cliente"],
+                                    ["admin", "Admin"],
+                                ]}
+                                disabled={isPending}
+                                onValueChange={(value) =>
+                                    startTransition(() =>
+                                        router.push(value === "admin" ? "/demo/admin" : "/demo"),
+                                    )
+                                }
+                            />
+                        </>
+                    ) : undefined
+                }
                 controls={
                     <>
-                        <Select
-                            value={mode}
-                            disabled={isPending}
-                            onValueChange={(value) => {
-                                if (value === "STORE" || value === "DEMO") requestMode(value);
-                            }}
-                        >
-                            <SelectTrigger aria-label="Ambiente" className="min-w-18.75 gap-1 px-3">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent position="popper" align="end">
-                                <SelectItem value="STORE">Loja</SelectItem>
-                                <SelectItem value="DEMO">Demo</SelectItem>
-                            </SelectContent>
-                        </Select>
+                        {!isDemo && environmentSelector}
                         <ThemeToggle />
+                        {isDemo && !isDemoAdmin && (
+                            <HeaderAccount customerName={activeDemo?.customerName ?? null} />
+                        )}
                         {!isAdmin && (
-                            <HeaderCart key={pathname} mode={mode} contextId={contextId} />
+                            <HeaderCart
+                                key={pathname}
+                                mode={mode}
+                                contextId={activeDemo?.contextId ?? null}
+                            />
                         )}
                     </>
                 }
@@ -260,29 +340,6 @@ export function EnvironmentNavigation() {
                     </p>
                 )}
             </Header>
-
-            {isDemo && (
-                <section aria-label="Área da Demo" className="site-container pt-5 md:pt-12">
-                    <div className="grid grid-cols-2 gap-3">
-                        <Button
-                            variant={isDemoAdmin ? "outline" : "default"}
-                            aria-pressed={!isDemoAdmin}
-                            disabled={isPending}
-                            onClick={() => startTransition(() => router.push("/demo"))}
-                        >
-                            Cliente
-                        </Button>
-                        <Button
-                            variant={isDemoAdmin ? "default" : "outline"}
-                            aria-pressed={isDemoAdmin}
-                            disabled={isPending}
-                            onClick={() => startTransition(() => router.push("/demo/admin"))}
-                        >
-                            Administrador
-                        </Button>
-                    </div>
-                </section>
-            )}
 
             <Dialog
                 open={requestedMode !== null}

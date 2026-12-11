@@ -13,6 +13,8 @@ type States = {
 
 type Actions = {
     upsertCartItem: (product: Product, quantityDelta: number) => void;
+    removeCartItem: (productId: string) => void;
+    clearCart: () => void;
     setCartItemNotes: (productId: string, notes: string) => void;
     rememberOrder: (orderId: string, revision: string) => void;
     settleOrders: (paidIds: string[], cancelledIds: string[]) => void;
@@ -63,6 +65,19 @@ const cartStateCreator: StateCreator<CartStoreState> = (set) => ({
 
             return { cart: newCart, revision: crypto.randomUUID() };
         }),
+
+    removeCartItem: (productId) =>
+        set((state) => {
+            const cart = state.cart.filter((item) => item.product.id !== productId);
+            return cart.length === state.cart.length
+                ? state
+                : { cart, revision: crypto.randomUUID() };
+        }),
+
+    clearCart: () =>
+        set((state) =>
+            state.cart.length > 0 ? { cart: [], revision: crypto.randomUUID() } : state,
+        ),
 
     setCartItemNotes: (productId, notes) =>
         set((state) => {

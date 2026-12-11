@@ -41,7 +41,13 @@ export function RequestOrderCancellationButton({ input }: Props) {
     }
 
     return (
-        <Button type="button" variant="outline" disabled={isPending} onClick={handleRequest}>
+        <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            disabled={isPending}
+            onClick={handleRequest}
+        >
             {isPending ? "Enviando solicitação..." : "Solicitar cancelamento"}
         </Button>
     );

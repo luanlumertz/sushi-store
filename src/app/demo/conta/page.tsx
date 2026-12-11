@@ -3,6 +3,9 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { DemoProfileForm } from "@/components/demo/account/profile-form";
+import { logoutDemoCustomerAction } from "@/app/actions/demo/auth";
+import { Footer } from "@/components/layout/footer";
+import { Button } from "@/components/ui/button";
 
 export default async function Page() {
     const demoSession = await getCurrentDemoSession();
@@ -24,32 +27,47 @@ export default async function Page() {
     const customer = customerSession.user;
 
     return (
-        <main className="w-full max-w-md mx-auto px-4 py-8 space-y-6">
-            <header className="space-y-2">
-                <h1 className="text-2xl font-semibold">Minha conta</h1>
-
-                <p className="text-sm text-muted-foreground">
-                    Dados da sua conta nesta demonstração.
-                </p>
-
-                <Link href="/demo" className="inline-block text-sm underline">
-                    Voltar para a Demo
-                </Link>
-            </header>
-
-            <dl className="rounded-lg border p-4">
-                <div>
-                    <dt className="text-sm text-muted-foreground">E-mail</dt>
-                    <dd className="wrap-break-word">{customer.email}</dd>
+        <>
+            <main className="site-container space-y-6 py-5 md:py-12">
+                <header className="space-y-2">
+                    <h1 className="page-title">Minha conta</h1>
+                    <p className="text-muted-foreground">Gerencie seus dados nesta demonstração.</p>
+                </header>
+                <div className="grid items-start gap-6 lg:grid-cols-[2fr_1fr]">
+                    <div className="min-w-0 space-y-5">
+                        <section className="section-card space-y-4">
+                            <h2 className="text-xl font-semibold">Dados pessoais</h2>
+                            <DemoProfileForm
+                                key={customer.id}
+                                contextId={demoSession.contextId}
+                                userId={customer.id}
+                                name={customer.name ?? ""}
+                                email={customer.email ?? ""}
+                            />
+                        </section>
+                        <section className="section-card space-y-4">
+                            <h2 className="text-xl font-semibold">Sessão da conta</h2>
+                            <form
+                                action={logoutDemoCustomerAction.bind(null, demoSession.contextId)}
+                            >
+                                <Button type="submit" variant="destructive" className="w-full">
+                                    Sair da conta
+                                </Button>
+                            </form>
+                        </section>
+                    </div>
+                    <aside className="section-card space-y-4">
+                        <h2 className="text-xl font-semibold">Seus pedidos</h2>
+                        <p className="text-muted-foreground">
+                            Veja o histórico e acompanhe os pedidos em andamento.
+                        </p>
+                        <Button asChild className="w-full">
+                            <Link href="/demo/pedidos">Ver histórico</Link>
+                        </Button>
+                    </aside>
                 </div>
-            </dl>
-
-            <DemoProfileForm
-                key={customer.id}
-                contextId={demoSession.contextId}
-                userId={customer.id}
-                name={customer.name ?? ""}
-            />
-        </main>
+            </main>
+            <Footer />
+        </>
     );
 }
