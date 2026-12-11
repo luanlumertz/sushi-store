@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition, type ReactNode } from "react";
 import {
     getDemoCheckoutReviewAction,
     type getDemoCheckoutCartAction,
@@ -11,6 +11,8 @@ import { CheckoutCustomerForm } from "@/components/checkout/customer-form";
 import { CheckoutAddressForm } from "@/components/checkout/address-form";
 import { CartReview } from "@/components/checkout/cart-review";
 import { Button } from "@/components/ui/button";
+import { DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { formatCurrency } from "@/utils/format-currency";
 import { GeoapifyAttribution } from "@/components/geoapify-attribution";
 import { createDemoOrderAction } from "@/app/actions/demo/order";
@@ -31,6 +33,54 @@ type CreatedOrder = Awaited<ReturnType<typeof createDemoOrderAction>>;
 type ReviewDetails = Pick<CheckoutReviewInput, "customer" | "fulfillment">;
 
 type Step = "customer" | "address" | "review";
+
+function CheckoutLayout({
+    title,
+    description,
+    children,
+    summary,
+}: {
+    title: string;
+    description: string;
+    children: ReactNode;
+    summary?: ReactNode;
+}) {
+    return (
+        <>
+            <DialogHeader className="pr-8">
+                <DialogTitle className="page-title">{title}</DialogTitle>
+                <DialogDescription>{description}</DialogDescription>
+            </DialogHeader>
+            <div className={summary ? "grid items-start gap-6 lg:grid-cols-[2fr_1fr]" : undefined}>
+                {children}
+                {summary}
+            </div>
+        </>
+    );
+}
+
+function CheckoutSummary({ cart, review }: { cart: Props["cart"]; review?: CheckoutReview }) {
+    return (
+        <aside aria-label="Resumo do pedido" className="section-card min-w-0 space-y-4">
+            <h2 className="text-xl font-semibold">Seu pedido</h2>
+            <CartReview cart={review ?? cart} />
+            {review && (
+                <>
+                    <div className="flex flex-wrap justify-between gap-2 text-muted-foreground">
+                        <span>Frete</span>
+                        <span className="tabular-nums">
+                            {formatCurrency(review.deliveryFeeInCents)}
+                        </span>
+                    </div>
+                    <div className="flex flex-wrap justify-between gap-2 border-t pt-4 font-semibold">
+                        <span>Total</span>
+                        <span className="tabular-nums">{formatCurrency(review.totalInCents)}</span>
+                    </div>
+                </>
+            )}
+        </aside>
+    );
+}
 
 export function CheckoutFlow({ cart, cartRevision, onOrderPendingChange }: Props) {
     const rememberOrder = useCartStore((state) => state.rememberOrder);
@@ -110,91 +160,120 @@ export function CheckoutFlow({ cart, cartRevision, onOrderPendingChange }: Props
 
     if (createdOrder) {
         return (
-            <div role="status" className="space-y-3">
-                <h2 className="font-semibold">Pedido Demo criado!</h2>
-
-                <p className="break-all">Identificador: {createdOrder.id}</p>
-
-                <p>Total registrado: {formatCurrency(createdOrder.totalInCents)}</p>
-
-                <p className="text-sm text-muted-foreground">
-                    O pedido está aguardando pagamento. Acesse o acompanhamento para iniciar um
-                    pagamento de teste.
-                </p>
-
-                <Button asChild>
-                    <Link href={`/demo/pedidos/${createdOrder.id}`}>Acompanhar pedido</Link>
-                </Button>
-            </div>
+            <CheckoutLayout
+                title="Pedido Demo criado"
+                description="Continue no acompanhamento para pagar com cartão de teste."
+            >
+                <div className="section-card space-y-4">
+                    <StatusBadge variant="warning">Aguardando pagamento</StatusBadge>
+                    <p className="break-all text-muted-foreground">
+                        Identificador: {createdOrder.id}
+                    </p>
+                    <p className="font-semibold">
+                        Total: {formatCurrency(createdOrder.totalInCents)}
+                    </p>
+                    <Button asChild className="w-full">
+                        <Link href={`/demo/pedidos/${createdOrder.id}`}>Acompanhar pedido</Link>
+                    </Button>
+                </div>
+            </CheckoutLayout>
         );
     }
 
     if (step === "customer") {
         return (
-            <CheckoutCustomerForm
-                onContinue={(values) => {
-                    if (values.fulfillmentType === "DELIVERY") {
-                        setStep("address");
-                        return;
-                    }
+            <CheckoutLayout
+                title="Finalizar pedido"
+                description="Informe seus dados e escolha como receber."
+                summary={<CheckoutSummary cart={cart} />}
+            >
+                <CheckoutCustomerForm
+                    onContinue={(values) => {
+                        if (values.fulfillmentType === "DELIVERY") {
+                            setStep("address");
+                            return;
+                        }
 
-                    requestReview({
-                        customer: { name: values.name },
-                        fulfillment: { fulfillmentType: "PICKUP" },
-                    });
-                }}
-            />
+                        requestReview({
+                            customer: { name: values.name },
+                            fulfillment: { fulfillmentType: "PICKUP" },
+                        });
+                    }}
+                />
+            </CheckoutLayout>
         );
     }
 
     if (step === "address") {
         return (
-            <CheckoutAddressForm
-                onBack={() => setStep("customer")}
-                onContinue={(address) =>
-                    requestReview({
-                        customer: { name },
-                        fulfillment: {
-                            fulfillmentType: "DELIVERY",
-                            address,
-                        },
-                    })
-                }
-            />
+            <CheckoutLayout
+                title="Finalizar pedido"
+                description="Informe o endereço para calcular o frete."
+                summary={<CheckoutSummary cart={cart} />}
+            >
+                <CheckoutAddressForm
+                    onBack={() => setStep("customer")}
+                    onContinue={(address) =>
+                        requestReview({
+                            customer: { name },
+                            fulfillment: {
+                                fulfillmentType: "DELIVERY",
+                                address,
+                            },
+                        })
+                    }
+                />
+            </CheckoutLayout>
         );
     }
 
     if (isPending || (!review && !error)) {
-        return <p role="status">Conferindo os dados do pedido...</p>;
+        return (
+            <CheckoutLayout title="Revise e confirme" description="Conferindo os dados do pedido.">
+                <p role="status" className="section-card text-muted-foreground">
+                    Calculando o total do pedido…
+                </p>
+            </CheckoutLayout>
+        );
     }
 
     if (!review) {
         return (
-            <div className="space-y-4">
-                <p role="alert" className="text-destructive">
-                    {error}
-                </p>
+            <CheckoutLayout
+                title="Revise e confirme"
+                description="Confira os dados antes de tentar novamente."
+            >
+                <div className="section-card space-y-4">
+                    <p
+                        role="alert"
+                        className="rounded-lg bg-destructive-surface p-3 text-destructive"
+                    >
+                        {error}
+                    </p>
 
-                <Button type="button" variant="outline" onClick={handleBack}>
-                    Voltar
-                </Button>
-            </div>
+                    <Button type="button" variant="outline" onClick={handleBack}>
+                        Voltar
+                    </Button>
+                </div>
+            </CheckoutLayout>
         );
     }
 
     const fulfillment = review.fulfillment;
 
     return (
-        <div className="space-y-4">
-            <section className="space-y-2">
-                <h2 className="font-semibold">Dados do pedido</h2>
-                <p className="wrap-break-word">Nome: {review.customer.name}</p>
+        <CheckoutLayout
+            title="Revise e confirme"
+            description="Confira seus dados e o total antes de criar o pedido de teste."
+            summary={<CheckoutSummary cart={cart} review={review} />}
+        >
+            <div className="min-w-0 space-y-5">
+                <section className="section-card space-y-4">
+                    <h2 className="text-xl font-semibold">Seus dados</h2>
+                    <p className="text-muted-foreground wrap-break-word">{review.customer.name}</p>
 
-                {fulfillment.fulfillmentType === "DELIVERY" ? (
-                    <>
-                        <p>Modalidade: Entrega</p>
-
-                        <p className="whitespace-pre-wrap wrap-break-word">
+                    {fulfillment.fulfillmentType === "DELIVERY" && (
+                        <address className="whitespace-pre-wrap break-words not-italic text-muted-foreground">
                             {fulfillment.address.street}, {fulfillment.address.number}
                             {fulfillment.address.complement
                                 ? ` — ${fulfillment.address.complement}`
@@ -202,57 +281,73 @@ export function CheckoutFlow({ cart, cartRevision, onOrderPendingChange }: Props
                             {"\n"}
                             {fulfillment.address.district} — {fulfillment.address.city}/
                             {fulfillment.address.state.toUpperCase()}
-                        </p>
-                    </>
-                ) : (
-                    <p>Modalidade: Retirada no estabelecimento</p>
-                )}
-            </section>
+                        </address>
+                    )}
+                    <Button
+                        type="button"
+                        className="w-full"
+                        disabled={isCreatingOrder}
+                        onClick={() => setStep("customer")}
+                    >
+                        Editar dados
+                    </Button>
+                </section>
 
-            <CartReview cart={review} />
+                <section className="section-card space-y-4">
+                    <h2 className="text-xl font-semibold">Pagamento e entrega</h2>
+                    <dl className="space-y-4">
+                        <div className="space-y-2">
+                            <dt className="font-medium">Recebimento</dt>
+                            <dd className="rounded-lg border border-input px-3.5 py-3 text-muted-foreground">
+                                {fulfillment.fulfillmentType === "DELIVERY"
+                                    ? "Entrega"
+                                    : "Retirada no estabelecimento"}
+                            </dd>
+                        </div>
+                        <div className="space-y-2">
+                            <dt className="font-medium">Forma de pagamento</dt>
+                            <dd className="rounded-lg border border-input px-3.5 py-3 text-muted-foreground">
+                                Cartão de teste via Stripe
+                            </dd>
+                        </div>
+                    </dl>
+                    {review.deliveryQuote && (
+                        <div className="space-y-2">
+                            <p className="text-sm text-muted-foreground">
+                                Distância da rota:{" "}
+                                {Math.ceil(review.deliveryQuote.distanceInMeters).toLocaleString(
+                                    "pt-BR",
+                                )}{" "}
+                                m
+                            </p>
 
-            <section className="space-y-3 border-t pt-4">
-                <div className="flex justify-between gap-4">
-                    <span>Frete</span>
-                    <span className="tabular-nums">
-                        {formatCurrency(review.deliveryFeeInCents)}
-                    </span>
-                </div>
-
-                <div className="flex justify-between gap-4 font-semibold">
-                    <span>Total</span>
-                    <span className="tabular-nums">{formatCurrency(review.totalInCents)}</span>
-                </div>
-
-                {review.deliveryQuote && (
-                    <div className="space-y-2">
-                        <p className="text-sm text-muted-foreground">
-                            Distância da rota:{" "}
-                            {Math.ceil(review.deliveryQuote.distanceInMeters).toLocaleString(
-                                "pt-BR",
-                            )}{" "}
-                            m
-                        </p>
-
-                        <GeoapifyAttribution />
-                    </div>
-                )}
-            </section>
-
-            {orderInput && (
-                <CreateOrderButton
-                    input={orderInput}
-                    onCreated={(order) => {
-                        rememberOrder(order.id, cartRevision);
-                        setCreatedOrder(order);
-                    }}
-                    onPendingChange={handleOrderPendingChange}
-                />
-            )}
-
-            <Button type="button" variant="outline" disabled={isCreatingOrder} onClick={handleBack}>
-                Voltar
-            </Button>
-        </div>
+                            <GeoapifyAttribution />
+                            <Button
+                                type="button"
+                                variant="outline"
+                                disabled={isCreatingOrder}
+                                onClick={handleBack}
+                            >
+                                Editar endereço
+                            </Button>
+                        </div>
+                    )}
+                    <p className="text-xs text-muted-foreground">
+                        Após confirmar o pedido, você poderá iniciar o pagamento de teste pelo
+                        acompanhamento.
+                    </p>
+                    {orderInput && (
+                        <CreateOrderButton
+                            input={orderInput}
+                            onCreated={(order) => {
+                                rememberOrder(order.id, cartRevision);
+                                setCreatedOrder(order);
+                            }}
+                            onPendingChange={handleOrderPendingChange}
+                        />
+                    )}
+                </section>
+            </div>
+        </CheckoutLayout>
     );
 }

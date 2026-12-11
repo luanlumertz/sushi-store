@@ -69,6 +69,7 @@ function ReviewButton({ input, cartRevision }: { input: CheckoutCartInput; cartR
             <DialogTrigger asChild>
                 <Button
                     type="button"
+                    className="w-full"
                     disabled={input.items.length === 0 || isPending}
                     onClick={handleReview}
                 >
@@ -77,21 +78,27 @@ function ReviewButton({ input, cartRevision }: { input: CheckoutCartInput; cartR
             </DialogTrigger>
 
             <DialogContent
-                className="max-h-[85dvh] overflow-y-auto"
+                className="max-h-[calc(100dvh-1.5rem)] max-w-[calc(100%-1.5rem)] gap-6 overflow-y-auto border p-5 sm:max-w-[calc(100%-3rem)] md:p-8 lg:max-w-[1104px]"
                 showCloseButton={!isCreatingOrder}
             >
-                <DialogHeader>
-                    <DialogTitle>Dados e revisão do pedido</DialogTitle>
-                    <DialogDescription>
-                        Informe seus dados e confira os itens. O pedido de demonstração será criado
-                        somente ao confirmar no final.
-                    </DialogDescription>
-                </DialogHeader>
+                {!review && (
+                    <DialogHeader className="pr-8">
+                        <DialogTitle className="page-title">Finalizar pedido</DialogTitle>
+                        <DialogDescription>
+                            Confira seu carrinho antes de continuar.
+                        </DialogDescription>
+                    </DialogHeader>
+                )}
 
                 {isPending ? (
-                    <p role="status">Conferindo seu carrinho...</p>
+                    <p role="status" className="section-card text-muted-foreground">
+                        Conferindo seu carrinho…
+                    </p>
                 ) : error ? (
-                    <p role="alert" className="text-destructive">
+                    <p
+                        role="alert"
+                        className="rounded-xl bg-destructive-surface p-5 text-destructive"
+                    >
                         {error}
                     </p>
                 ) : review ? (

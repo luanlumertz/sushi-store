@@ -178,7 +178,9 @@ export function EnvironmentNavigation() {
                             </SelectContent>
                         </Select>
                         <ThemeToggle />
-                        {!isAdmin && <HeaderCart mode={mode} contextId={contextId} />}
+                        {!isAdmin && (
+                            <HeaderCart key={pathname} mode={mode} contextId={contextId} />
+                        )}
                     </>
                 }
                 notice={

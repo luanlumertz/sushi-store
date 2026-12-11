@@ -44,13 +44,13 @@ export function CreateOrderButton({ input, onCreated, onPendingChange }: Props) 
     return (
         <div className="space-y-3">
             {error && (
-                <p role="alert" className="text-destructive">
+                <p role="alert" className="rounded-lg bg-destructive-surface p-3 text-destructive">
                     {error}
                 </p>
             )}
 
-            <Button type="button" disabled={isPending} onClick={handleCreate}>
-                {isPending ? "Criando pedido..." : "Criar pedido Demo"}
+            <Button type="button" className="w-full" disabled={isPending} onClick={handleCreate}>
+                {isPending ? "Criando pedido…" : "Confirmar pedido Demo"}
             </Button>
         </div>
     );

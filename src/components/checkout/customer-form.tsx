@@ -40,7 +40,8 @@ export function CheckoutCustomerForm({ onContinue }: Props) {
     }
 
     return (
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="section-card min-w-0 space-y-4">
+            <h2 className="text-xl font-semibold">Seus dados</h2>
             <Field data-invalid={!!form.formState.errors.name}>
                 <FieldLabel htmlFor="checkout-customer-name">Seu nome</FieldLabel>
 
@@ -59,31 +60,49 @@ export function CheckoutCustomerForm({ onContinue }: Props) {
                 </FieldError>
             </Field>
 
-            <Field data-invalid={!!form.formState.errors.fulfillmentType}>
-                <FieldLabel htmlFor="checkout-fulfillment-type">Como deseja receber?</FieldLabel>
-
-                <select
-                    id="checkout-fulfillment-type"
-                    className="w-full rounded-md border bg-background p-2"
-                    aria-invalid={!!form.formState.errors.fulfillmentType}
-                    aria-describedby={
-                        form.formState.errors.fulfillmentType
-                            ? "checkout-fulfillment-type-error"
-                            : undefined
-                    }
-                    {...form.register("fulfillmentType")}
-                >
-                    <option value="">Selecione uma opção</option>
-                    <option value="DELIVERY">Entrega</option>
-                    <option value="PICKUP">Retirada no estabelecimento</option>
-                </select>
+            <fieldset className="space-y-2">
+                <legend className="text-sm font-medium">Como deseja receber?</legend>
+                <div className="grid gap-3 sm:grid-cols-2">
+                    {(
+                        [
+                            ["DELIVERY", "Entrega", "Frete calculado pelo endereço."],
+                            ["PICKUP", "Retirada", "Retire no estabelecimento, sem frete."],
+                        ] as const
+                    ).map(([value, label, description]) => (
+                        <label
+                            key={value}
+                            className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-muted"
+                        >
+                            <input
+                                type="radio"
+                                value={value}
+                                aria-invalid={!!form.formState.errors.fulfillmentType}
+                                aria-describedby={
+                                    form.formState.errors.fulfillmentType
+                                        ? "checkout-fulfillment-type-error"
+                                        : undefined
+                                }
+                                className="mt-0.5 size-4 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-ring"
+                                {...form.register("fulfillmentType")}
+                            />
+                            <span className="min-w-0 space-y-1">
+                                <span className="block font-medium">{label}</span>
+                                <span className="block text-xs text-muted-foreground">
+                                    {description}
+                                </span>
+                            </span>
+                        </label>
+                    ))}
+                </div>
 
                 <FieldError id="checkout-fulfillment-type-error">
                     {form.formState.errors.fulfillmentType?.message}
                 </FieldError>
-            </Field>
+            </fieldset>
 
-            <Button type="submit">Continuar</Button>
+            <Button type="submit" className="w-full">
+                Continuar
+            </Button>
         </form>
     );
 }
