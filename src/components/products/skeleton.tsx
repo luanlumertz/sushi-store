@@ -7,14 +7,16 @@ export const TabsSkeleton = () => {
                 Carregando produtos...
             </p>
             <div aria-hidden="true">
-                <Skeleton className="w-full h-10 rounded-xl" />
-                <div className="mt-5 grid gap-5 grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
+                <Skeleton className="h-10 w-full rounded-lg" />
+                <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     {Array.from({ length: 6 }, (_item, index) => (
-                        <div key={index}>
-                            <Skeleton className="w-full h-32 rounded-xl" />
-                            <Skeleton className="mt-2 w-full h-7 rounded-xl" />
-                            <Skeleton className="mt-2 w-16 h-5 rounded-xl" />
-                            <Skeleton className="mt-2 w-full h-9 rounded-xl" />
+                        <div key={index} className="overflow-hidden rounded-xl border bg-card">
+                            <Skeleton className="aspect-[4/3] w-full rounded-none" />
+                            <div className="space-y-4 p-5">
+                                <Skeleton className="h-[58px] w-full rounded-lg" />
+                                <Skeleton className="h-7 w-24 rounded-lg" />
+                                <Skeleton className="h-[46px] w-full rounded-lg" />
+                            </div>
                         </div>
                     ))}
                 </div>

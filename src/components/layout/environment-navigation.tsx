@@ -1,10 +1,23 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
+import { ShoppingCart, Sun, X } from "lucide-react";
 import { startDemoSession } from "@/app/actions/demo/session";
+import { Header } from "@/components/layout/header";
+import { CartSidebar } from "@/components/cart/sidebar";
+import { ContextStoresProvider } from "@/components/providers/context-stores-provider";
+import { useActiveDemoContext } from "@/components/providers/context-store-registry-provider";
 import { Button } from "@/components/ui/button";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 import {
     Dialog,
     DialogContent,
@@ -14,7 +27,24 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 
+const ThemeToggle = dynamic(
+    () => import("@/components/layout/theme-toggle").then((module) => module.ThemeToggle),
+    {
+        ssr: false,
+        loading: () => (
+            <Button variant="outline" size="icon" aria-label="Carregando tema" disabled>
+                <Sun aria-hidden="true" />
+            </Button>
+        ),
+    },
+);
+const DemoCartReview = dynamic(
+    () => import("@/components/checkout/demo-cart-review").then((module) => module.DemoCartReview),
+    { loading: () => <p role="status">Carregando revisão...</p> },
+);
+
 type Mode = "STORE" | "DEMO";
+type NavigationLink = { href: string; label: string; mobileLabel?: string };
 
 const adminLinks = [
     ["", "Dashboard"],
@@ -24,14 +54,38 @@ const adminLinks = [
     ["/configuracoes", "Configurações"],
 ] as const;
 
+function HeaderCart({ mode, contextId }: { mode: Mode; contextId: string | null }) {
+    const contextKey = mode === "STORE" ? "STORE" : contextId ? `DEMO:${contextId}` : null;
+    if (!contextKey) {
+        return (
+            <Button
+                className="size-11 p-0 md:h-11.5 md:w-auto md:px-4.5 md:py-3"
+                aria-label="Carregando carrinho"
+                disabled
+            >
+                <ShoppingCart aria-hidden="true" />
+                <span className="hidden md:inline">Carrinho</span>
+            </Button>
+        );
+    }
+    return (
+        <ContextStoresProvider key={contextKey} contextKey={contextKey}>
+            <CartSidebar cartAction={mode === "DEMO" ? <DemoCartReview /> : undefined} />
+        </ContextStoresProvider>
+    );
+}
+
 export function EnvironmentNavigation() {
     const pathname = usePathname();
     const router = useRouter();
+    const { contextId } = useActiveDemoContext();
     const isDemo = pathname === "/demo" || pathname.startsWith("/demo/");
     const isDemoAdmin = pathname === "/demo/admin" || pathname.startsWith("/demo/admin/");
     const isStoreAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
+    const isAdmin = isDemoAdmin || isStoreAdmin;
     const mode: Mode = isDemo ? "DEMO" : "STORE";
     const [requestedMode, setRequestedMode] = useState<Mode | null>(null);
+    const [dismissedNotices, setDismissedNotices] = useState<Partial<Record<Mode, boolean>>>({});
     const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
     const navigating = useRef(false);
@@ -51,7 +105,7 @@ export function EnvironmentNavigation() {
         try {
             sessionStorage.setItem(`sushi-store:mode-notice:${target}`, "seen");
         } catch {
-            // O aviso ainda é lembrado durante a navegação se o armazenamento estiver bloqueado.
+            // Mantém o aviso lembrado nesta navegação se o armazenamento estiver bloqueado.
         }
     }
 
@@ -86,92 +140,115 @@ export function EnvironmentNavigation() {
         else setRequestedMode(target);
     }
 
-    const links =
-        isDemoAdmin || isStoreAdmin
-            ? adminLinks.map(([suffix, label]) => ({
-                  href: `${isDemo ? "/demo/admin" : "/admin"}${suffix}`,
-                  label,
-              }))
-            : isDemo
-              ? [
-                    { href: "/demo", label: "Cardápio" },
-                    { href: "/demo/pedidos", label: "Meus pedidos" },
-                    { href: "/demo/conta", label: "Minha conta" },
-                ]
-              : [
-                    { href: "/", label: "Cardápio" },
-                    { href: "/admin", label: "Administração da Loja" },
-                ];
+    const links: NavigationLink[] = isAdmin
+        ? adminLinks.map(([suffix, label]) => ({
+              href: `${isDemo ? "/demo/admin" : "/admin"}${suffix}`,
+              label,
+          }))
+        : isDemo
+          ? [
+                { href: "/demo", label: "Cardápio" },
+                { href: "/demo/pedidos", label: "Meus pedidos", mobileLabel: "Pedidos" },
+                { href: "/demo/conta", label: "Minha conta", mobileLabel: "Conta" },
+            ]
+          : [
+                { href: "/", label: "Cardápio" },
+                { href: "/admin", label: "Administração" },
+            ];
 
     return (
-        <section aria-label="Ambiente e navegação" className="border-b bg-muted/30">
-            <div className="mx-auto w-full max-w-4xl space-y-3 px-4 py-4">
-                <div className="flex flex-wrap items-end gap-4">
-                    <label className="space-y-1 text-sm">
-                        <span className="block font-medium">Ambiente</span>
-                        <select
+        <>
+            <Header
+                homeHref={isDemo ? "/demo" : "/"}
+                controls={
+                    <>
+                        <Select
                             value={mode}
                             disabled={isPending}
-                            onChange={(event) => requestMode(event.target.value as Mode)}
-                            className="h-9 rounded-md border bg-background px-3"
+                            onValueChange={(value) => {
+                                if (value === "STORE" || value === "DEMO") requestMode(value);
+                            }}
                         >
-                            <option value="STORE">Loja</option>
-                            <option value="DEMO">Demo</option>
-                        </select>
-                    </label>
-                    {isDemo && (
-                        <label className="space-y-1 text-sm">
-                            <span className="block font-medium">Área da Demo</span>
-                            <select
-                                value={isDemoAdmin ? "ADMIN" : "CUSTOMER"}
-                                disabled={isPending}
-                                onChange={(event) =>
-                                    startTransition(() => {
-                                        router.push(
-                                            event.target.value === "ADMIN"
-                                                ? "/demo/admin"
-                                                : "/demo",
-                                        );
-                                    })
-                                }
-                                className="h-9 rounded-md border bg-background px-3"
-                            >
-                                <option value="CUSTOMER">Cliente</option>
-                                <option value="ADMIN">Admin</option>
-                            </select>
-                        </label>
-                    )}
-                    <p className="text-sm font-semibold">
-                        {isDemo ? `Modo Demo — ${isDemoAdmin ? "Admin" : "Cliente"}` : "Modo Loja"}
-                    </p>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                    {isDemo
-                        ? "Demonstração com pedidos fictícios e pagamentos de teste. As alterações afetam apenas esta sessão."
-                        : "Compras reais estão desabilitadas. Selecione Demo para experimentar o sistema."}
-                </p>
+                            <SelectTrigger aria-label="Ambiente" className="min-w-18.75 gap-1 px-3">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent position="popper" align="end">
+                                <SelectItem value="STORE">Loja</SelectItem>
+                                <SelectItem value="DEMO">Demo</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <ThemeToggle />
+                        {!isAdmin && <HeaderCart mode={mode} contextId={contextId} />}
+                    </>
+                }
+                notice={
+                    !dismissedNotices[mode] && (
+                        <div className="bg-info text-info-foreground">
+                            <div className="site-container flex items-start gap-4 py-3">
+                                <div className="min-w-0 flex-1 space-y-1.5">
+                                    <p className="text-[13px] font-semibold">
+                                        {isDemo
+                                            ? "DEMONSTRAÇÃO · Dados fictícios"
+                                            : "MODO LOJA · Compras reais desabilitadas"}
+                                    </p>
+                                    <p className="text-xs">
+                                        {isDemo
+                                            ? "Pedidos fictícios e pagamentos de teste. As alterações afetam apenas esta sessão."
+                                            : "Explore o cardápio. Selecione Demo para experimentar pedidos e pagamentos de teste."}
+                                    </p>
+                                </div>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label="Fechar aviso"
+                                    className="-my-1 shrink-0 text-info-foreground hover:bg-info-foreground/10 hover:text-info-foreground self-center"
+                                    onClick={() =>
+                                        setDismissedNotices((current) => ({
+                                            ...current,
+                                            [mode]: true,
+                                        }))
+                                    }
+                                >
+                                    <X aria-hidden="true" />
+                                </Button>
+                            </div>
+                        </div>
+                    )
+                }
+            >
                 <nav
                     aria-label="Navegação principal"
-                    className="flex flex-wrap gap-x-4 gap-y-2 text-sm"
+                    className="flex min-h-4.75 flex-wrap items-center gap-x-6 gap-y-3 text-[13px]"
                 >
-                    {links.map(({ href, label }) => (
+                    {links.map(({ href, label, mobileLabel }) => (
                         <Link
                             key={href}
                             href={href}
+                            aria-label={label}
                             aria-current={pathname === href ? "page" : undefined}
-                            className="underline aria-[current=page]:font-semibold"
+                            className="-my-3 inline-flex min-h-11 items-center font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground"
                         >
-                            {label}
+                            {mobileLabel ? (
+                                <>
+                                    <span className="md:hidden">{mobileLabel}</span>
+                                    <span className="hidden md:inline">{label}</span>
+                                </>
+                            ) : (
+                                label
+                            )}
                         </Link>
                     ))}
                     {isStoreAdmin && (
-                        <Link href="/" className="underline">
+                        <Link
+                            href="/"
+                            className="-my-3 inline-flex min-h-11 items-center font-medium text-muted-foreground hover:text-foreground"
+                        >
                             Ver Loja
                         </Link>
                     )}
                 </nav>
                 {isPending && (
-                    <p role="status" className="text-sm">
+                    <p role="status" className="text-xs text-muted-foreground">
                         Abrindo ambiente...
                     </p>
                 )}
@@ -180,7 +257,31 @@ export function EnvironmentNavigation() {
                         {error}
                     </p>
                 )}
-            </div>
+            </Header>
+
+            {isDemo && (
+                <section aria-label="Área da Demo" className="site-container pt-5 md:pt-12">
+                    <div className="grid grid-cols-2 gap-3">
+                        <Button
+                            variant={isDemoAdmin ? "outline" : "default"}
+                            aria-pressed={!isDemoAdmin}
+                            disabled={isPending}
+                            onClick={() => startTransition(() => router.push("/demo"))}
+                        >
+                            Cliente
+                        </Button>
+                        <Button
+                            variant={isDemoAdmin ? "default" : "outline"}
+                            aria-pressed={isDemoAdmin}
+                            disabled={isPending}
+                            onClick={() => startTransition(() => router.push("/demo/admin"))}
+                        >
+                            Administrador
+                        </Button>
+                    </div>
+                </section>
+            )}
+
             <Dialog
                 open={requestedMode !== null}
                 onOpenChange={(open) => {
@@ -190,7 +291,10 @@ export function EnvironmentNavigation() {
                     }
                 }}
             >
-                <DialogContent showCloseButton={false}>
+                <DialogContent
+                    showCloseButton={false}
+                    className="border bg-card p-5 sm:max-w-lg md:p-7"
+                >
                     <DialogHeader>
                         <DialogTitle>
                             {requestedMode === "DEMO"
@@ -199,7 +303,7 @@ export function EnvironmentNavigation() {
                         </DialogTitle>
                         <DialogDescription>
                             {requestedMode === "DEMO"
-                                ? "Na Demo, você pode fazer pedidos fictícios, pagar com cartão de teste e explorar a administração da sua própria sessão. Nenhum pagamento real será realizado."
+                                ? "Faça pedidos fictícios, pague com cartão de teste e explore a administração da sua própria sessão. Nenhum pagamento real será realizado."
                                 : "A Loja exibe o cardápio oficial. As compras reais estão desabilitadas neste projeto de portfólio."}
                         </DialogDescription>
                     </DialogHeader>
@@ -234,6 +338,6 @@ export function EnvironmentNavigation() {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-        </section>
+        </>
     );
 }

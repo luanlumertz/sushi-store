@@ -139,7 +139,6 @@ export function AddToCartForm({
             )}
             <Button
                 type="submit"
-                variant={showQuantity ? "default" : "outline"}
                 className="w-full"
                 aria-label={`Adicionar ${product.name} ao carrinho`}
                 disabled={isPending || !isAvailable}

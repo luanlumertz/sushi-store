@@ -1,7 +1,15 @@
 "use client";
 
 import { createContextStoreRegistry } from "@/stores/context-store-registry";
-import { createContext, useContext, useState, type ReactNode } from "react";
+import {
+    createContext,
+    useContext,
+    useMemo,
+    useState,
+    type Dispatch,
+    type ReactNode,
+    type SetStateAction,
+} from "react";
 
 type Registry = ReturnType<typeof createContextStoreRegistry>;
 
@@ -9,22 +17,42 @@ type Props = {
     children: ReactNode;
 };
 
-const context = createContext<Registry | null>(null);
+type RegistryContext = {
+    registry: Registry;
+    activeDemoContextId: string | null;
+    setActiveDemoContextId: Dispatch<SetStateAction<string | null>>;
+};
+
+const context = createContext<RegistryContext | null>(null);
 
 export function ContextStoreRegistryProvider({ children }: Props) {
     const [registry] = useState(createContextStoreRegistry);
+    const [activeDemoContextId, setActiveDemoContextId] = useState<string | null>(null);
+    const value = useMemo(
+        () => ({ registry, activeDemoContextId, setActiveDemoContextId }),
+        [registry, activeDemoContextId],
+    );
 
-    return <context.Provider value={registry}>{children}</context.Provider>;
+    return <context.Provider value={value}>{children}</context.Provider>;
 }
 
-export function useContextStoreRegistry(): Registry {
-    const registry = useContext(context);
+function useRegistryContext() {
+    const value = useContext(context);
 
-    if (registry === null) {
+    if (value === null) {
         throw new Error(
             "useContextStoreRegistry deve ser usado dentro de ContextStoreRegistryProvider.",
         );
     }
 
-    return registry;
+    return value;
+}
+
+export function useContextStoreRegistry(): Registry {
+    return useRegistryContext().registry;
+}
+
+export function useActiveDemoContext() {
+    const { activeDemoContextId, setActiveDemoContextId } = useRegistryContext();
+    return { contextId: activeDemoContextId, setContextId: setActiveDemoContextId };
 }

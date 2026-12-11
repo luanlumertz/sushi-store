@@ -1,10 +1,10 @@
-import { Separator } from "@/components/ui/separator";
-
 export const Footer = () => {
     return (
-        <footer className="mt-5">
-            <Separator />
-            <div className=" my-4 text-center text-sm opacity-50">Criado por Luan</div>
+        <footer className="border-t">
+            <div className="site-container space-y-2 py-5 text-xs text-muted-foreground md:py-8">
+                <p>Sushi Store · Projeto de portfólio</p>
+                <p>Criado por Luan. Compras reais desabilitadas.</p>
+            </div>
         </footer>
     );
 };

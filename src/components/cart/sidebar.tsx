@@ -1,4 +1,3 @@
-import { ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
     Sheet,
@@ -13,6 +12,7 @@ import { useCartStore } from "@/components/providers/context-stores-provider";
 import { CartItem } from "@/components/cart/item";
 import type { ReactNode } from "react";
 import { formatCurrency } from "@/utils/format-currency";
+import { ShoppingCart } from "lucide-react";
 
 type Props = {
     cartAction?: ReactNode;
@@ -31,12 +31,14 @@ export const CartSidebar = ({ cartAction }: Props) => {
     return (
         <Sheet>
             <SheetTrigger asChild>
-                <Button className="relative">
-                    <ShoppingCart />
-                    <p>Carrinho</p>
-                    {cart.length > 0 && (
-                        <div className="absolute size-3 bg-red-600 rounded-full -right-1 -top-1"></div>
-                    )}
+                <Button
+                    aria-label={cart.length > 0 ? `Carrinho (${cart.length})` : "Carrinho"}
+                    className="size-11 p-0 md:h-[46px] md:w-auto md:px-[18px] md:py-3"
+                >
+                    <ShoppingCart aria-hidden="true" />
+                    <span className="hidden md:inline">
+                        Carrinho{cart.length > 0 && ` (${cart.length})`}
+                    </span>
                 </Button>
             </SheetTrigger>
             <SheetContent className="overflow-y-auto">

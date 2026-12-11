@@ -4,9 +4,9 @@ export const ProductEmpty = ({
     message?: string;
 }) => {
     return (
-        <div className="w-full text-center my-9">
-            <p className="text-3xl font-bold">Ops!</p>
-            <p className="mt-4">{message}</p>
+        <div className="section-card space-y-2 text-center">
+            <p className="text-xl font-semibold">Nenhum produto disponível</p>
+            <p className="text-muted-foreground">{message}</p>
         </div>
     );
 };
