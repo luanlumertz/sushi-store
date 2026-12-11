@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/utils/cn";
 
-export function DemoPasswordInput({ className, ...props }: ComponentProps<typeof Input>) {
+export function PasswordInput({ className, ...props }: ComponentProps<typeof Input>) {
     const [visible, setVisible] = useState(false);
     const label = visible ? "Ocultar senha" : "Mostrar senha";
 

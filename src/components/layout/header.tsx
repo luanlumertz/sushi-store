@@ -4,16 +4,24 @@ import { cn } from "@/utils/cn";
 
 type Props = {
     homeHref?: string;
+    management?: boolean;
     controls: ReactNode;
     selectors?: ReactNode;
     children: ReactNode;
     notice?: ReactNode;
 };
 
-export const Header = ({ homeHref = "/", controls, selectors, children, notice }: Props) => {
+export const Header = ({
+    homeHref = "/",
+    management,
+    controls,
+    selectors,
+    children,
+    notice,
+}: Props) => {
     return (
         <header className="sticky top-0 z-40 bg-header" aria-label="Cabeçalho principal">
-            <div className="site-container flex flex-col gap-4 py-5">
+            <div className={cn("site-container flex flex-col gap-4 py-5", management && "md:px-6")}>
                 <div
                     className={cn(
                         "min-h-[46px] items-center gap-2 md:gap-3",
@@ -23,7 +31,7 @@ export const Header = ({ homeHref = "/", controls, selectors, children, notice }
                     )}
                 >
                     <div className="min-w-[110px] flex-1">
-                        <Logo href={homeHref} />
+                        <Logo href={homeHref} management={management} />
                     </div>
                     {selectors && (
                         <div className="col-span-2 row-start-2 flex flex-wrap items-center gap-2 md:col-span-1 md:col-start-2 md:row-start-1">

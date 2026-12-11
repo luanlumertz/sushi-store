@@ -8,10 +8,11 @@ import { loginStoreAdminAction } from "@/app/actions/store/admin-auth";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/forms/password-input";
 import { loginInputSchema, type LoginInput } from "@/schemas/auth";
 
 const fields = [
-    { name: "email", label: "E-mail", type: "email", autoComplete: "username" },
+    { name: "email", label: "E-mail da equipe", type: "email", autoComplete: "username" },
     { name: "password", label: "Senha", type: "password", autoComplete: "current-password" },
 ] as const;
 
@@ -43,10 +44,11 @@ export function StoreAdminLoginForm() {
                 {fields.map((field) => {
                     const id = `admin-login-${field.name}`;
                     const error = form.formState.errors[field.name];
+                    const Control = field.type === "password" ? PasswordInput : Input;
                     return (
                         <Field key={field.name} data-invalid={!!error}>
                             <FieldLabel htmlFor={id}>{field.label}</FieldLabel>
-                            <Input
+                            <Control
                                 id={id}
                                 type={field.type}
                                 autoComplete={field.autoComplete}
@@ -60,8 +62,8 @@ export function StoreAdminLoginForm() {
                 })}
 
                 <FieldError role="alert">{form.formState.errors.root?.message}</FieldError>
-                <Button type="submit">
-                    {form.formState.isSubmitting ? "Entrando..." : "Entrar na administração"}
+                <Button type="submit" className="w-full">
+                    {form.formState.isSubmitting ? "Entrando..." : "Entrar"}
                 </Button>
             </fieldset>
         </form>

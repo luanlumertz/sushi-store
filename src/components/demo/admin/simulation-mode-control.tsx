@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import type { DemoSimulationMode } from "@/generated/prisma/client";
 import { updateDemoSimulationModeAction } from "@/app/actions/demo/simulation";
 import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 type Props = {
     contextId: string;
@@ -52,16 +53,33 @@ export function DemoSimulationModeControl({ contextId, simulationMode }: Props) 
     }
 
     return (
-        <div className="space-y-2">
-            <p className="text-sm">Simulação: {isAutomatic ? "Automática" : "Manual"}</p>
+        <section
+            aria-label="Controle da simulação"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4"
+        >
+            <div className="flex flex-wrap items-center gap-3">
+                <h2 className="text-sm font-semibold">Modo da simulação</h2>
+                <StatusBadge
+                    variant={isAutomatic ? "success" : "info"}
+                    className="px-3 py-1.5 text-xs"
+                >
+                    {isAutomatic ? "Automática" : "Manual"}
+                </StatusBadge>
+            </div>
 
-            <Button type="button" variant="outline" disabled={isPending} onClick={handleChange}>
+            <Button
+                type="button"
+                variant="outline"
+                className="w-full sm:w-auto"
+                disabled={isPending}
+                onClick={handleChange}
+            >
                 {isPending
                     ? "Alterando..."
                     : isAutomatic
                       ? "Pausar e controlar manualmente"
                       : "Ativar simulação automática"}
             </Button>
-        </div>
+        </section>
     );
 }

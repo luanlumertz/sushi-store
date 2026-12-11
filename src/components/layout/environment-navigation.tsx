@@ -4,8 +4,9 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
-import { LogIn, ShoppingCart, Sun, UserRound, X } from "lucide-react";
+import { ArrowLeft, LogIn, LogOut, ShoppingCart, Sun, UserRound, X } from "lucide-react";
 import { startDemoSession } from "@/app/actions/demo/session";
+import { logoutStoreAdminAction } from "@/app/actions/store/admin-auth";
 import { Header } from "@/components/layout/header";
 import { CartSidebar } from "@/components/cart/sidebar";
 import { ContextStoresProvider } from "@/components/providers/context-stores-provider";
@@ -45,14 +46,6 @@ const DemoCartReview = dynamic(
 
 type Mode = "STORE" | "DEMO";
 type NavigationLink = { href: string; label: string; mobileLabel?: string };
-
-const adminLinks = [
-    ["", "Dashboard"],
-    ["/produtos", "Produtos"],
-    ["/pedidos", "Pedidos"],
-    ["/cancelamentos", "Cancelamentos"],
-    ["/configuracoes", "Configurações"],
-] as const;
 
 function HeaderSelect({
     label,
@@ -135,6 +128,7 @@ export function EnvironmentNavigation() {
     const isDemoAdmin = pathname === "/demo/admin" || pathname.startsWith("/demo/admin/");
     const isStoreAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
     const isAdmin = isDemoAdmin || isStoreAdmin;
+    const isStoreAdminLogin = pathname === "/admin/login";
     const mode: Mode = isDemo ? "DEMO" : "STORE";
     const [requestedMode, setRequestedMode] = useState<Mode | null>(null);
     const [dismissedNotices, setDismissedNotices] = useState<Partial<Record<Mode, boolean>>>({});
@@ -192,20 +186,15 @@ export function EnvironmentNavigation() {
         else setRequestedMode(target);
     }
 
-    const links: NavigationLink[] = isAdmin
-        ? adminLinks.map(([suffix, label]) => ({
-              href: `${isDemo ? "/demo/admin" : "/admin"}${suffix}`,
-              label,
-          }))
-        : isDemo
-          ? [
-                { href: "/demo", label: "Cardápio" },
-                { href: "/demo/pedidos", label: "Meus pedidos", mobileLabel: "Pedidos" },
-            ]
-          : [
-                { href: "/", label: "Cardápio" },
-                { href: "/admin", label: "Administração" },
-            ];
+    const links: NavigationLink[] = isDemo
+        ? [
+              { href: "/demo", label: "Cardápio" },
+              { href: "/demo/pedidos", label: "Meus pedidos", mobileLabel: "Pedidos" },
+          ]
+        : [
+              { href: "/", label: "Cardápio" },
+              { href: "/admin", label: "Administração" },
+          ];
 
     const environmentSelector = (
         <HeaderSelect
@@ -225,7 +214,16 @@ export function EnvironmentNavigation() {
     return (
         <>
             <Header
-                homeHref={isDemo ? "/demo" : "/"}
+                homeHref={
+                    isDemoAdmin
+                        ? "/demo/admin"
+                        : isDemo
+                          ? "/demo"
+                          : isStoreAdmin && !isStoreAdminLogin
+                            ? "/admin"
+                            : "/"
+                }
+                management={isAdmin}
                 selectors={
                     isDemo ? (
                         <>
@@ -251,6 +249,32 @@ export function EnvironmentNavigation() {
                     <>
                         {!isDemo && environmentSelector}
                         <ThemeToggle />
+                        {isStoreAdminLogin && (
+                            <Button
+                                asChild
+                                variant="outline"
+                                aria-label="Voltar à Loja"
+                                className="size-11 p-0 sm:w-auto sm:px-4"
+                            >
+                                <Link href="/">
+                                    <ArrowLeft aria-hidden="true" />
+                                    <span className="hidden sm:inline">Voltar</span>
+                                </Link>
+                            </Button>
+                        )}
+                        {isStoreAdmin && !isStoreAdminLogin && (
+                            <form action={logoutStoreAdminAction}>
+                                <Button
+                                    type="submit"
+                                    aria-label="Sair da administração"
+                                    variant="outline"
+                                    className="size-11 p-0 sm:w-auto sm:px-4"
+                                >
+                                    <LogOut aria-hidden="true" />
+                                    <span className="hidden sm:inline">Sair</span>
+                                </Button>
+                            </form>
+                        )}
                         {isDemo && !isDemoAdmin && (
                             <HeaderAccount customerName={activeDemo?.customerName ?? null} />
                         )}
@@ -264,6 +288,7 @@ export function EnvironmentNavigation() {
                     </>
                 }
                 notice={
+                    !isStoreAdmin &&
                     !dismissedNotices[mode] && (
                         <div className="bg-info text-info-foreground">
                             <div className="site-container flex items-start gap-4 py-3">
@@ -298,37 +323,31 @@ export function EnvironmentNavigation() {
                     )
                 }
             >
-                <nav
-                    aria-label="Navegação principal"
-                    className="flex min-h-4.75 flex-wrap items-center gap-x-6 gap-y-3 text-[13px]"
-                >
-                    {links.map(({ href, label, mobileLabel }) => (
-                        <Link
-                            key={href}
-                            href={href}
-                            aria-label={label}
-                            aria-current={pathname === href ? "page" : undefined}
-                            className="-my-3 inline-flex min-h-11 items-center font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground"
-                        >
-                            {mobileLabel ? (
-                                <>
-                                    <span className="md:hidden">{mobileLabel}</span>
-                                    <span className="hidden md:inline">{label}</span>
-                                </>
-                            ) : (
-                                label
-                            )}
-                        </Link>
-                    ))}
-                    {isStoreAdmin && (
-                        <Link
-                            href="/"
-                            className="-my-3 inline-flex min-h-11 items-center font-medium text-muted-foreground hover:text-foreground"
-                        >
-                            Ver Loja
-                        </Link>
-                    )}
-                </nav>
+                {!isAdmin && (
+                    <nav
+                        aria-label="Navegação principal"
+                        className="flex min-h-4.75 flex-wrap items-center gap-x-6 gap-y-3 text-[13px]"
+                    >
+                        {links.map(({ href, label, mobileLabel }) => (
+                            <Link
+                                key={href}
+                                href={href}
+                                aria-label={label}
+                                aria-current={pathname === href ? "page" : undefined}
+                                className="-my-3 inline-flex min-h-11 items-center font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground"
+                            >
+                                {mobileLabel ? (
+                                    <>
+                                        <span className="md:hidden">{mobileLabel}</span>
+                                        <span className="hidden md:inline">{label}</span>
+                                    </>
+                                ) : (
+                                    label
+                                )}
+                            </Link>
+                        ))}
+                    </nav>
+                )}
                 {isPending && (
                     <p role="status" className="text-xs text-muted-foreground">
                         Abrindo ambiente...
