@@ -9,8 +9,8 @@ import {
 } from "@/app/actions/catalog-product";
 import { useCartStore } from "@/components/providers/context-stores-provider";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { Field, FieldError } from "@/components/ui/field";
+import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { formatCurrency } from "@/utils/format-currency";
 import { productQuantitySchema } from "@/schemas/product";
 import type { Product } from "@/types/product";
@@ -32,7 +32,7 @@ export function AddToCartForm({
 }: Props) {
     const router = useRouter();
     const quantityId = useId();
-    const [quantity, setQuantity] = useState("1");
+    const [quantity, setQuantity] = useState(1);
     const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
     const submitting = useRef(false);
@@ -41,8 +41,16 @@ export function AddToCartForm({
     const existingQuantity = useCartStore(
         (state) => state.cart.find((item) => item.product.id === product.id)?.quantity ?? 0,
     );
-    const parsedQuantity = productQuantitySchema.safeParse(Number(quantity));
-    const subtotal = parsedQuantity.success ? parsedQuantity.data * product.priceInCents : NaN;
+    const subtotal = quantity * product.priceInCents;
+    const quantityDisabled = isPending || !isAvailable;
+    const canIncrease =
+        Number.isSafeInteger(quantity + 1) &&
+        Number.isSafeInteger((quantity + 1) * product.priceInCents);
+
+    function changeQuantity(delta: number) {
+        setQuantity((current) => Math.max(1, current + delta));
+        setError(null);
+    }
 
     useEffect(() => {
         mounted.current = true;
@@ -54,6 +62,7 @@ export function AddToCartForm({
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (submitting.current || !isAvailable) return;
+        const parsedQuantity = productQuantitySchema.safeParse(quantity);
         if (!parsedQuantity.success) {
             setError(parsedQuantity.error.issues[0].message);
             return;
@@ -78,7 +87,7 @@ export function AddToCartForm({
                     return;
                 }
                 upsertCartItem(currentProduct, amount);
-                setQuantity("1");
+                setQuantity(1);
                 toast.success("Adicionado ao carrinho", {
                     description: `${currentProduct.name}`,
                 });
@@ -107,21 +116,18 @@ export function AddToCartForm({
             {showQuantity && (
                 <>
                     <Field data-invalid={!!error}>
-                        <FieldLabel htmlFor={quantityId}>Quantidade</FieldLabel>
-                        <Input
-                            id={quantityId}
-                            type="number"
-                            min={1}
-                            step={1}
-                            inputMode="numeric"
-                            value={quantity}
-                            disabled={isPending || !isAvailable}
-                            aria-invalid={!!error}
-                            aria-describedby={error ? `${quantityId}-error` : undefined}
-                            onChange={(event) => {
-                                setQuantity(event.target.value);
-                                setError(null);
-                            }}
+                        <p id={quantityId} className="text-sm font-medium">
+                            Quantidade
+                        </p>
+                        <QuantityStepper
+                            quantity={quantity}
+                            productName={product.name}
+                            labelledBy={quantityId}
+                            describedBy={error ? `${quantityId}-error` : undefined}
+                            decreaseDisabled={quantityDisabled || quantity === 1}
+                            increaseDisabled={quantityDisabled || !canIncrease}
+                            onDecrease={() => changeQuantity(-1)}
+                            onIncrease={() => changeQuantity(1)}
                         />
                     </Field>
                     <p>
