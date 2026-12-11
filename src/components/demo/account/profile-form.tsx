@@ -59,17 +59,12 @@ export function DemoProfileForm({ contextId, userId, name, email }: Props) {
                     </FieldError>
                 </Field>
 
-                <Field>
-                    <FieldLabel htmlFor="profile-email">E-mail</FieldLabel>
-                    <Input
-                        id="profile-email"
-                        type="email"
-                        autoComplete="email"
-                        value={email}
-                        readOnly
-                        className="text-muted-foreground"
-                    />
-                </Field>
+                <dl className="space-y-2">
+                    <dt className="font-medium">E-mail</dt>
+                    <dd className="rounded-lg border border-input bg-card px-3.5 py-3 text-muted-foreground wrap-break-word">
+                        {email}
+                    </dd>
+                </dl>
 
                 <Button type="submit" className="w-full" disabled={!hasChanges}>
                     {form.formState.isSubmitting ? "Salvando..." : "Salvar alterações"}
