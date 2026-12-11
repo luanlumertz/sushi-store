@@ -80,6 +80,14 @@ function ReviewButton({ input, cartRevision }: { input: CheckoutCartInput; cartR
             <DialogContent
                 className="max-h-[calc(100dvh-1.5rem)] max-w-[calc(100%-1.5rem)] gap-6 overflow-y-auto border p-5 sm:max-w-[calc(100%-3rem)] md:p-8 lg:max-w-[1104px]"
                 showCloseButton={!isCreatingOrder}
+                onEscapeKeyDown={(event) => {
+                    if (
+                        event.target instanceof HTMLElement &&
+                        event.target.closest('[data-slot="state-combobox-popup"][data-open]')
+                    ) {
+                        event.preventDefault();
+                    }
+                }}
             >
                 {!review && (
                     <DialogHeader className="pr-8">

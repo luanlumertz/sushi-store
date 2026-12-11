@@ -40,7 +40,7 @@ export const CheckoutAddressForm = ({ onBack, onContinue }: Props) => {
                 <BackButton onClick={onBack}>Voltar aos dados</BackButton>
                 <h2 className="text-xl font-semibold">Endereço de entrega</h2>
             </header>
-            <div className="grid gap-4 sm:grid-cols-2 [&_select]:h-[46px] [&_select]:rounded-lg [&_select]:border-input [&_select]:bg-card [&_select]:px-3.5 [&_select]:focus-visible:outline-2 [&_select]:focus-visible:outline-ring">
+            <div className="grid gap-4 sm:grid-cols-2">
                 <AddressFields form={form} idPrefix="checkout" />
             </div>
 
