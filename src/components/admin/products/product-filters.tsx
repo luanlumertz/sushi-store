@@ -1,10 +1,12 @@
+import Form from "next/form";
+import Link from "next/link";
+import { AdminFilterSelect } from "@/components/admin/admin-filter-select";
+import { productStatusLabels } from "@/data/product-status-labels";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { AdminProductFilters } from "@/schemas/product";
 import type { Category } from "@/types/category";
-import Form from "next/form";
-import Link from "next/link";
 
 type Props = {
     categories: Category[];
@@ -12,79 +14,53 @@ type Props = {
     basePath: string;
 };
 
-const selectClassName = "h-9 w-full rounded-md border bg-background px-3 text-sm";
-
 export function ProductFilters({ categories, filters, basePath }: Props) {
     return (
-        <Form
-            action={basePath}
-            scroll={false}
-            className="grid gap-4 rounded-lg border p-4 md:grid-cols-2"
-        >
+        <Form action={basePath} scroll={false} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Field>
-                <FieldLabel htmlFor="filter-search">Nome do produto</FieldLabel>
+                <FieldLabel htmlFor="filter-search">Buscar produto</FieldLabel>
                 <Input
                     id="filter-search"
                     name="search"
                     type="search"
                     maxLength={100}
                     defaultValue={filters.search ?? ""}
-                    placeholder="Ex.: Temaki"
+                    placeholder="Nome do produto"
                 />
             </Field>
+            <AdminFilterSelect
+                id="filter-category"
+                name="categoryId"
+                label="Categoria"
+                value={filters.categoryId}
+                allLabel="Todas as categorias"
+                options={categories.map(({ id, name }) => [id, name])}
+            />
+            <AdminFilterSelect
+                id="filter-status"
+                name="status"
+                label="Publicação"
+                value={filters.status}
+                allLabel="Todos os status"
+                options={Object.entries(productStatusLabels)}
+            />
+            <AdminFilterSelect
+                id="filter-availability"
+                name="isAvailable"
+                label="Disponibilidade"
+                value={filters.isAvailable?.toString()}
+                allLabel="Todas"
+                options={[
+                    ["true", "Disponíveis"],
+                    ["false", "Indisponíveis"],
+                ]}
+            />
 
-            <Field>
-                <FieldLabel htmlFor="filter-category">Categoria</FieldLabel>
-                <select
-                    id="filter-category"
-                    name="categoryId"
-                    defaultValue={filters.categoryId ?? ""}
-                    className={selectClassName}
-                >
-                    <option value="">Todas as categorias</option>
-                    {categories.map((category) => (
-                        <option key={category.id} value={category.id}>
-                            {category.name}
-                        </option>
-                    ))}
-                </select>
-            </Field>
-
-            <Field>
-                <FieldLabel htmlFor="filter-availability">Disponibilidade</FieldLabel>
-                <select
-                    id="filter-availability"
-                    name="isAvailable"
-                    defaultValue={filters.isAvailable?.toString() ?? ""}
-                    className={selectClassName}
-                >
-                    <option value="">Todas</option>
-                    <option value="true">Disponíveis</option>
-                    <option value="false">Indisponíveis</option>
-                </select>
-            </Field>
-
-            <Field>
-                <FieldLabel htmlFor="filter-status">Publicação</FieldLabel>
-                <select
-                    id="filter-status"
-                    name="status"
-                    defaultValue={filters.status ?? ""}
-                    className={selectClassName}
-                >
-                    <option value="">Todos os estados</option>
-                    <option value="DRAFT">Rascunho</option>
-                    <option value="PUBLISHED">Publicado</option>
-                    <option value="ARCHIVED">Arquivado</option>
-                </select>
-            </Field>
-
-            <div className="flex items-center gap-3 md:col-span-2">
+            <div className="flex flex-wrap items-center gap-3 sm:col-span-full">
                 <Button type="submit">Filtrar</Button>
-
-                <Link href={basePath} className="text-sm underline">
-                    Limpar filtros
-                </Link>
+                <Button asChild variant="outline">
+                    <Link href={basePath}>Limpar filtros</Link>
+                </Button>
             </div>
         </Form>
     );
