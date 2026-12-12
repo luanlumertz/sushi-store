@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState, useSyncExternalStore, useTransition } from "react";
-import { ArrowLeft, LogIn, LogOut, ShoppingCart, Sun, UserRound, X } from "lucide-react";
+import { ArrowLeft, LogOut, ShoppingCart, Sun, X } from "lucide-react";
 import { startDemoSession } from "@/app/actions/demo/session";
 import { logoutStoreAdminAction } from "@/app/actions/store/admin-auth";
 import { Header } from "@/components/layout/header";
@@ -93,29 +93,6 @@ function HeaderSelect({
                 ))}
             </SelectContent>
         </Select>
-    );
-}
-
-function HeaderAccount({ customerName }: { customerName: string | null }) {
-    const Icon = customerName ? UserRound : LogIn;
-
-    return (
-        <Button
-            asChild
-            variant="outline"
-            className="size-11 p-0 md:h-11.5 md:w-auto md:px-4.5 md:py-3"
-        >
-            <Link
-                href={customerName ? "/demo/conta" : "/demo/login"}
-                aria-label={customerName ? `Minha conta: ${customerName}` : "Entrar"}
-                title={customerName ?? "Entrar"}
-            >
-                <Icon aria-hidden="true" />
-                <span className="hidden max-w-24 truncate md:block">
-                    {customerName ?? "Entrar"}
-                </span>
-            </Link>
-        </Button>
     );
 }
 
@@ -224,6 +201,7 @@ export function EnvironmentNavigation() {
         ? [
               { href: "/demo", label: "Cardápio" },
               { href: "/demo/pedidos", label: "Meus pedidos", mobileLabel: "Pedidos" },
+              { href: "/demo/conta", label: "Minha conta" },
           ]
         : [
               { href: "/", label: "Cardápio" },
@@ -308,9 +286,6 @@ export function EnvironmentNavigation() {
                                     <span className="hidden sm:inline">Sair</span>
                                 </Button>
                             </form>
-                        )}
-                        {isDemo && !isDemoAdmin && (
-                            <HeaderAccount customerName={activeDemo?.customerName ?? null} />
                         )}
                         {!isAdmin && (
                             <HeaderCart

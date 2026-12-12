@@ -17,7 +17,7 @@ type Props = {
     children: ReactNode;
 };
 
-type ActiveDemo = { contextId: string; customerName: string | null };
+type ActiveDemo = { contextId: string };
 
 type RegistryContext = {
     registry: Registry;
