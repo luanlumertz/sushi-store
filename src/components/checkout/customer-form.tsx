@@ -48,6 +48,7 @@ export function CheckoutCustomerForm({ onContinue }: Props) {
                 <Input
                     id="checkout-customer-name"
                     autoComplete="name"
+                    placeholder="Seu nome completo"
                     aria-invalid={!!form.formState.errors.name}
                     aria-describedby={
                         form.formState.errors.name ? "checkout-customer-name-error" : undefined

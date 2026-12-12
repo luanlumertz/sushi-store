@@ -21,12 +21,14 @@ const fields = [
         label: "E-mail",
         type: "email",
         autoComplete: "username",
+        placeholder: "nome@example.com",
     },
     {
         name: "password",
         label: "Senha",
         type: "password",
         autoComplete: "current-password",
+        placeholder: "Digite sua senha",
     },
 ] as const;
 
@@ -75,6 +77,7 @@ export function DemoLoginForm({ contextId }: Props) {
                                 id={id}
                                 type={field.type}
                                 autoComplete={field.autoComplete}
+                                placeholder={field.placeholder}
                                 aria-invalid={!!error}
                                 aria-describedby={error ? `${id}-error` : undefined}
                                 {...form.register(field.name)}

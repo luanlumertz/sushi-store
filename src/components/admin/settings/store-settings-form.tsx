@@ -58,6 +58,7 @@ export function StoreSettingsForm({ settings, saveAction }: Props) {
                         <Input
                             id="settings-name"
                             maxLength={100}
+                            placeholder="Ex.: Sushi Store"
                             aria-invalid={!!errors.name}
                             aria-describedby={errors.name ? "settings-name-error" : undefined}
                             {...form.register("name")}

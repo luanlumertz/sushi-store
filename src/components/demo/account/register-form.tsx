@@ -16,13 +16,26 @@ type Props = {
 };
 
 const fields = [
-    { name: "name", label: "Nome completo", type: "text", autoComplete: "name" },
-    { name: "email", label: "E-mail", type: "email", autoComplete: "email" },
+    {
+        name: "name",
+        label: "Nome completo",
+        type: "text",
+        autoComplete: "name",
+        placeholder: "Seu nome completo",
+    },
+    {
+        name: "email",
+        label: "E-mail",
+        type: "email",
+        autoComplete: "email",
+        placeholder: "nome@example.com",
+    },
     {
         name: "password",
         label: "Senha",
         type: "password",
         autoComplete: "new-password",
+        placeholder: "Crie uma senha",
     },
 ] as const;
 
@@ -66,6 +79,7 @@ export function DemoRegisterForm({ contextId }: Props) {
                                 id={id}
                                 type={field.type}
                                 autoComplete={field.autoComplete}
+                                placeholder={field.placeholder}
                                 aria-invalid={!!error}
                                 aria-describedby={error ? `${id}-error` : undefined}
                                 {...form.register(field.name)}
