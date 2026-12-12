@@ -45,7 +45,12 @@ const DemoCartReview = dynamic(
 );
 
 type Mode = "STORE" | "DEMO";
-type NavigationLink = { href: string; label: string; mobileLabel?: string };
+type NavigationLink = {
+    href: string;
+    label: string;
+    mobileLabel?: string;
+    isCurrentSection?: boolean;
+};
 
 const noticeDismissalKeys = {
     STORE: "sushi-store:banner-dismissed:STORE",
@@ -199,12 +204,25 @@ export function EnvironmentNavigation() {
 
     const links: NavigationLink[] = isDemo
         ? [
-              { href: "/demo", label: "Cardápio" },
-              { href: "/demo/pedidos", label: "Meus pedidos", mobileLabel: "Pedidos" },
-              { href: "/demo/conta", label: "Minha conta" },
+              {
+                  href: "/demo",
+                  label: "Cardápio",
+                  isCurrentSection: pathname.startsWith("/demo/produtos/"),
+              },
+              {
+                  href: "/demo/pedidos",
+                  label: "Meus pedidos",
+                  mobileLabel: "Pedidos",
+                  isCurrentSection: pathname.startsWith("/demo/pedidos/"),
+              },
+              {
+                  href: "/demo/conta",
+                  label: "Minha conta",
+                  isCurrentSection: pathname === "/demo/login" || pathname === "/demo/cadastro",
+              },
           ]
         : [
-              { href: "/", label: "Cardápio" },
+              { href: "/", label: "Cardápio", isCurrentSection: pathname.startsWith("/produtos/") },
               { href: "/admin", label: "Administração" },
           ];
 
@@ -331,24 +349,32 @@ export function EnvironmentNavigation() {
                 {!isAdmin && (
                     <nav
                         aria-label="Navegação principal"
-                        className="flex min-h-4.75 flex-wrap items-center gap-x-6 gap-y-3 text-[13px]"
+                        className="-ml-2.5 flex min-h-4.75 flex-wrap items-center gap-x-1.5 gap-y-3 text-[13px]"
                     >
-                        {links.map(({ href, label, mobileLabel }) => (
+                        {links.map(({ href, label, mobileLabel, isCurrentSection }) => (
                             <Link
                                 key={href}
                                 href={href}
                                 aria-label={label}
-                                aria-current={pathname === href ? "page" : undefined}
-                                className="-my-3 inline-flex min-h-11 items-center font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground"
+                                aria-current={
+                                    pathname === href
+                                        ? "page"
+                                        : isCurrentSection
+                                          ? "location"
+                                          : undefined
+                                }
+                                className="group -my-2 inline-flex min-h-11 items-center rounded-md font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground aria-[current]:text-foreground"
                             >
-                                {mobileLabel ? (
-                                    <>
-                                        <span className="md:hidden">{mobileLabel}</span>
-                                        <span className="hidden md:inline">{label}</span>
-                                    </>
-                                ) : (
-                                    label
-                                )}
+                                <span className="relative rounded-md px-2.5 py-1.5 whitespace-nowrap motion-safe:transition-colors group-hover:bg-muted/80 group-focus-visible:bg-muted/80 group-aria-[current]:bg-muted after:pointer-events-none after:absolute after:bottom-0.5 after:left-1/2 after:h-0.5 after:w-5 after:-translate-x-1/2 after:rounded-full after:bg-current after:opacity-0 motion-safe:after:transition-opacity group-hover:after:opacity-25 group-focus-visible:after:opacity-25 group-aria-[current]:after:bg-ring group-aria-[current]:after:opacity-100">
+                                    {mobileLabel ? (
+                                        <>
+                                            <span className="md:hidden">{mobileLabel}</span>
+                                            <span className="hidden md:inline">{label}</span>
+                                        </>
+                                    ) : (
+                                        label
+                                    )}
+                                </span>
                             </Link>
                         ))}
                     </nav>
