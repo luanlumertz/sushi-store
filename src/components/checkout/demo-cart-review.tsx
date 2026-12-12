@@ -15,7 +15,7 @@ import {
 import type { CheckoutCartInput } from "@/schemas/checkout";
 import { CheckoutFlow } from "@/components/checkout/checkout-flow";
 
-type CheckoutCart = Awaited<ReturnType<typeof getDemoCheckoutCartAction>>;
+type CartReviewData = Awaited<ReturnType<typeof getDemoCheckoutCartAction>>;
 
 export function DemoCartReview() {
     const cart = useCartStore((state) => state.cart);
@@ -35,7 +35,7 @@ export function DemoCartReview() {
 function ReviewButton({ input, cartRevision }: { input: CheckoutCartInput; cartRevision: string }) {
     const [open, setOpen] = useState(false);
     const [isCreatingOrder, setIsCreatingOrder] = useState(false);
-    const [review, setReview] = useState<CheckoutCart | null>(null);
+    const [review, setReview] = useState<CartReviewData | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
 
@@ -113,8 +113,9 @@ function ReviewButton({ input, cartRevision }: { input: CheckoutCartInput; cartR
                     </p>
                 ) : review ? (
                     <CheckoutFlow
-                        cart={review}
+                        cart={review.cart}
                         cartRevision={cartRevision}
+                        suggestedName={review.suggestedName}
                         onOrderPendingChange={setIsCreatingOrder}
                     />
                 ) : null}

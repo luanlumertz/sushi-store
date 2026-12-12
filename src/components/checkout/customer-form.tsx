@@ -16,10 +16,11 @@ const formSchema = checkoutCustomerSchema.extend({
 type FormValues = z.infer<typeof formSchema>;
 
 type Props = {
+    suggestedName: string;
     onContinue: (values: FormValues) => void;
 };
 
-export function CheckoutCustomerForm({ onContinue }: Props) {
+export function CheckoutCustomerForm({ suggestedName, onContinue }: Props) {
     const name = useCheckoutStore((state) => state.name);
     const fulfillmentType = useCheckoutStore((state) => state.fulfillmentType);
     const setName = useCheckoutStore((state) => state.setName);
@@ -28,7 +29,7 @@ export function CheckoutCustomerForm({ onContinue }: Props) {
     const form = useForm<FormValues>({
         resolver: zodResolver(formSchema),
         defaultValues: {
-            name,
+            name: name || suggestedName,
             fulfillmentType: fulfillmentType ?? undefined,
         },
     });

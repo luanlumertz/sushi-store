@@ -152,7 +152,18 @@
 
     html {
         @apply font-sans;
+        scrollbar-gutter: stable;
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--muted-foreground) 80%, var(--background))
+            transparent;
         scroll-padding-top: 15rem;
+    }
+
+    @supports (scrollbar-gutter: stable) {
+        /* O espaço da barra já está reservado quando um diálogo trava a rolagem. */
+        body[data-scroll-locked] {
+            margin-right: 0 !important;
+        }
     }
 
     a:focus-visible {

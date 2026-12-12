@@ -22,8 +22,9 @@ import { CreateOrderButton } from "@/components/checkout/create-order-button";
 import Link from "next/link";
 
 type Props = {
-    cart: Awaited<ReturnType<typeof getDemoCheckoutCartAction>>;
+    cart: Awaited<ReturnType<typeof getDemoCheckoutCartAction>>["cart"];
     cartRevision: string;
+    suggestedName: string;
     onOrderPendingChange: (pending: boolean) => void;
 };
 
@@ -85,7 +86,7 @@ function CheckoutSummary({ cart, review }: { cart: Props["cart"]; review?: Check
     );
 }
 
-export function CheckoutFlow({ cart, cartRevision, onOrderPendingChange }: Props) {
+export function CheckoutFlow({ cart, cartRevision, suggestedName, onOrderPendingChange }: Props) {
     const rememberOrder = useCartStore((state) => state.rememberOrder);
     const orderAttempt = useRef<{ signature: string; id: string } | null>(null);
     const [isPending, startTransition] = useTransition();
@@ -191,6 +192,7 @@ export function CheckoutFlow({ cart, cartRevision, onOrderPendingChange }: Props
                 summary={<CheckoutSummary cart={cart} />}
             >
                 <CheckoutCustomerForm
+                    suggestedName={suggestedName}
                     onContinue={(values) => {
                         if (values.fulfillmentType === "DELIVERY") {
                             setStep("address");
