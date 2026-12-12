@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { ArrowLeft, LogIn, LogOut, ShoppingCart, Sun, UserRound, X } from "lucide-react";
 import { startDemoSession } from "@/app/actions/demo/session";
 import { logoutStoreAdminAction } from "@/app/actions/store/admin-auth";
@@ -46,6 +46,26 @@ const DemoCartReview = dynamic(
 
 type Mode = "STORE" | "DEMO";
 type NavigationLink = { href: string; label: string; mobileLabel?: string };
+
+const noticeDismissalKeys = {
+    STORE: "sushi-store:banner-dismissed:STORE",
+    DEMO: "sushi-store:banner-dismissed:DEMO",
+} satisfies Record<Mode, string>;
+
+function subscribeToNoticeStorage(onChange: () => void) {
+    window.addEventListener("storage", onChange);
+    return () => window.removeEventListener("storage", onChange);
+}
+
+function readNoticeDismissal(mode: Mode) {
+    try {
+        return sessionStorage.getItem(noticeDismissalKeys[mode]) === "true";
+    } catch {
+        return false;
+    }
+}
+
+const getServerNoticeDismissal = () => null;
 
 function HeaderSelect({
     label,
@@ -132,10 +152,24 @@ export function EnvironmentNavigation() {
     const mode: Mode = isDemo ? "DEMO" : "STORE";
     const [requestedMode, setRequestedMode] = useState<Mode | null>(null);
     const [dismissedNotices, setDismissedNotices] = useState<Partial<Record<Mode, boolean>>>({});
+    const storedNoticeDismissal = useSyncExternalStore<boolean | null>(
+        subscribeToNoticeStorage,
+        () => readNoticeDismissal(mode),
+        getServerNoticeDismissal,
+    );
     const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
     const navigating = useRef(false);
     const seenModes = useRef(new Set<Mode>());
+
+    function dismissNotice() {
+        setDismissedNotices((current) => ({ ...current, [mode]: true }));
+        try {
+            sessionStorage.setItem(noticeDismissalKeys[mode], "true");
+        } catch {
+            // O aviso continua fechado enquanto a navegação estiver ativa.
+        }
+    }
 
     function hasSeenMode(target: Mode) {
         if (seenModes.current.has(target)) return true;
@@ -289,6 +323,7 @@ export function EnvironmentNavigation() {
                 }
                 notice={
                     !isStoreAdmin &&
+                    storedNoticeDismissal === false &&
                     !dismissedNotices[mode] && (
                         <div className="bg-info text-info-foreground">
                             <div className="site-container flex items-start gap-4 py-3">
@@ -309,12 +344,7 @@ export function EnvironmentNavigation() {
                                     size="icon"
                                     aria-label="Fechar aviso"
                                     className="-my-1 shrink-0 text-info-foreground hover:bg-info-foreground/10 hover:text-info-foreground self-center"
-                                    onClick={() =>
-                                        setDismissedNotices((current) => ({
-                                            ...current,
-                                            [mode]: true,
-                                        }))
-                                    }
+                                    onClick={dismissNotice}
                                 >
                                     <X aria-hidden="true" />
                                 </Button>
