@@ -25,28 +25,43 @@ export function DemoActiveOrders({ contextId, userId, orders, limit, showRefresh
             aria-labelledby="pedidos-ativos-titulo"
             className="scroll-mt-40 space-y-4"
         >
-            <header className="space-y-2">
-                <h2 id="pedidos-ativos-titulo" className="text-xl font-semibold">
-                    Pedidos ativos
-                </h2>
-                <p className="text-sm text-muted-foreground">
-                    Retome o acompanhamento dos pedidos em andamento. Horários de Brasília.
-                </p>
-                {showRefresh && (
-                    <OrdersListRefresh
-                        key={`active:${contextId}:${userId ?? "guest"}`}
-                        endpoint={`/api/demo/pedidos/ativos?${params.toString()}`}
-                        initialState={{
-                            contextId,
-                            orders: orders.map((order) => ({
-                                id: order.id,
-                                status: order.status,
-                                paymentStatus: order.paymentStatus,
-                                version: order.version,
-                                updatedAt: order.updatedAt.toISOString(),
-                            })),
-                        }}
-                    />
+            <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0 space-y-2">
+                    <h2 id="pedidos-ativos-titulo" className="text-xl font-semibold">
+                        Pedidos ativos
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                        Retome o acompanhamento dos pedidos em andamento. Horários de Brasília.
+                    </p>
+                    {showRefresh && (
+                        <OrdersListRefresh
+                            key={`active:${contextId}:${userId ?? "guest"}`}
+                            endpoint={`/api/demo/pedidos/ativos?${params.toString()}`}
+                            initialState={{
+                                contextId,
+                                orders: orders.map((order) => ({
+                                    id: order.id,
+                                    status: order.status,
+                                    paymentStatus: order.paymentStatus,
+                                    version: order.version,
+                                    updatedAt: order.updatedAt.toISOString(),
+                                })),
+                            }}
+                        />
+                    )}
+                </div>
+                {remaining > 0 && (
+                    <div className="flex flex-col items-start gap-1.5 sm:shrink-0 sm:items-end">
+                        <Button asChild variant="outline">
+                            <Link href="/demo/pedidos#pedidos-ativos">
+                                Ver todos os pedidos ativos
+                            </Link>
+                        </Button>
+                        <p className="text-sm text-muted-foreground">
+                            +{remaining}{" "}
+                            {remaining === 1 ? "pedido em andamento" : "pedidos em andamento"}
+                        </p>
+                    </div>
                 )}
             </header>
 
@@ -56,17 +71,6 @@ export function DemoActiveOrders({ contextId, userId, orders, limit, showRefresh
                         <DemoOrderCard key={order.id} order={order} />
                     ))}
                 </ul>
-            )}
-            {remaining > 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-sm text-muted-foreground">
-                        +{remaining}{" "}
-                        {remaining === 1 ? "pedido em andamento" : "pedidos em andamento"}
-                    </p>
-                    <Button asChild variant="outline">
-                        <Link href="/demo/pedidos#pedidos-ativos">Ver todos os pedidos ativos</Link>
-                    </Button>
-                </div>
             )}
         </section>
     );
