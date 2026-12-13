@@ -7,9 +7,11 @@ import useSWR from "swr";
 import { AdminOrderRows } from "@/components/admin/orders/order-rows";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { orderStatusLabels } from "@/data/order-status-labels";
 import { adminDashboardStateSchema, type AdminDashboardState } from "@/schemas/admin-dashboard";
 import { cn } from "@/utils/cn";
 import { formatCurrency } from "@/utils/format-currency";
+import { formatDateTime } from "@/utils/format-date-time";
 
 type Props = { mode: "STORE" | "DEMO"; initialState: AdminDashboardState; environment: ReactNode };
 
@@ -67,6 +69,7 @@ export function DashboardSummary({ mode, initialState, environment }: Props) {
     ];
     const maxCount = Math.max(1, ...stages.map((stage) => stage.value));
     const pending = state.pendingCancellationRequests;
+    const remainingCancellations = pending - state.recentPendingCancellations.length;
     const metrics = [
         ...orderMetrics.map(({ value, ...metric }) => ({
             ...metric,
@@ -173,12 +176,47 @@ export function DashboardSummary({ mode, initialState, environment }: Props) {
                 </div>
                 <aside className="min-w-0 space-y-5">
                     <section className="section-card space-y-4">
-                        <h2 className="text-lg font-semibold">Atenção à operação</h2>
                         <StatusBadge variant={pending > 0 ? "warning" : "info"}>
                             {pending === 1
                                 ? "1 solicitação pendente"
                                 : `${pending} solicitações pendentes`}
                         </StatusBadge>
+                        <h2 className="text-lg font-semibold">Atenção à operação</h2>
+                        {state.recentPendingCancellations.length > 0 && (
+                            <ul aria-label="Solicitações pendentes recentes" className="space-y-3">
+                                {state.recentPendingCancellations.map(
+                                    ({ id, order, createdAt }) => (
+                                        <li key={id}>
+                                            <Link
+                                                href={`${ordersPath}/${order.id}#cancelamento`}
+                                                className="block rounded-md text-sm hover:underline underline-offset-4"
+                                            >
+                                                <p className="wrap-break-word font-medium">
+                                                    #{order.id.slice(0, 8).toUpperCase()} ·{" "}
+                                                    {order.customerName}
+                                                </p>
+                                                <p className="text-xs text-muted-foreground">
+                                                    {formatCurrency(order.totalInCents)} ·{" "}
+                                                    {orderStatusLabels[order.status]}
+                                                </p>
+                                                <time
+                                                    dateTime={createdAt}
+                                                    className="text-xs text-muted-foreground"
+                                                >
+                                                    {formatDateTime(new Date(createdAt))}
+                                                </time>
+                                            </Link>
+                                        </li>
+                                    ),
+                                )}
+                            </ul>
+                        )}
+                        {remainingCancellations > 0 && (
+                            <p className="text-xs text-muted-foreground">
+                                +{remainingCancellations}{" "}
+                                {remainingCancellations === 1 ? "solicitação" : "solicitações"}
+                            </p>
+                        )}
                         <Button
                             asChild
                             variant={pending > 0 ? "default" : "outline"}
