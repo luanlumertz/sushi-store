@@ -84,6 +84,11 @@ export function CancellationList({ mode, contextId, requests, filters }: Props) 
                 title="Cancelamentos"
                 description="Analise solicitações antes de encerrar o pedido."
             />
+            <CancellationFilters
+                key={query}
+                basePath={`${adminPath}/cancelamentos`}
+                filters={filters}
+            />
 
             <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(215px,1fr)]">
                 <section className="section-card min-w-0 space-y-4">
@@ -131,17 +136,6 @@ export function CancellationList({ mode, contextId, requests, filters }: Props) 
                         endpoint={`${apiPath}${query ? `?${query}` : ""}`}
                         initialState={buildCancellationListState(contextId, requests)}
                     />
-                    <details key={query} open={Boolean(query)} className="border-t pt-2">
-                        <summary className="cursor-pointer text-sm text-muted-foreground">
-                            Filtros
-                        </summary>
-                        <div className="mt-3">
-                            <CancellationFilters
-                                basePath={`${adminPath}/cancelamentos`}
-                                filters={filters}
-                            />
-                        </div>
-                    </details>
                 </section>
 
                 <aside className="section-card space-y-3">
