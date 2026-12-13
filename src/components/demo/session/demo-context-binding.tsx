@@ -3,20 +3,14 @@
 import { useEffect } from "react";
 import { useActiveDemoContext } from "@/components/providers/context-store-registry-provider";
 
-export function DemoContextBinding({
-    contextId,
-    customerName,
-}: {
-    contextId: string;
-    customerName: string | null;
-}) {
+export function DemoContextBinding({ contextId }: { contextId: string }) {
     const { setActiveDemo } = useActiveDemoContext();
 
     useEffect(() => {
-        const binding = { contextId, customerName };
+        const binding = { contextId };
         setActiveDemo(binding);
         return () => setActiveDemo((current) => (current === binding ? null : current));
-    }, [contextId, customerName, setActiveDemo]);
+    }, [contextId, setActiveDemo]);
 
     return null;
 }

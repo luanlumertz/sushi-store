@@ -6,7 +6,8 @@ import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import type { Prisma } from "@/generated/prisma/client";
 import { activeOrderStatuses } from "@/rules/order-status";
 import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/services/access/demo-order-access";
-import { activeOrdersQuerySchema } from "@/schemas/order";
+import { activeOrdersQuerySchema, type OrderFilterValues } from "@/schemas/order";
+import { buildOrderFiltersWhere } from "@/services/orders/order-filters";
 
 const customerOrderListSelect = {
     id: true,
@@ -24,7 +25,11 @@ export type CustomerOrderListItem = Prisma.OrderGetPayload<{
     select: typeof customerOrderListSelect;
 }>;
 
-export async function getDemoCustomerOrders(expectedContextId: string, expectedUserId: string) {
+export async function getDemoCustomerOrders(
+    expectedContextId: string,
+    expectedUserId: string,
+    filters: OrderFilterValues = {},
+) {
     const contextId = z.uuid().parse(expectedContextId);
     const userId = z.uuid().parse(expectedUserId);
 
@@ -47,6 +52,7 @@ export async function getDemoCustomerOrders(expectedContextId: string, expectedU
 
     return prisma.order.findMany({
         where: {
+            AND: [buildOrderFiltersWhere(filters)],
             contextId,
             userId,
             user: {
@@ -69,7 +75,11 @@ export async function getDemoCustomerOrders(expectedContextId: string, expectedU
     });
 }
 
-export async function getDemoActiveOrders(expectedContextId: string, expectedUserId?: string) {
+export async function getDemoActiveOrders(
+    expectedContextId: string,
+    expectedUserId?: string,
+    filters: OrderFilterValues = {},
+) {
     const data = activeOrdersQuerySchema.parse({
         contextId: expectedContextId,
         userId: expectedUserId,
@@ -85,7 +95,7 @@ export async function getDemoActiveOrders(expectedContextId: string, expectedUse
     const { prisma } = await import("@/lib/prisma");
     return prisma.order.findMany({
         where: {
-            AND: [buildDemoOrderAccessWhere(access)],
+            AND: [buildDemoOrderAccessWhere(access), buildOrderFiltersWhere(filters)],
             status: { in: [...activeOrderStatuses] },
         },
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],

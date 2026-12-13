@@ -10,6 +10,7 @@ import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { getDemoCheckoutReview } from "@/services/orders/checkout";
 import { Prisma } from "@/generated/prisma/client";
 import { calculateDeliveryFee } from "@/rules/calculate-delivery-fee";
+import { assertDeliveryMinimum } from "@/rules/delivery-minimum";
 import { auth } from "@/auth";
 import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/services/access/demo-order-access";
 
@@ -257,6 +258,8 @@ export async function validatePreparedDemoOrder(
     const quote = review.deliveryQuote;
 
     if (quote) {
+        assertDeliveryMinimum(review.subtotalInCents, settings.deliveryMinimumSubtotalInCents);
+
         if (
             !settings.location ||
             JSON.stringify(settings.location) !== JSON.stringify(quote.origin)

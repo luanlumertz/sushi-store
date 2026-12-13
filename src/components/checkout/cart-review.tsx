@@ -1,10 +1,10 @@
 import type { getDemoCheckoutCartAction } from "@/app/actions/demo/checkout";
 import { formatCurrency } from "@/utils/format-currency";
 
-type CheckoutCart = Awaited<ReturnType<typeof getDemoCheckoutCartAction>>;
+type CheckoutCart = Awaited<ReturnType<typeof getDemoCheckoutCartAction>>["cart"];
 
 type Props = {
-    cart: CheckoutCart;
+    cart: Pick<CheckoutCart, "restaurantName" | "items" | "subtotalInCents">;
 };
 
 export function CartReview({ cart }: Props) {

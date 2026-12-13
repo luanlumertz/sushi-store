@@ -2,11 +2,16 @@ import "server-only";
 
 import z from "zod";
 import { calculateDeliveryFee } from "@/rules/calculate-delivery-fee";
+import { assertDeliveryMinimum } from "@/rules/delivery-minimum";
 import { resolveAddressLocation } from "@/services/delivery/geocoding";
 import { getDrivingRouteDistance } from "@/lib/geoapify/routing";
 import { getDemoStoreSettings } from "@/services/store/store-settings";
 
-export async function getDemoDeliveryQuote(expectedContextId: string, input: unknown) {
+export async function getDemoDeliveryQuote(
+    expectedContextId: string,
+    input: unknown,
+    subtotalInCents: number,
+) {
     const contextId = z.uuid().parse(expectedContextId);
     const settings = await getDemoStoreSettings();
 
@@ -17,6 +22,8 @@ export async function getDemoDeliveryQuote(expectedContextId: string, input: unk
     if (!settings.isOpen) {
         throw new Error("O restaurante está fechado no momento.");
     }
+
+    assertDeliveryMinimum(subtotalInCents, settings.delivery.minimumSubtotalInCents);
 
     if (!settings.location) {
         throw new Error("A localização do restaurante ainda não foi configurada.");

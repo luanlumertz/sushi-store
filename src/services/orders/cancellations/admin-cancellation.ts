@@ -28,6 +28,7 @@ const stateSelect = {
 const listSelect = {
     ...stateSelect,
     orderId: true,
+    reason: true,
     createdAt: true,
     decidedAt: true,
     order: {

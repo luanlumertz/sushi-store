@@ -1,9 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { Address } from "@/schemas/address";
-import type { StoreSettingsInput } from "@/schemas/store-settings";
-import { updateStoreLocation, updateStoreSettings } from "@/services/store/store-settings";
+import type {
+    DeliverySettingsInput,
+    StoreLocationInput,
+    StoreSettingsInput,
+} from "@/schemas/store-settings";
+import {
+    updateStoreDeliverySettings,
+    updateStoreLocation,
+    updateStoreSettings,
+} from "@/services/store/store-settings";
 
 function revalidateStoreSettingsPaths() {
     revalidatePath("/admin/configuracoes");
@@ -15,7 +22,14 @@ export async function updateStoreSettingsAction(data: StoreSettingsInput): Promi
     revalidateStoreSettingsPaths();
 }
 
-export async function updateStoreLocationAction(data: Address): Promise<void> {
+export async function updateStoreDeliverySettingsAction(
+    data: DeliverySettingsInput,
+): Promise<void> {
+    await updateStoreDeliverySettings(data);
+    revalidateStoreSettingsPaths();
+}
+
+export async function updateStoreLocationAction(data: StoreLocationInput): Promise<void> {
     await updateStoreLocation(data);
     revalidateStoreSettingsPaths();
 }

@@ -1,6 +1,7 @@
 import z from "zod";
 import { productImages } from "@/data/product-images";
 import { ProductStatus } from "@/generated/prisma/enums";
+import { priceRangeSchema } from "@/schemas/price-range";
 
 export const productInputSchema = z.object({
     name: z
@@ -28,15 +29,15 @@ export const productInputSchema = z.object({
         }),
 });
 
-export const adminProductFiltersSchema = z.object({
-    categoryId: z.uuid().optional(),
+export const adminProductFiltersSchema = priceRangeSchema.safeExtend({
+    categoryId: z.uuid({ error: "Selecione uma categoria válida." }).optional(),
 
-    isAvailable: z.boolean().optional(),
+    isAvailable: z.boolean({ error: "Selecione uma disponibilidade válida." }).optional(),
 
-    status: z.enum(ProductStatus).optional(),
+    status: z.enum(ProductStatus, { error: "Selecione um status válido." }).optional(),
 
     search: z
-        .string()
+        .string({ error: "Informe um termo de busca válido." })
         .trim()
         .max(100, { error: "A busca deve ter no máximo 100 caracteres." })
         .optional(),

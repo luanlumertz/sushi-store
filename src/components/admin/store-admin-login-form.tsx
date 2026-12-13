@@ -12,8 +12,20 @@ import { PasswordInput } from "@/components/forms/password-input";
 import { loginInputSchema, type LoginInput } from "@/schemas/auth";
 
 const fields = [
-    { name: "email", label: "E-mail da equipe", type: "email", autoComplete: "username" },
-    { name: "password", label: "Senha", type: "password", autoComplete: "current-password" },
+    {
+        name: "email",
+        label: "E-mail da equipe",
+        type: "email",
+        autoComplete: "username",
+        placeholder: "equipe@example.com",
+    },
+    {
+        name: "password",
+        label: "Senha",
+        type: "password",
+        autoComplete: "current-password",
+        placeholder: "Digite sua senha",
+    },
 ] as const;
 
 export function StoreAdminLoginForm() {
@@ -52,6 +64,7 @@ export function StoreAdminLoginForm() {
                                 id={id}
                                 type={field.type}
                                 autoComplete={field.autoComplete}
+                                placeholder={field.placeholder}
                                 aria-invalid={!!error}
                                 aria-describedby={error ? `${id}-error` : undefined}
                                 {...form.register(field.name)}

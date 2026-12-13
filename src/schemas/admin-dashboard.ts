@@ -18,6 +18,19 @@ export const adminDashboardStateSchema = z.object({
     preparingOrders: z.number().int().nonnegative(),
     completedOrders: z.number().int().nonnegative(),
     pendingCancellationRequests: z.number().int().nonnegative(),
+    recentPendingCancellations: z.array(
+        z.object({
+            id: z.uuid(),
+            createdAt: z.iso.datetime(),
+            order: adminDashboardOrderSchema.pick({
+                id: true,
+                customerName: true,
+                status: true,
+                totalInCents: true,
+            }),
+        }),
+    ),
+    paidSalesInCents: z.number().int().nonnegative(),
     recentOrders: z.array(adminDashboardOrderSchema),
 });
 

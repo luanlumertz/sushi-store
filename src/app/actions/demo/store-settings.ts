@@ -1,26 +1,42 @@
 "use server";
 
-import type { Address } from "@/schemas/address";
-import type { StoreSettingsInput } from "@/schemas/store-settings";
-import { updateDemoStoreLocation, updateDemoStoreSettings } from "@/services/store/store-settings";
+import type {
+    DeliverySettingsInput,
+    StoreLocationInput,
+    StoreSettingsInput,
+} from "@/schemas/store-settings";
+import {
+    updateDemoStoreDeliverySettings,
+    updateDemoStoreLocation,
+    updateDemoStoreSettings,
+} from "@/services/store/store-settings";
 import { revalidatePath } from "next/cache";
+
+function revalidateDemoStoreSettingsPaths() {
+    revalidatePath("/demo/admin/configuracoes");
+    revalidatePath("/demo");
+}
 
 export async function updateDemoStoreSettingsAction(
     expectedContextId: string,
     data: StoreSettingsInput,
 ): Promise<void> {
     await updateDemoStoreSettings(expectedContextId, data);
+    revalidateDemoStoreSettingsPaths();
+}
 
-    revalidatePath("/demo/admin/configuracoes");
-    revalidatePath("/demo");
+export async function updateDemoStoreDeliverySettingsAction(
+    expectedContextId: string,
+    data: DeliverySettingsInput,
+): Promise<void> {
+    await updateDemoStoreDeliverySettings(expectedContextId, data);
+    revalidateDemoStoreSettingsPaths();
 }
 
 export async function updateDemoStoreLocationAction(
     expectedContextId: string,
-    data: Address,
+    data: StoreLocationInput,
 ): Promise<void> {
     await updateDemoStoreLocation(expectedContextId, data);
-
-    revalidatePath("/demo/admin/configuracoes");
-    revalidatePath("/demo");
+    revalidateDemoStoreSettingsPaths();
 }

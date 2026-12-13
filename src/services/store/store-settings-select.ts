@@ -9,6 +9,7 @@ const storeLocationSelect = {
     district: true,
     city: true,
     state: true,
+    postalCode: true,
     formattedAddress: true,
     latitude: true,
     longitude: true,
@@ -21,5 +22,6 @@ export const storeSettingsSelect = {
     deliveryIncludedDistanceInMeters: true,
     deliveryExtraFeePerKmInCents: true,
     deliveryMaxDistanceInMeters: true,
+    deliveryMinimumSubtotalInCents: true,
     location: { select: storeLocationSelect },
 } satisfies Prisma.StoreSettingsSelect;

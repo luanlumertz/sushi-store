@@ -1,7 +1,15 @@
 import type { ComponentProps } from "react";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { getOrderPaymentStatusLabel, orderStatusLabels } from "@/data/order-status-labels";
-import type { OrderStatus, PaymentStatus } from "@/generated/prisma/client";
+import {
+    cancellationRequestStatusLabels,
+    getOrderPaymentStatusLabel,
+    orderStatusLabels,
+} from "@/data/order-status-labels";
+import type {
+    CancellationRequestStatus,
+    OrderStatus,
+    PaymentStatus,
+} from "@/generated/prisma/client";
 
 type Variant = NonNullable<ComponentProps<typeof StatusBadge>["variant"]>;
 
@@ -24,6 +32,26 @@ const paymentVariants: Record<PaymentStatus, Variant> = {
     REFUND_PENDING: "warning",
     REFUNDED: "success",
 };
+
+const cancellationVariants: Record<CancellationRequestStatus, Variant> = {
+    PENDING: "warning",
+    APPROVED: "success",
+    REJECTED: "destructive",
+};
+
+export function CancellationRequestStatusBadge({
+    status,
+    className,
+}: {
+    status: CancellationRequestStatus;
+    className?: string;
+}) {
+    return (
+        <StatusBadge variant={cancellationVariants[status]} className={className}>
+            {status === "PENDING" ? "Aguardando" : cancellationRequestStatusLabels[status]}
+        </StatusBadge>
+    );
+}
 
 export function OrderStatusBadge({ status }: { status: OrderStatus }) {
     return <StatusBadge variant={statusVariants[status]}>{orderStatusLabels[status]}</StatusBadge>;

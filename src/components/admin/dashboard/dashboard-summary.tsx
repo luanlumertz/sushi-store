@@ -7,7 +7,11 @@ import useSWR from "swr";
 import { AdminOrderRows } from "@/components/admin/orders/order-rows";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { orderStatusLabels } from "@/data/order-status-labels";
 import { adminDashboardStateSchema, type AdminDashboardState } from "@/schemas/admin-dashboard";
+import { cn } from "@/utils/cn";
+import { formatCurrency } from "@/utils/format-currency";
+import { formatDateTime } from "@/utils/format-date-time";
 
 type Props = { mode: "STORE" | "DEMO"; initialState: AdminDashboardState; environment: ReactNode };
 
@@ -42,34 +46,41 @@ export function DashboardSummary({ mode, initialState, environment }: Props) {
 
     const state = data ?? initialState;
     const ordersPath = `${basePath}/pedidos`;
-    const metrics = [
+    const orderMetrics = [
         {
             label: "Total de pedidos",
             value: state.totalOrders,
-            links: [{ label: "Ver todos", href: ordersPath }],
+            href: ordersPath,
         },
         {
             label: "Recebidos",
             value: state.receivedOrders,
-            links: [{ label: "Ver recebidos", href: `${ordersPath}?status=RECEIVED` }],
+            href: `${ordersPath}?status=RECEIVED`,
         },
         {
             label: "Em preparo",
             value: state.preparingOrders,
-            links: [{ label: "Ver em preparo", href: `${ordersPath}?status=PREPARING` }],
-        },
-        {
-            label: "Finalizados",
-            value: state.completedOrders,
-            links: [
-                { label: "Entregues", href: `${ordersPath}?status=DELIVERED` },
-                { label: "Retirados", href: `${ordersPath}?status=PICKED_UP` },
-            ],
+            href: `${ordersPath}?status=PREPARING`,
         },
     ];
-    const stages = metrics.slice(1);
-    const maxCount = Math.max(1, ...stages.map((stage) => stage.value));
+    const stages = [
+        ...orderMetrics.slice(1),
+        { label: "Finalizados", value: state.completedOrders },
+    ];
+    const totalDisplayedOrders = stages.reduce((total, stage) => total + stage.value, 0);
     const pending = state.pendingCancellationRequests;
+    const remainingCancellations = pending - state.recentPendingCancellations.length;
+    const metrics = [
+        ...orderMetrics.map(({ value, ...metric }) => ({
+            ...metric,
+            value: value.toLocaleString("pt-BR"),
+        })),
+        {
+            label: "Vendas pagas",
+            value: formatCurrency(state.paidSalesInCents),
+            href: null,
+        },
+    ];
 
     return (
         <section aria-label="Resumo dos pedidos" className="space-y-5">
@@ -79,25 +90,30 @@ export function DashboardSummary({ mode, initialState, environment }: Props) {
                     : "Os indicadores são atualizados a cada 15 segundos. Horários de Brasília."}
             </p>
 
-            <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <dl className="grid gap-3 min-[380px]:grid-cols-2 sm:grid-cols-4">
                 {metrics.map((metric) => (
-                    <div key={metric.label} className="rounded-xl border bg-card p-4">
-                        <dt className="text-sm text-muted-foreground">{metric.label}</dt>
-                        <dd className="space-y-2">
-                            <p className="text-2xl font-semibold tabular-nums">
-                                {metric.value.toLocaleString("pt-BR")}
-                            </p>
-                            <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
-                                {metric.links.map((link) => (
-                                    <Link
-                                        key={link.href}
-                                        href={link.href}
-                                        className="underline underline-offset-4"
-                                    >
-                                        {link.label}
-                                    </Link>
-                                ))}
-                            </div>
+                    <div
+                        key={metric.label}
+                        className={cn(
+                            "relative flex min-h-24 min-w-0 flex-col rounded-xl border bg-card p-3 sm:min-h-26 sm:p-4",
+                            metric.href &&
+                                "hover:border-ring/40 has-focus-visible:ring-2 has-focus-visible:ring-ring motion-safe:transition-[scale,border-color] motion-safe:hover:scale-[1.02]",
+                        )}
+                    >
+                        <dt className="text-sm text-muted-foreground">
+                            {metric.href ? (
+                                <Link
+                                    href={metric.href}
+                                    className="after:absolute after:inset-0 focus-visible:outline-none"
+                                >
+                                    {metric.label}
+                                </Link>
+                            ) : (
+                                metric.label
+                            )}
+                        </dt>
+                        <dd className="flex flex-1 items-center text-xl font-semibold tabular-nums sm:text-2xl">
+                            <span className="wrap-anywhere min-w-0">{metric.value}</span>
                         </dd>
                     </div>
                 ))}
@@ -107,24 +123,43 @@ export function DashboardSummary({ mode, initialState, environment }: Props) {
                 <div className="min-w-0 space-y-5">
                     <section className="section-card space-y-4">
                         <h2 className="text-lg font-semibold">Pedidos por etapa</h2>
-                        <ul className="grid grid-cols-3 gap-2 rounded-lg bg-muted/55 p-3 sm:gap-4">
+                        <ul className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3 gap-y-3 rounded-lg bg-muted/55 p-3 sm:gap-x-4 sm:p-4">
                             {stages.map((stage) => (
-                                <li key={stage.label} className="min-w-0 space-y-2">
-                                    <div aria-hidden="true" className="flex h-24 items-end">
+                                <li
+                                    key={stage.label}
+                                    className="col-span-full grid grid-cols-subgrid items-center"
+                                >
+                                    <span className="text-xs text-muted-foreground">
+                                        {stage.label}
+                                    </span>
+                                    <div aria-hidden="true" className="h-2 rounded-full bg-border">
                                         <div
-                                            className="w-full rounded bg-primary/90"
-                                            style={{ height: `${(stage.value / maxCount) * 100}%` }}
+                                            className="h-full rounded-full bg-primary/90"
+                                            style={{
+                                                width: `${(stage.value / (totalDisplayedOrders || 1)) * 100}%`,
+                                            }}
                                         />
                                     </div>
-                                    <p className="text-xs text-muted-foreground">
-                                        {stage.label}{" "}
-                                        <span className="block font-medium text-foreground">
-                                            {stage.value.toLocaleString("pt-BR")}
-                                        </span>
-                                    </p>
+                                    <span className="text-right text-sm font-medium tabular-nums">
+                                        {stage.value.toLocaleString("pt-BR")}
+                                    </span>
                                 </li>
                             ))}
                         </ul>
+                        <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs">
+                            <Link
+                                href={`${ordersPath}?status=DELIVERED`}
+                                className="underline underline-offset-4"
+                            >
+                                Ver entregues
+                            </Link>
+                            <Link
+                                href={`${ordersPath}?status=PICKED_UP`}
+                                className="underline underline-offset-4"
+                            >
+                                Ver retirados
+                            </Link>
+                        </div>
                     </section>
                     <section className="section-card space-y-4">
                         <h2 className="text-lg font-semibold">
@@ -152,6 +187,41 @@ export function DashboardSummary({ mode, initialState, environment }: Props) {
                                 ? "1 solicitação pendente"
                                 : `${pending} solicitações pendentes`}
                         </StatusBadge>
+                        {state.recentPendingCancellations.length > 0 && (
+                            <ul aria-label="Solicitações pendentes recentes" className="space-y-3">
+                                {state.recentPendingCancellations.map(
+                                    ({ id, order, createdAt }) => (
+                                        <li key={id}>
+                                            <Link
+                                                href={`${ordersPath}/${order.id}#cancelamento`}
+                                                className="block rounded-md text-sm hover:underline underline-offset-4"
+                                            >
+                                                <p className="wrap-break-word font-medium">
+                                                    #{order.id.slice(0, 8).toUpperCase()} ·{" "}
+                                                    {order.customerName}
+                                                </p>
+                                                <p className="text-xs text-muted-foreground">
+                                                    {formatCurrency(order.totalInCents)} ·{" "}
+                                                    {orderStatusLabels[order.status]}
+                                                </p>
+                                                <time
+                                                    dateTime={createdAt}
+                                                    className="text-xs text-muted-foreground"
+                                                >
+                                                    {formatDateTime(new Date(createdAt))}
+                                                </time>
+                                            </Link>
+                                        </li>
+                                    ),
+                                )}
+                            </ul>
+                        )}
+                        {remainingCancellations > 0 && (
+                            <p className="text-xs text-muted-foreground">
+                                +{remainingCancellations}{" "}
+                                {remainingCancellations === 1 ? "solicitação" : "solicitações"}
+                            </p>
+                        )}
                         <Button
                             asChild
                             variant={pending > 0 ? "default" : "outline"}

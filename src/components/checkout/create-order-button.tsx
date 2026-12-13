@@ -3,10 +3,11 @@
 import { useRef, useState, useTransition } from "react";
 import { createDemoOrderAction } from "@/app/actions/demo/order";
 import type { CreateOrderInput } from "@/schemas/order";
+import type { createDemoOrder } from "@/services/orders/order";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/utils/format-currency";
 
-type CreatedOrder = Awaited<ReturnType<typeof createDemoOrderAction>>;
+type CreatedOrder = Awaited<ReturnType<typeof createDemoOrder>>;
 
 type Props = {
     input: CreateOrderInput;
@@ -32,6 +33,10 @@ export function CreateOrderButton({ input, totalInCents, onCreated, onPendingCha
         startTransition(async () => {
             try {
                 const order = await createDemoOrderAction(input);
+                if ("error" in order) {
+                    setError(order.error);
+                    return;
+                }
 
                 onCreated(order);
             } catch {

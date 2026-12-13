@@ -19,7 +19,7 @@ export function AdminNavigation({ basePath }: { basePath: "/admin" | "/demo/admi
     return (
         <nav
             aria-label="Navegação administrativa"
-            className="flex flex-wrap gap-2 bg-header px-5 py-4 lg:flex-col lg:p-6"
+            className="admin-sticky-panel flex flex-wrap gap-2 bg-header px-5 py-4 lg:mt-4 lg:flex-col lg:flex-nowrap lg:p-6"
         >
             {sections.map(([suffix, label]) => {
                 const href = basePath + suffix;

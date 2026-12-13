@@ -98,7 +98,6 @@ export function OrderSummary({ order }: { order: OrderDetails }) {
         <>
             <CartReview
                 cart={{
-                    contextId: order.contextId,
                     restaurantName: order.restaurantName,
                     subtotalInCents: order.subtotalInCents,
                     items: order.items.map((item) => ({

@@ -1,5 +1,7 @@
+"use client";
+
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Logo } from "@/components/layout/logo";
-import type { ReactNode } from "react";
 import { cn } from "@/utils/cn";
 
 type Props = {
@@ -19,8 +21,32 @@ export const Header = ({
     children,
     notice,
 }: Props) => {
+    const headerRef = useRef<HTMLElement>(null);
+
+    useLayoutEffect(() => {
+        const header = headerRef.current;
+        if (!header) return;
+
+        const rootStyle = document.documentElement.style;
+        const syncHeight = () =>
+            rootStyle.setProperty("--site-header-height", `${header.offsetHeight}px`);
+
+        syncHeight();
+        const observer = new ResizeObserver(syncHeight);
+        observer.observe(header, { box: "border-box" });
+
+        return () => {
+            observer.disconnect();
+            rootStyle.removeProperty("--site-header-height");
+        };
+    }, []);
+
     return (
-        <header className="sticky top-0 z-40 bg-header" aria-label="Cabeçalho principal">
+        <header
+            ref={headerRef}
+            className="sticky top-0 z-40 bg-header"
+            aria-label="Cabeçalho principal"
+        >
             <div className={cn("site-container flex flex-col gap-4 py-5", management && "md:px-6")}>
                 <div
                     className={cn(

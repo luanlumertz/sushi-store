@@ -13,11 +13,11 @@ type Props = {
 };
 
 const fields = [
-    { name: "street", label: "Rua" },
-    { name: "number", label: "Número" },
-    { name: "complement", label: "Complemento" },
-    { name: "district", label: "Bairro" },
-    { name: "city", label: "Cidade" },
+    { name: "street", label: "Rua", placeholder: "Ex.: Rua das Flores" },
+    { name: "number", label: "Número", placeholder: "Ex.: 123" },
+    { name: "complement", label: "Complemento", placeholder: "Ex.: Apto. 12" },
+    { name: "district", label: "Bairro", placeholder: "Ex.: Centro" },
+    { name: "city", label: "Cidade", placeholder: "Ex.: São Paulo" },
 ] as const;
 
 export function AddressFields({ form, idPrefix, complementLabel = "Complemento" }: Props) {
@@ -36,6 +36,7 @@ export function AddressFields({ form, idPrefix, complementLabel = "Complemento" 
                         </FieldLabel>
                         <Input
                             id={id}
+                            placeholder={field.placeholder}
                             aria-invalid={!!error}
                             aria-describedby={error ? `${id}-error` : undefined}
                             {...form.register(field.name)}

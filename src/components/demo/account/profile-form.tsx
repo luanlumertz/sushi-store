@@ -47,6 +47,7 @@ export function DemoProfileForm({ contextId, userId, name, email }: Props) {
                         defaultValue={name}
                         autoComplete="name"
                         maxLength={100}
+                        placeholder="Seu nome completo"
                         aria-invalid={!!form.formState.errors.name}
                         aria-describedby={
                             form.formState.errors.name ? "profile-name-error" : undefined

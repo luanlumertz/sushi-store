@@ -2,14 +2,17 @@ import z from "zod";
 import { getDemoOrderAccess } from "@/services/access/demo-order-access";
 import { getDemoCustomerOrders } from "@/services/orders/customer-orders";
 import { getLinkableDemoOrders } from "@/services/orders/order-linking";
+import { parseOrderSearchParams } from "@/utils/search-params/parse-order-search-params";
 
 const querySchema = z.object({ contextId: z.uuid(), userId: z.uuid() });
 const headers = { "Cache-Control": "private, no-store" };
 
 export async function GET(request: Request) {
-    const query = querySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams));
+    const params = new URL(request.url).searchParams;
+    const query = querySchema.safeParse(Object.fromEntries(params));
+    const filters = parseOrderSearchParams(params);
 
-    if (!query.success) {
+    if (!query.success || !filters.success) {
         return Response.json({ message: "Consulta inválida." }, { status: 400, headers });
     }
 
@@ -25,7 +28,7 @@ export async function GET(request: Request) {
         }
 
         const [orders, linkableOrders] = await Promise.all([
-            getDemoCustomerOrders(contextId, userId),
+            getDemoCustomerOrders(contextId, userId, filters.data),
             getLinkableDemoOrders(contextId, userId),
         ]);
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 import { checkoutCustomerSchema, checkoutFulfillmentTypeSchema } from "@/schemas/checkout";
 import { useCheckoutStore } from "@/components/providers/context-stores-provider";
@@ -16,10 +16,12 @@ const formSchema = checkoutCustomerSchema.extend({
 type FormValues = z.infer<typeof formSchema>;
 
 type Props = {
+    suggestedName: string;
+    deliveryMinimumMessage: string | null;
     onContinue: (values: FormValues) => void;
 };
 
-export function CheckoutCustomerForm({ onContinue }: Props) {
+export function CheckoutCustomerForm({ suggestedName, deliveryMinimumMessage, onContinue }: Props) {
     const name = useCheckoutStore((state) => state.name);
     const fulfillmentType = useCheckoutStore((state) => state.fulfillmentType);
     const setName = useCheckoutStore((state) => state.setName);
@@ -28,12 +30,16 @@ export function CheckoutCustomerForm({ onContinue }: Props) {
     const form = useForm<FormValues>({
         resolver: zodResolver(formSchema),
         defaultValues: {
-            name,
+            name: name || suggestedName,
             fulfillmentType: fulfillmentType ?? undefined,
         },
     });
+    const selectedFulfillmentType = useWatch({ control: form.control, name: "fulfillmentType" });
+    const deliveryBlocked = selectedFulfillmentType === "DELIVERY" && !!deliveryMinimumMessage;
 
     function onSubmit(values: FormValues) {
+        if (values.fulfillmentType === "DELIVERY" && deliveryMinimumMessage) return;
+
         setName(values.name);
         setFulfillmentType(values.fulfillmentType);
         onContinue(values);
@@ -48,6 +54,7 @@ export function CheckoutCustomerForm({ onContinue }: Props) {
                 <Input
                     id="checkout-customer-name"
                     autoComplete="name"
+                    placeholder="Seu nome completo"
                     aria-invalid={!!form.formState.errors.name}
                     aria-describedby={
                         form.formState.errors.name ? "checkout-customer-name-error" : undefined
@@ -98,9 +105,17 @@ export function CheckoutCustomerForm({ onContinue }: Props) {
                 <FieldError id="checkout-fulfillment-type-error">
                     {form.formState.errors.fulfillmentType?.message}
                 </FieldError>
+                {deliveryBlocked && (
+                    <p
+                        role="status"
+                        className="rounded-lg bg-destructive-surface p-3 text-sm text-destructive"
+                    >
+                        {deliveryMinimumMessage}
+                    </p>
+                )}
             </fieldset>
 
-            <Button type="submit" className="w-full">
+            <Button type="submit" className="w-full" disabled={deliveryBlocked}>
                 Continuar
             </Button>
         </form>

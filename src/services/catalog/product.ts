@@ -194,6 +194,7 @@ async function getAdminProducts(scope: ProductScope, filters: AdminProductFilter
             categoryId: input.categoryId,
             isAvailable: input.isAvailable,
             status: input.status,
+            priceInCents: { gte: input.minPriceInCents, lte: input.maxPriceInCents },
             name: input.search ? { contains: input.search, mode: "insensitive" } : undefined,
         },
         select: adminProductSelect,

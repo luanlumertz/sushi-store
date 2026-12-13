@@ -1,34 +1,30 @@
 import Link from "next/link";
-import {
-    setDemoProductAvailabilityAction,
-    setDemoProductStatusAction,
-} from "@/app/actions/demo/product";
-import {
-    setStoreProductAvailabilityAction,
-    setStoreProductStatusAction,
-} from "@/app/actions/store/product";
-import { ProductAvailabilityButton } from "@/components/admin/products/product-availability-button";
+import { Plus } from "lucide-react";
+import { AdminPageHeading } from "@/components/admin/admin-page-heading";
 import { ProductFilters } from "@/components/admin/products/product-filters";
-import { ProductStatusSelect } from "@/components/admin/products/product-status-select";
+import { ProductVisibilityActions } from "@/components/admin/products/product-visibility-actions";
+import { productStatusLabels } from "@/data/product-status-labels";
+import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/utils/format-currency";
 import type { AdminProductFilters } from "@/schemas/product";
 import type { AdminProduct } from "@/services/catalog/product";
 import type { Category } from "@/types/category";
 
-const productStatusLabels = { DRAFT: "Rascunho", PUBLISHED: "Publicado", ARCHIVED: "Arquivado" };
 const productPaths = { STORE: "/admin/produtos", DEMO: "/demo/admin/produtos" } as const;
 type Mode = keyof typeof productPaths;
 
-export function InvalidProductFilters({ mode }: { mode: Mode }) {
+export function InvalidProductFilters({ mode, message }: { mode: Mode; message: string }) {
     return (
-        <main className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8">
-            <h1 className="text-2xl font-semibold">
-                Produtos da {mode === "STORE" ? "Loja" : "Demo"}
-            </h1>
-            <p>Não foi possível aplicar os filtros informados.</p>
-            <Link href={productPaths[mode]} className="inline-block text-sm underline">
-                Limpar filtros
-            </Link>
+        <main className="space-y-6 px-5 py-6 sm:p-8">
+            <AdminPageHeading title="Produtos" />
+            <section className="section-card space-y-4">
+                <p role="alert" className="text-sm text-destructive">
+                    Não foi possível aplicar os filtros informados. {message}
+                </p>
+                <Button asChild variant="outline">
+                    <Link href={productPaths[mode]}>Limpar filtros</Link>
+                </Button>
+            </section>
         </main>
     );
 }
@@ -42,37 +38,31 @@ type Props = {
 
 export function ProductsManagement({ mode, products, categories, filters }: Props) {
     const basePath = productPaths[mode];
-    const isStore = mode === "STORE";
-    const setAvailabilityAction = isStore
-        ? setStoreProductAvailabilityAction
-        : setDemoProductAvailabilityAction;
-    const setStatusAction = isStore ? setStoreProductStatusAction : setDemoProductStatusAction;
-    const hasFilters = !!(
+    const hasFilters = Boolean(
         filters.search ||
         filters.categoryId ||
         filters.status ||
-        filters.isAvailable !== undefined
+        filters.isAvailable !== undefined ||
+        filters.minPriceInCents !== undefined ||
+        filters.maxPriceInCents !== undefined,
     );
 
     return (
-        <main className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8">
-            <header className="space-y-2">
-                <h1 className="text-2xl font-semibold">Produtos da {isStore ? "Loja" : "Demo"}</h1>
-                <p className="text-sm text-muted-foreground">
-                    {isStore
-                        ? "As alterações afetam o cardápio público da Loja."
-                        : "As alterações afetam somente esta demonstração."}
-                </p>
-                <div className="flex flex-wrap gap-4">
-                    <Link href={isStore ? "/admin" : "/demo"} className="text-sm underline">
-                        {isStore ? "Voltar para a administração" : "Voltar para a Demo"}
-                    </Link>
-                    <Link href={`${basePath}/novo`} className="text-sm underline">
-                        Novo produto
-                    </Link>
-                </div>
-            </header>
-
+        <main className="space-y-6 px-5 py-6 sm:p-8">
+            <AdminPageHeading
+                title="Produtos"
+                description={
+                    mode === "STORE"
+                        ? "Gerencie os produtos do cardápio da Loja."
+                        : "Gerencie o cardápio fictício desta sessão."
+                }
+            />
+            <Button asChild>
+                <Link href={`${basePath}/novo`}>
+                    <Plus aria-hidden="true" />
+                    Novo produto
+                </Link>
+            </Button>
             <ProductFilters
                 key={JSON.stringify(filters)}
                 categories={categories}
@@ -80,64 +70,91 @@ export function ProductsManagement({ mode, products, categories, filters }: Prop
                 basePath={basePath}
             />
 
-            {products.length === 0 ? (
-                <div className="space-y-3 rounded-lg border p-4 text-sm">
-                    <p className="text-muted-foreground">
-                        {hasFilters
-                            ? "Nenhum produto corresponde aos filtros informados."
-                            : "Nenhum produto cadastrado. Adicione o primeiro produto para começar."}
-                    </p>
-                    <Link href={hasFilters ? basePath : `${basePath}/novo`} className="underline">
-                        {hasFilters ? "Limpar filtros" : "Cadastrar produto"}
-                    </Link>
-                </div>
-            ) : (
-                <ul className="divide-y rounded-lg border">
-                    {products.map((product) => (
-                        <li
-                            key={product.id}
-                            className="flex items-center justify-between gap-4 p-4"
+            <section className="section-card space-y-4">
+                <h2 className="text-lg font-semibold">
+                    Cardápio · {products.length === 1 ? "1 produto" : `${products.length} produtos`}
+                </h2>
+                {products.length === 0 ? (
+                    <div className="space-y-3 rounded-lg bg-muted/55 p-4 text-sm">
+                        <p className="text-muted-foreground">
+                            {hasFilters
+                                ? "Nenhum produto corresponde aos filtros informados."
+                                : "Nenhum produto cadastrado."}
+                        </p>
+                        <Button asChild variant="outline">
+                            <Link href={hasFilters ? basePath : `${basePath}/novo`}>
+                                {hasFilters ? "Limpar filtros" : "Cadastrar produto"}
+                            </Link>
+                        </Button>
+                    </div>
+                ) : (
+                    <>
+                        <div
+                            aria-hidden="true"
+                            className="mb-3 hidden grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1fr)_156px] gap-4 rounded-md bg-muted px-4 py-2 text-xs font-medium text-muted-foreground md:grid"
                         >
-                            <div className="min-w-0">
-                                <h2 className="wrap-break-word font-medium">{product.name}</h2>
-                                <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
-                                    <span>{product.category.name}</span>
-                                    <span aria-hidden="true">•</span>
-                                    <span>{productStatusLabels[product.status]}</span>
-                                    <span aria-hidden="true">•</span>
-                                    <span>
-                                        {product.isAvailable ? "Disponível" : "Indisponível"}
-                                    </span>
-                                </div>
-                            </div>
-                            <div className="flex shrink-0 flex-col items-end gap-2">
-                                <p className="whitespace-nowrap font-medium tabular-nums">
-                                    {formatCurrency(product.priceInCents)}
-                                </p>
-                                <ProductAvailabilityButton
-                                    productId={product.id}
-                                    productName={product.name}
-                                    isAvailable={product.isAvailable}
-                                    setAvailabilityAction={setAvailabilityAction}
-                                />
-                                <ProductStatusSelect
-                                    productId={product.id}
-                                    productName={product.name}
-                                    status={product.status}
-                                    setStatusAction={setStatusAction}
-                                />
-                                <Link
-                                    href={`${basePath}/${product.id}/editar`}
-                                    aria-label={`Editar ${product.name}`}
-                                    className="text-sm underline"
+                            <span>Produto</span>
+                            <span>Situação</span>
+                            <span>Preço</span>
+                            <span>Ações</span>
+                        </div>
+                        <ul className="space-y-3">
+                            {products.map((product) => (
+                                <li
+                                    key={product.id}
+                                    className="grid items-start gap-3 rounded-lg bg-muted/55 p-4 text-sm md:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1fr)_156px] md:gap-4"
                                 >
-                                    Editar
-                                </Link>
-                            </div>
-                        </li>
-                    ))}
-                </ul>
-            )}
+                                    <div className="min-w-0 space-y-1">
+                                        <h3 className="wrap-break-word font-semibold">
+                                            {product.name}
+                                        </h3>
+                                        <p className="text-xs text-muted-foreground">
+                                            {product.category.name}
+                                        </p>
+                                    </div>
+                                    <div className="space-y-1 text-muted-foreground">
+                                        <p>
+                                            <span className="md:sr-only">Publicação: </span>
+                                            {productStatusLabels[product.status]}
+                                        </p>
+                                        <p className="text-xs">
+                                            {product.isAvailable ? "Disponível" : "Indisponível"}
+                                        </p>
+                                    </div>
+                                    <p className="font-medium tabular-nums">
+                                        <span className="md:sr-only">Preço: </span>
+                                        {formatCurrency(product.priceInCents)}
+                                    </p>
+                                    <div className="flex items-center gap-2">
+                                        <Button
+                                            asChild
+                                            variant="outline"
+                                            className="min-w-0 flex-1"
+                                        >
+                                            <Link
+                                                href={`${basePath}/${product.id}/editar`}
+                                                aria-label={`Editar ${product.name}`}
+                                            >
+                                                Editar
+                                            </Link>
+                                        </Button>
+                                        <ProductVisibilityActions
+                                            mode={mode}
+                                            product={{
+                                                id: product.id,
+                                                name: product.name,
+                                                status: product.status,
+                                                isAvailable: product.isAvailable,
+                                            }}
+                                            compact
+                                        />
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    </>
+                )}
+            </section>
         </main>
     );
 }

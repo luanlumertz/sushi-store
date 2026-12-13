@@ -1,5 +1,10 @@
 import z from "zod";
 import { calculateDeliveryFee } from "@/rules/calculate-delivery-fee";
+import { addressSchema, postalCodeSchema } from "@/schemas/address";
+
+export const storeLocationInputSchema = addressSchema.extend({
+    postalCode: postalCodeSchema.optional(),
+});
 
 const moneySchema = z
     .int32({ error: "Informe um valor válido dentro do limite permitido." })
@@ -9,19 +14,16 @@ const distanceSchema = z
     .nonnegative({ error: "A distância não pode ser negativa." });
 const MAX_DELIVERY_FEE_IN_CENTS = 2_147_483_647;
 
-export const storeSettingsInputSchema = z
+export const storeSettingsInputSchema = z.object({
+    isOpen: z.boolean({ error: "Informe se o restaurante está aberto." }),
+});
+
+export const deliverySettingsInputSchema = z
     .object({
-        name: z
-            .string({ error: "Informe o nome do restaurante." })
-            .trim()
-            .min(2, { error: "O nome deve ter pelo menos 2 caracteres." })
-            .max(100, { error: "O nome deve ter no máximo 100 caracteres." }),
-
-        isOpen: z.boolean({ error: "Informe se o restaurante está aberto." }),
-
         deliveryBaseFeeInCents: moneySchema,
         deliveryIncludedDistanceInMeters: distanceSchema,
         deliveryExtraFeePerKmInCents: moneySchema,
+        deliveryMinimumSubtotalInCents: moneySchema,
         deliveryMaxDistanceInMeters: distanceSchema.positive({
             error: "A distância máxima deve ser maior que zero.",
         }),
@@ -57,3 +59,5 @@ export const storeSettingsInputSchema = z
     });
 
 export type StoreSettingsInput = z.infer<typeof storeSettingsInputSchema>;
+export type DeliverySettingsInput = z.infer<typeof deliverySettingsInputSchema>;
+export type StoreLocationInput = z.infer<typeof storeLocationInputSchema>;

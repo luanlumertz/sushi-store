@@ -58,6 +58,9 @@ export const orderDetailsSelect = {
             status: true,
             createdAt: true,
             decidedAt: true,
+            reason: true,
+            customerComment: true,
+            decisionComment: true,
             refunds: {
                 orderBy: [{ attemptNumber: "desc" }, { id: "desc" }],
                 select: {

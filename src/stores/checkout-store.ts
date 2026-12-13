@@ -5,6 +5,7 @@ import { createStore } from "zustand/vanilla";
 
 type CheckoutAddressDraft = Omit<Address, "state"> & {
     state: string;
+    postalCode?: string;
 };
 
 type States = {

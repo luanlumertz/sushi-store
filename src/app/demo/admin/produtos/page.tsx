@@ -17,7 +17,9 @@ export default async function Page({ searchParams }: Props) {
     if (!session) redirect("/");
 
     const result = parseProductSearchParams(await searchParams);
-    if (!result.success) return <InvalidProductFilters mode="DEMO" />;
+    if (!result.success) {
+        return <InvalidProductFilters mode="DEMO" message={result.error.issues[0].message} />;
+    }
 
     const [products, categories] = await Promise.all([
         getDemoAdminProducts(result.data),

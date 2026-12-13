@@ -3,8 +3,8 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
-import { ArrowLeft, LogIn, LogOut, ShoppingCart, Sun, UserRound, X } from "lucide-react";
+import { useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { ArrowLeft, LogOut, ShoppingCart, Sun, X } from "lucide-react";
 import { startDemoSession } from "@/app/actions/demo/session";
 import { logoutStoreAdminAction } from "@/app/actions/store/admin-auth";
 import { Header } from "@/components/layout/header";
@@ -45,7 +45,32 @@ const DemoCartReview = dynamic(
 );
 
 type Mode = "STORE" | "DEMO";
-type NavigationLink = { href: string; label: string; mobileLabel?: string };
+type NavigationLink = {
+    href: string;
+    label: string;
+    mobileLabel?: string;
+    isCurrentSection?: boolean;
+};
+
+const noticeDismissalKeys = {
+    STORE: "sushi-store:banner-dismissed:STORE",
+    DEMO: "sushi-store:banner-dismissed:DEMO",
+} satisfies Record<Mode, string>;
+
+function subscribeToNoticeStorage(onChange: () => void) {
+    window.addEventListener("storage", onChange);
+    return () => window.removeEventListener("storage", onChange);
+}
+
+function readNoticeDismissal(mode: Mode) {
+    try {
+        return sessionStorage.getItem(noticeDismissalKeys[mode]) === "true";
+    } catch {
+        return false;
+    }
+}
+
+const getServerNoticeDismissal = () => null;
 
 function HeaderSelect({
     label,
@@ -73,29 +98,6 @@ function HeaderSelect({
                 ))}
             </SelectContent>
         </Select>
-    );
-}
-
-function HeaderAccount({ customerName }: { customerName: string | null }) {
-    const Icon = customerName ? UserRound : LogIn;
-
-    return (
-        <Button
-            asChild
-            variant="outline"
-            className="size-11 p-0 md:h-11.5 md:w-auto md:px-4.5 md:py-3"
-        >
-            <Link
-                href={customerName ? "/demo/conta" : "/demo/login"}
-                aria-label={customerName ? `Minha conta: ${customerName}` : "Entrar"}
-                title={customerName ?? "Entrar"}
-            >
-                <Icon aria-hidden="true" />
-                <span className="hidden max-w-24 truncate md:block">
-                    {customerName ?? "Entrar"}
-                </span>
-            </Link>
-        </Button>
     );
 }
 
@@ -132,10 +134,24 @@ export function EnvironmentNavigation() {
     const mode: Mode = isDemo ? "DEMO" : "STORE";
     const [requestedMode, setRequestedMode] = useState<Mode | null>(null);
     const [dismissedNotices, setDismissedNotices] = useState<Partial<Record<Mode, boolean>>>({});
+    const storedNoticeDismissal = useSyncExternalStore<boolean | null>(
+        subscribeToNoticeStorage,
+        () => readNoticeDismissal(mode),
+        getServerNoticeDismissal,
+    );
     const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
     const navigating = useRef(false);
     const seenModes = useRef(new Set<Mode>());
+
+    function dismissNotice() {
+        setDismissedNotices((current) => ({ ...current, [mode]: true }));
+        try {
+            sessionStorage.setItem(noticeDismissalKeys[mode], "true");
+        } catch {
+            // O aviso continua fechado enquanto a navegação estiver ativa.
+        }
+    }
 
     function hasSeenMode(target: Mode) {
         if (seenModes.current.has(target)) return true;
@@ -188,11 +204,25 @@ export function EnvironmentNavigation() {
 
     const links: NavigationLink[] = isDemo
         ? [
-              { href: "/demo", label: "Cardápio" },
-              { href: "/demo/pedidos", label: "Meus pedidos", mobileLabel: "Pedidos" },
+              {
+                  href: "/demo",
+                  label: "Cardápio",
+                  isCurrentSection: pathname.startsWith("/demo/produtos/"),
+              },
+              {
+                  href: "/demo/pedidos",
+                  label: "Meus pedidos",
+                  mobileLabel: "Pedidos",
+                  isCurrentSection: pathname.startsWith("/demo/pedidos/"),
+              },
+              {
+                  href: "/demo/conta",
+                  label: "Minha conta",
+                  isCurrentSection: pathname === "/demo/login" || pathname === "/demo/cadastro",
+              },
           ]
         : [
-              { href: "/", label: "Cardápio" },
+              { href: "/", label: "Cardápio", isCurrentSection: pathname.startsWith("/produtos/") },
               { href: "/admin", label: "Administração" },
           ];
 
@@ -275,9 +305,6 @@ export function EnvironmentNavigation() {
                                 </Button>
                             </form>
                         )}
-                        {isDemo && !isDemoAdmin && (
-                            <HeaderAccount customerName={activeDemo?.customerName ?? null} />
-                        )}
                         {!isAdmin && (
                             <HeaderCart
                                 key={pathname}
@@ -289,6 +316,7 @@ export function EnvironmentNavigation() {
                 }
                 notice={
                     !isStoreAdmin &&
+                    storedNoticeDismissal === false &&
                     !dismissedNotices[mode] && (
                         <div className="bg-info text-info-foreground">
                             <div className="site-container flex items-start gap-4 py-3">
@@ -309,12 +337,7 @@ export function EnvironmentNavigation() {
                                     size="icon"
                                     aria-label="Fechar aviso"
                                     className="-my-1 shrink-0 text-info-foreground hover:bg-info-foreground/10 hover:text-info-foreground self-center"
-                                    onClick={() =>
-                                        setDismissedNotices((current) => ({
-                                            ...current,
-                                            [mode]: true,
-                                        }))
-                                    }
+                                    onClick={dismissNotice}
                                 >
                                     <X aria-hidden="true" />
                                 </Button>
@@ -326,24 +349,32 @@ export function EnvironmentNavigation() {
                 {!isAdmin && (
                     <nav
                         aria-label="Navegação principal"
-                        className="flex min-h-4.75 flex-wrap items-center gap-x-6 gap-y-3 text-[13px]"
+                        className="-ml-2.5 flex min-h-4.75 flex-wrap items-center gap-x-1.5 gap-y-3 text-[13px]"
                     >
-                        {links.map(({ href, label, mobileLabel }) => (
+                        {links.map(({ href, label, mobileLabel, isCurrentSection }) => (
                             <Link
                                 key={href}
                                 href={href}
                                 aria-label={label}
-                                aria-current={pathname === href ? "page" : undefined}
-                                className="-my-3 inline-flex min-h-11 items-center font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground"
+                                aria-current={
+                                    pathname === href
+                                        ? "page"
+                                        : isCurrentSection
+                                          ? "location"
+                                          : undefined
+                                }
+                                className="group -my-2 inline-flex min-h-11 items-center rounded-md font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground aria-[current]:text-foreground"
                             >
-                                {mobileLabel ? (
-                                    <>
-                                        <span className="md:hidden">{mobileLabel}</span>
-                                        <span className="hidden md:inline">{label}</span>
-                                    </>
-                                ) : (
-                                    label
-                                )}
+                                <span className="relative rounded-md px-2.5 py-1.5 whitespace-nowrap motion-safe:transition-colors group-hover:bg-muted/80 group-focus-visible:bg-muted/80 group-aria-[current]:bg-muted after:pointer-events-none after:absolute after:bottom-0.5 after:left-1/2 after:h-0.5 after:w-5 after:-translate-x-1/2 after:rounded-full after:bg-current after:opacity-0 motion-safe:after:transition-opacity group-hover:after:opacity-25 group-focus-visible:after:opacity-25 group-aria-[current]:after:bg-ring group-aria-[current]:after:opacity-100">
+                                    {mobileLabel ? (
+                                        <>
+                                            <span className="md:hidden">{mobileLabel}</span>
+                                            <span className="hidden md:inline">{label}</span>
+                                        </>
+                                    ) : (
+                                        label
+                                    )}
+                                </span>
                             </Link>
                         ))}
                     </nav>

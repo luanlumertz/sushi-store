@@ -1,18 +1,18 @@
 import Link from "next/link";
 import { AdminPageHeading } from "@/components/admin/admin-page-heading";
-import { OrderFilters } from "@/components/admin/orders/order-filters";
+import { OrderFilters } from "@/components/orders/order-filters";
 import { AdminOrderRows } from "@/components/admin/orders/order-rows";
 import { OrdersListRefresh } from "@/components/orders/orders-list-refresh";
 import { Button } from "@/components/ui/button";
 import type { AdminOrderListItem } from "@/services/orders/admin-order";
-import type { AdminOrderFilters } from "@/schemas/order";
+import type { OrderFilterValues } from "@/schemas/order";
 import { getOrderFiltersQuery } from "@/utils/search-params/parse-order-search-params";
 
 type Props = {
     mode: "STORE" | "DEMO";
     contextId: string;
     orders: AdminOrderListItem[];
-    filters: AdminOrderFilters;
+    filters: OrderFilterValues;
 };
 
 export function InvalidOrderFilters({ mode, message }: { mode: Props["mode"]; message: string }) {

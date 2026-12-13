@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { Footer } from "@/components/layout/footer";
 import { OrderBackButton } from "@/components/demo/orders/order-back-button";
 import { OrderAddresses, OrderSummary } from "@/components/orders/order-details-content";
@@ -7,7 +8,7 @@ import { OrderPaymentBadge, OrderStatusBadge } from "@/components/orders/order-s
 import { OrderTrackingRefresh } from "@/components/orders/order-tracking-refresh";
 import { StartPaymentButton } from "@/components/demo/orders/start-payment-button";
 import { CancelUnpaidOrderButton } from "@/components/demo/orders/cancel-unpaid-order-button";
-import { RequestOrderCancellationButton } from "@/components/demo/orders/request-order-cancellation-button";
+import { Button } from "@/components/ui/button";
 import { CancellationRequestHistory } from "@/components/demo/orders/cancellation-request-history";
 import { getDemoOrderById } from "@/services/orders/order";
 import { canCancelUnpaidOrder, canRequestPaidOrderCancellation } from "@/rules/order-cancellation";
@@ -44,11 +45,7 @@ export default async function Page({ params }: Props) {
     });
     const paymentNeedsRetry =
         order.status === "AWAITING_PAYMENT" && ["FAILED", "EXPIRED"].includes(order.paymentStatus);
-    const title = paymentNeedsRetry
-        ? "O pagamento não foi concluído"
-        : hasPendingCancellationRequest && order.status !== "CANCELLED"
-          ? "Recebemos sua solicitação"
-          : headings[order.status];
+    const title = paymentNeedsRetry ? "O pagamento não foi concluído" : headings[order.status];
     const latestRequest = order.cancellationRequests[0];
     const confirmedRefund = order.cancellationRequests
         .flatMap((request) => request.refunds)
@@ -153,15 +150,19 @@ export default async function Page({ params }: Props) {
                                 )}
                             <OrderProgress order={order} />
                             {canRequestCancellation && (
-                                <RequestOrderCancellationButton
-                                    key={`request:${order.id}:${order.version}`}
-                                    input={cancellationInput}
-                                />
+                                <Button asChild variant="outline" className="w-full">
+                                    <Link href={`/demo/pedidos/${order.id}/cancelamento`}>
+                                        Solicitar cancelamento
+                                    </Link>
+                                </Button>
                             )}
                         </div>
                         {order.cancellationRequests.length > 0 && (
                             <div className="section-card [&_h2]:text-xl">
-                                <CancellationRequestHistory requests={order.cancellationRequests} />
+                                <CancellationRequestHistory
+                                    requests={order.cancellationRequests}
+                                    orderPath={`/demo/pedidos/${order.id}`}
+                                />
                             </div>
                         )}
                     </div>

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { DeliveryMinimumError } from "@/rules/delivery-minimum";
 import { createDemoOrder } from "@/services/orders/order";
 import { advanceDemoOrder } from "@/services/orders/admin-order";
 import { cancelUnpaidDemoOrder } from "@/services/orders/cancellations/order-cancellation";
@@ -11,6 +12,7 @@ import type {
     CreateOrderInput,
     DecideDemoOrderCancellationInput,
     RequestPaidDemoOrderCancellationInput,
+    RejectDemoOrderCancellationInput,
     LinkDemoOrdersInput,
 } from "@/schemas/order";
 
@@ -28,6 +30,8 @@ function revalidateDemoOrderPaths(orderId: string) {
     revalidatePath("/demo/pedidos");
     revalidatePath(`/demo/admin/pedidos/${orderId}`);
     revalidatePath(`/demo/pedidos/${orderId}`);
+    revalidatePath(`/demo/pedidos/${orderId}/cancelamento`);
+    revalidatePath(`/demo/admin/cancelamentos/${orderId}`);
 }
 
 export async function linkDemoOrdersAction(input: LinkDemoOrdersInput) {
@@ -41,14 +45,19 @@ export async function linkDemoOrdersAction(input: LinkDemoOrdersInput) {
 }
 
 export async function createDemoOrderAction(input: CreateOrderInput) {
-    const order = await createDemoOrder(input);
+    try {
+        const order = await createDemoOrder(input);
 
-    revalidatePath("/demo/pedidos");
-    revalidatePath("/demo");
-    revalidatePath("/demo/admin");
-    revalidatePath("/demo/admin/pedidos");
+        revalidatePath("/demo/pedidos");
+        revalidatePath("/demo");
+        revalidatePath("/demo/admin");
+        revalidatePath("/demo/admin/pedidos");
 
-    return order;
+        return order;
+    } catch (error) {
+        if (error instanceof DeliveryMinimumError) return { error: error.message };
+        throw error;
+    }
 }
 
 export async function advanceDemoOrderAction(input: AdvanceOrderInput): Promise<void> {
@@ -67,14 +76,15 @@ export async function cancelUnpaidDemoOrderAction(
 
 export async function requestPaidDemoOrderCancellationAction(
     input: RequestPaidDemoOrderCancellationInput,
-): Promise<void> {
+) {
     const order = await requestPaidDemoOrderCancellation(input);
 
     revalidateDemoOrderPaths(order.id);
+    return { requestId: order.cancellationRequestId };
 }
 
 export async function rejectDemoOrderCancellationRequestAction(
-    input: DecideDemoOrderCancellationInput,
+    input: RejectDemoOrderCancellationInput,
 ): Promise<void> {
     const order = await rejectDemoOrderCancellationRequest(input);
 
