@@ -53,6 +53,8 @@ function adminOrdersWhere(
     input: AdminOrderFilters,
 ): Prisma.OrderWhereInput {
     const filters = adminOrderFiltersSchema.parse(input);
+    // Preserva % e _ como caracteres literais na busca do PostgreSQL.
+    const search = filters.search?.replace(/[\\%_]/g, "\\$&");
     const from = filters.dateFrom ? new Date(`${filters.dateFrom}T00:00:00-03:00`) : undefined;
     const until = filters.dateTo ? new Date(`${filters.dateTo}T00:00:00-03:00`) : undefined;
 
@@ -64,7 +66,19 @@ function adminOrdersWhere(
             buildAdminOrderWhere(scope),
             {
                 status: filters.status,
+                fulfillmentType: filters.fulfillmentType,
                 createdAt: from || until ? { gte: from, lt: until } : undefined,
+                OR: search
+                    ? [
+                          { customerName: { contains: search, mode: "insensitive" } },
+                          {
+                              id: {
+                                  startsWith: search.replace(/^#\s*(?=[\da-f])/i, ""),
+                                  mode: "insensitive",
+                              },
+                          },
+                      ]
+                    : undefined,
             },
         ],
     };

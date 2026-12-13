@@ -2,7 +2,7 @@ import { z } from "zod";
 import { addressSchema } from "@/schemas/address";
 import { checkoutReviewInputSchema } from "@/schemas/checkout";
 import { coordinatesSchema } from "@/schemas/location";
-import { OrderStatus, PaymentStatus } from "@/generated/prisma/enums";
+import { FulfillmentType, OrderStatus, PaymentStatus } from "@/generated/prisma/enums";
 
 export const createOrderInputSchema = checkoutReviewInputSchema.extend({
     contextId: z.uuid({ error: "Contexto inválido." }),
@@ -60,9 +60,19 @@ const orderFilterDateSchema = z.iso
     .date({ error: "Informe uma data válida no formato AAAA-MM-DD." })
     .refine((date) => !date.startsWith("0000-"), { error: "Informe um ano entre 0001 e 9999." });
 
+export const MAX_ORDER_SEARCH_LENGTH = 100;
+
 export const adminOrderFiltersSchema = z
     .object({
+        search: z
+            .string()
+            .trim()
+            .max(MAX_ORDER_SEARCH_LENGTH, { error: "A busca deve ter no máximo 100 caracteres." })
+            .optional(),
         status: z.enum(OrderStatus, { error: "Selecione um status de pedido válido." }).optional(),
+        fulfillmentType: z
+            .enum(FulfillmentType, { error: "Selecione uma forma de recebimento válida." })
+            .optional(),
         dateFrom: orderFilterDateSchema.optional(),
         dateTo: orderFilterDateSchema.optional(),
     })

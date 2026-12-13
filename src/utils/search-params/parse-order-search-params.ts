@@ -10,7 +10,9 @@ export function parseOrderSearchParams(params: SearchParams | URLSearchParams) {
     }
 
     return adminOrderFiltersSchema.safeParse({
+        search: read("search") || undefined,
         status: read("status") || undefined,
+        fulfillmentType: read("fulfillmentType") || undefined,
         dateFrom: read("dateFrom") || undefined,
         dateTo: read("dateTo") || undefined,
     });
@@ -18,7 +20,9 @@ export function parseOrderSearchParams(params: SearchParams | URLSearchParams) {
 
 export function getOrderFiltersQuery(filters: AdminOrderFilters): string {
     const params = new URLSearchParams();
+    if (filters.search) params.set("search", filters.search);
     if (filters.status) params.set("status", filters.status);
+    if (filters.fulfillmentType) params.set("fulfillmentType", filters.fulfillmentType);
     if (filters.dateFrom) params.set("dateFrom", filters.dateFrom);
     if (filters.dateTo) params.set("dateTo", filters.dateTo);
     return params.toString();
