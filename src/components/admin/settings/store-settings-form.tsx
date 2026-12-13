@@ -6,7 +6,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import {
     Select,
     SelectContent,
@@ -30,7 +29,7 @@ export function StoreSettingsForm({ settings, saveAction }: Props) {
         defaultValues: settings,
     });
     const hasChanges = useFormChanges(form, storeSettingsInputSchema);
-    const { errors, isSubmitting, defaultValues } = form.formState;
+    const { isSubmitting, defaultValues } = form.formState;
     const isOpen = defaultValues?.isOpen ?? settings.isOpen;
 
     async function onSubmit(values: StoreSettingsInput) {
@@ -53,19 +52,6 @@ export function StoreSettingsForm({ settings, saveAction }: Props) {
                         {isOpen ? "Restaurante aberto" : "Restaurante fechado"}
                     </StatusBadge>
                     <h2 className="text-lg font-semibold">Funcionamento</h2>
-                    <Field data-invalid={!!errors.name}>
-                        <FieldLabel htmlFor="settings-name">Nome do restaurante</FieldLabel>
-                        <Input
-                            id="settings-name"
-                            maxLength={100}
-                            placeholder="Ex.: Sushi Store"
-                            aria-invalid={!!errors.name}
-                            aria-describedby={errors.name ? "settings-name-error" : undefined}
-                            {...form.register("name")}
-                        />
-                        <FieldError id="settings-name-error">{errors.name?.message}</FieldError>
-                    </Field>
-
                     <Controller
                         name="isOpen"
                         control={form.control}

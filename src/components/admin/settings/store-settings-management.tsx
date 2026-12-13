@@ -55,7 +55,7 @@ export function StoreSettingsManagement({ mode, settings }: Props) {
                     saveAction={saveDeliveryAction}
                 />
                 <StoreSettingsForm
-                    settings={{ name: settings.name, isOpen: settings.isOpen }}
+                    settings={{ isOpen: settings.isOpen }}
                     saveAction={saveSettingsAction}
                 />
             </div>
