@@ -67,7 +67,7 @@ export function DashboardSummary({ mode, initialState, environment }: Props) {
         ...orderMetrics.slice(1),
         { label: "Finalizados", value: state.completedOrders },
     ];
-    const maxCount = Math.max(1, ...stages.map((stage) => stage.value));
+    const totalDisplayedOrders = stages.reduce((total, stage) => total + stage.value, 0);
     const pending = state.pendingCancellationRequests;
     const remainingCancellations = pending - state.recentPendingCancellations.length;
     const metrics = [
@@ -123,21 +123,26 @@ export function DashboardSummary({ mode, initialState, environment }: Props) {
                 <div className="min-w-0 space-y-5">
                     <section className="section-card space-y-4">
                         <h2 className="text-lg font-semibold">Pedidos por etapa</h2>
-                        <ul className="grid grid-cols-3 gap-2 rounded-lg bg-muted/55 p-3 sm:gap-4">
+                        <ul className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3 gap-y-3 rounded-lg bg-muted/55 p-3 sm:gap-x-4 sm:p-4">
                             {stages.map((stage) => (
-                                <li key={stage.label} className="min-w-0 space-y-2">
-                                    <div aria-hidden="true" className="flex h-24 items-end">
+                                <li
+                                    key={stage.label}
+                                    className="col-span-full grid grid-cols-subgrid items-center"
+                                >
+                                    <span className="text-xs text-muted-foreground">
+                                        {stage.label}
+                                    </span>
+                                    <div aria-hidden="true" className="h-2 rounded-full bg-border">
                                         <div
-                                            className="w-full rounded bg-primary/90"
-                                            style={{ height: `${(stage.value / maxCount) * 100}%` }}
+                                            className="h-full rounded-full bg-primary/90"
+                                            style={{
+                                                width: `${(stage.value / (totalDisplayedOrders || 1)) * 100}%`,
+                                            }}
                                         />
                                     </div>
-                                    <p className="text-xs text-muted-foreground">
-                                        {stage.label}{" "}
-                                        <span className="block font-medium text-foreground">
-                                            {stage.value.toLocaleString("pt-BR")}
-                                        </span>
-                                    </p>
+                                    <span className="text-right text-sm font-medium tabular-nums">
+                                        {stage.value.toLocaleString("pt-BR")}
+                                    </span>
                                 </li>
                             ))}
                         </ul>
