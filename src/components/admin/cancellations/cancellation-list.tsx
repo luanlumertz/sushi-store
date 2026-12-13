@@ -192,14 +192,14 @@ function CancellationRow({
                     {formatCurrency(request.order.totalInCents)}
                 </p>
             </div>
-            {request.status !== "PENDING" && (
-                <StatusBadge
-                    variant={requestVariants[request.status]}
-                    className="mt-2 px-2 py-1.5 text-xs"
-                >
-                    {cancellationRequestStatusLabels[request.status]}
-                </StatusBadge>
-            )}
+            <StatusBadge
+                variant={requestVariants[request.status]}
+                className="mt-2 px-2 py-1.5 text-xs"
+            >
+                {request.status === "PENDING"
+                    ? "Aguardando"
+                    : cancellationRequestStatusLabels[request.status]}
+            </StatusBadge>
         </Link>
     );
 }
