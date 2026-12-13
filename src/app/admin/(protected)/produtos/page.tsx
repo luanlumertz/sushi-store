@@ -14,7 +14,9 @@ type Props = {
 export default async function Page({ searchParams }: Props) {
     await requireStoreAdmin();
     const result = parseProductSearchParams(await searchParams);
-    if (!result.success) return <InvalidProductFilters mode="STORE" />;
+    if (!result.success) {
+        return <InvalidProductFilters mode="STORE" message={result.error.issues[0].message} />;
+    }
 
     const [products, categories] = await Promise.all([
         getStoreAdminProducts(result.data),

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { addressSchema } from "@/schemas/address";
 import { checkoutReviewInputSchema } from "@/schemas/checkout";
 import { coordinatesSchema } from "@/schemas/location";
+import { priceRangeSchema } from "@/schemas/price-range";
 import { FulfillmentType, OrderStatus, PaymentStatus } from "@/generated/prisma/enums";
 
 export const createOrderInputSchema = checkoutReviewInputSchema.extend({
@@ -62,8 +63,8 @@ const orderFilterDateSchema = z.iso
 
 export const MAX_ORDER_SEARCH_LENGTH = 100;
 
-export const adminOrderFiltersSchema = z
-    .object({
+export const adminOrderFiltersSchema = priceRangeSchema
+    .safeExtend({
         search: z
             .string()
             .trim()

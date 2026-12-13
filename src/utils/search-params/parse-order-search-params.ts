@@ -1,4 +1,5 @@
 import { adminOrderFiltersSchema, type AdminOrderFilters } from "@/schemas/order";
+import { parsePriceRangeParams, formatPriceParam } from "@/utils/search-params/price-range-params";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -15,6 +16,7 @@ export function parseOrderSearchParams(params: SearchParams | URLSearchParams) {
         fulfillmentType: read("fulfillmentType") || undefined,
         dateFrom: read("dateFrom") || undefined,
         dateTo: read("dateTo") || undefined,
+        ...parsePriceRangeParams(read("minPrice"), read("maxPrice")),
     });
 }
 
@@ -25,5 +27,11 @@ export function getOrderFiltersQuery(filters: AdminOrderFilters): string {
     if (filters.fulfillmentType) params.set("fulfillmentType", filters.fulfillmentType);
     if (filters.dateFrom) params.set("dateFrom", filters.dateFrom);
     if (filters.dateTo) params.set("dateTo", filters.dateTo);
+    if (filters.minPriceInCents !== undefined) {
+        params.set("minPrice", formatPriceParam(filters.minPriceInCents));
+    }
+    if (filters.maxPriceInCents !== undefined) {
+        params.set("maxPrice", formatPriceParam(filters.maxPriceInCents));
+    }
     return params.toString();
 }

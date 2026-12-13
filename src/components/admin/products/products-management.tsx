@@ -12,13 +12,13 @@ import type { Category } from "@/types/category";
 const productPaths = { STORE: "/admin/produtos", DEMO: "/demo/admin/produtos" } as const;
 type Mode = keyof typeof productPaths;
 
-export function InvalidProductFilters({ mode }: { mode: Mode }) {
+export function InvalidProductFilters({ mode, message }: { mode: Mode; message: string }) {
     return (
         <main className="space-y-6 px-5 py-6 sm:p-8">
             <AdminPageHeading title="Produtos" />
             <section className="section-card space-y-4">
                 <p role="alert" className="text-sm text-destructive">
-                    Não foi possível aplicar os filtros informados.
+                    Não foi possível aplicar os filtros informados. {message}
                 </p>
                 <Button asChild variant="outline">
                     <Link href={productPaths[mode]}>Limpar filtros</Link>
@@ -38,7 +38,12 @@ type Props = {
 export function ProductsManagement({ mode, products, categories, filters }: Props) {
     const basePath = productPaths[mode];
     const hasFilters = Boolean(
-        filters.search || filters.categoryId || filters.status || filters.isAvailable !== undefined,
+        filters.search ||
+        filters.categoryId ||
+        filters.status ||
+        filters.isAvailable !== undefined ||
+        filters.minPriceInCents !== undefined ||
+        filters.maxPriceInCents !== undefined,
     );
 
     return (

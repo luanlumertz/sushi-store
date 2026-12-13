@@ -1,5 +1,6 @@
 import Form from "next/form";
 import Link from "next/link";
+import { AdminAdditionalFilters } from "@/components/admin/admin-additional-filters";
 import { AdminFilterSelect } from "@/components/admin/admin-filter-select";
 import { productStatusLabels } from "@/data/product-status-labels";
 import { Button } from "@/components/ui/button";
@@ -54,6 +55,11 @@ export function ProductFilters({ categories, filters, basePath }: Props) {
                     ["true", "Disponíveis"],
                     ["false", "Indisponíveis"],
                 ]}
+            />
+
+            <AdminAdditionalFilters
+                minPriceInCents={filters.minPriceInCents}
+                maxPriceInCents={filters.maxPriceInCents}
             />
 
             <div className="flex flex-wrap items-center gap-3 sm:col-span-full">

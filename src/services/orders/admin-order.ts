@@ -67,6 +67,7 @@ function adminOrdersWhere(
             {
                 status: filters.status,
                 fulfillmentType: filters.fulfillmentType,
+                totalInCents: { gte: filters.minPriceInCents, lte: filters.maxPriceInCents },
                 createdAt: from || until ? { gte: from, lt: until } : undefined,
                 OR: search
                     ? [

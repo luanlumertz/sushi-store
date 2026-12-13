@@ -1,4 +1,5 @@
 import { adminProductFiltersSchema } from "@/schemas/product";
+import { parsePriceRangeParams } from "@/utils/search-params/price-range-params";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -17,5 +18,6 @@ export function parseProductSearchParams(params: SearchParams) {
         status: params.status || undefined,
         search: params.search,
         isAvailable,
+        ...parsePriceRangeParams(params.minPrice, params.maxPrice),
     });
 }
