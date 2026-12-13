@@ -9,6 +9,7 @@ type Props = {
     refundRecoveryInput?: Omit<ResumeDemoRefundInput, "refundId">;
     className?: string;
     showRefundBadges?: boolean;
+    orderPath?: string;
 };
 
 export function CancellationRequestHistory({
@@ -16,12 +17,14 @@ export function CancellationRequestHistory({
     refundRecoveryInput,
     className,
     showRefundBadges,
+    orderPath,
 }: Props) {
     return (
         <SharedCancellationRequestHistory
             requests={requests}
             className={className}
             showRefundBadges={showRefundBadges}
+            orderPath={orderPath}
             refundsTitle="Reembolsos de teste"
             renderRefundActions={
                 refundRecoveryInput

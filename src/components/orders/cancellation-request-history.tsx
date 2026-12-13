@@ -1,4 +1,6 @@
 import { formatDateTime } from "@/utils/format-date-time";
+import Link from "next/link";
+import { cancellationReasonLabels } from "@/data/cancellation-reason-labels";
 import type { ReactNode } from "react";
 import type { OrderCancellationRequest, Refund } from "@/generated/prisma/client";
 import { cancellationRequestStatusLabels, refundStatusLabels } from "@/data/order-status-labels";
@@ -13,7 +15,7 @@ type RefundEntry = Pick<
 
 type CancellationRequestEntry = Pick<
     OrderCancellationRequest,
-    "id" | "status" | "createdAt" | "decidedAt"
+    "id" | "status" | "createdAt" | "decidedAt" | "reason" | "customerComment" | "decisionComment"
 > & {
     refunds: RefundEntry[];
 };
@@ -24,6 +26,7 @@ type Props = {
     renderRefundActions?: (request: CancellationRequestEntry, refund: RefundEntry) => ReactNode;
     className?: string;
     showRefundBadges?: boolean;
+    orderPath?: string;
 };
 
 export function CancellationRequestHistory({
@@ -32,6 +35,7 @@ export function CancellationRequestHistory({
     renderRefundActions,
     className,
     showRefundBadges = false,
+    orderPath,
 }: Props) {
     if (requests.length === 0) {
         return null;
@@ -45,6 +49,29 @@ export function CancellationRequestHistory({
                 {requests.map((request) => (
                     <li key={request.id} className="space-y-1">
                         <p>{cancellationRequestStatusLabels[request.status]}</p>
+                        {request.reason && (
+                            <p className="text-sm text-muted-foreground">
+                                Motivo: {cancellationReasonLabels[request.reason]}
+                            </p>
+                        )}
+                        {request.customerComment && (
+                            <p className="text-sm text-muted-foreground whitespace-pre-wrap wrap-break-word">
+                                {request.customerComment}
+                            </p>
+                        )}
+                        {request.decisionComment && (
+                            <p className="text-sm text-muted-foreground whitespace-pre-wrap wrap-break-word">
+                                Resposta da equipe: {request.decisionComment}
+                            </p>
+                        )}
+                        {orderPath && (
+                            <Link
+                                href={`${orderPath}/cancelamento?solicitacao=${request.id}`}
+                                className="inline-block text-sm underline underline-offset-4"
+                            >
+                                {request.status === "PENDING" ? "Ver solicitação" : "Ver decisão"}
+                            </Link>
+                        )}
 
                         <p className="text-sm text-muted-foreground">
                             Solicitada em{" "}

@@ -12,6 +12,7 @@ import type {
     CreateOrderInput,
     DecideDemoOrderCancellationInput,
     RequestPaidDemoOrderCancellationInput,
+    RejectDemoOrderCancellationInput,
     LinkDemoOrdersInput,
 } from "@/schemas/order";
 
@@ -29,6 +30,8 @@ function revalidateDemoOrderPaths(orderId: string) {
     revalidatePath("/demo/pedidos");
     revalidatePath(`/demo/admin/pedidos/${orderId}`);
     revalidatePath(`/demo/pedidos/${orderId}`);
+    revalidatePath(`/demo/pedidos/${orderId}/cancelamento`);
+    revalidatePath(`/demo/admin/cancelamentos/${orderId}`);
 }
 
 export async function linkDemoOrdersAction(input: LinkDemoOrdersInput) {
@@ -73,14 +76,15 @@ export async function cancelUnpaidDemoOrderAction(
 
 export async function requestPaidDemoOrderCancellationAction(
     input: RequestPaidDemoOrderCancellationInput,
-): Promise<void> {
+) {
     const order = await requestPaidDemoOrderCancellation(input);
 
     revalidateDemoOrderPaths(order.id);
+    return { requestId: order.cancellationRequestId };
 }
 
 export async function rejectDemoOrderCancellationRequestAction(
-    input: DecideDemoOrderCancellationInput,
+    input: RejectDemoOrderCancellationInput,
 ): Promise<void> {
     const order = await rejectDemoOrderCancellationRequest(input);
 

@@ -63,6 +63,13 @@ enum CancellationRequestStatus {
   REJECTED
 }
 
+enum CancellationReason {
+  ORDERED_BY_MISTAKE
+  INCORRECT_ADDRESS
+  CHANGED_MIND
+  OTHER
+}
+
 enum RefundStatus {
   PENDING
   REQUIRES_ACTION
@@ -361,7 +368,10 @@ model OrderCancellationRequest {
   orderId   String
   contextId String
 
-  status CancellationRequestStatus @default(PENDING)
+  status          CancellationRequestStatus @default(PENDING)
+  reason          CancellationReason?
+  customerComment String?
+  decisionComment String?
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt

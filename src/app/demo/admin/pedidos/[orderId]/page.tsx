@@ -1,11 +1,11 @@
 import { notFound, redirect } from "next/navigation";
+import Link from "next/link";
 import { AdminOrderDetails } from "@/components/admin/orders/order-details";
 import { getDemoAdminOrderById } from "@/services/orders/admin-order";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { getNextOrderStatus } from "@/rules/order-transitions";
 import { AdvanceOrderButton } from "@/components/admin/orders/advance-order-button";
-import { RejectCancellationRequestButton } from "@/components/demo/admin/reject-cancellation-request-button";
-import { ApproveCancellationRequestButton } from "@/components/demo/admin/approve-cancellation-request-button";
+import { Button } from "@/components/ui/button";
 import { CancellationRequestHistory } from "@/components/demo/orders/cancellation-request-history";
 import { formatCurrency } from "@/utils/format-currency";
 
@@ -29,7 +29,6 @@ export default async function Page({ params }: Props) {
         orderId: order.id,
         expectedVersion: order.version,
     };
-    const decisionInput = pendingRequest && { ...input, cancellationRequestId: pendingRequest.id };
     const canRecoverRefund =
         order.status === "CANCELLED" && order.paymentStatus === "REFUND_PENDING";
 
@@ -48,7 +47,7 @@ export default async function Page({ params }: Props) {
                 )
             }
             pendingCancellation={
-                decisionInput && (
+                pendingRequest && (
                     <div className="space-y-3">
                         {isManual ? (
                             <>
@@ -57,14 +56,20 @@ export default async function Page({ params }: Props) {
                                     {formatCurrency(order.totalInCents)}.
                                 </p>
                                 <div className="grid gap-3">
-                                    <ApproveCancellationRequestButton
-                                        key={`approve:${decisionInput.cancellationRequestId}:${order.version}`}
-                                        input={decisionInput}
-                                    />
-                                    <RejectCancellationRequestButton
-                                        key={`reject:${decisionInput.cancellationRequestId}:${order.version}`}
-                                        input={decisionInput}
-                                    />
+                                    <Button asChild>
+                                        <Link
+                                            href={`/demo/admin/cancelamentos/${order.id}?solicitacao=${pendingRequest.id}`}
+                                        >
+                                            Analisar solicitação
+                                        </Link>
+                                    </Button>
+                                    <Button asChild variant="outline">
+                                        <Link
+                                            href={`/demo/admin/cancelamentos/${order.id}?solicitacao=${pendingRequest.id}&decisao=recusar`}
+                                        >
+                                            Recusar solicitação
+                                        </Link>
+                                    </Button>
                                 </div>
                             </>
                         ) : (

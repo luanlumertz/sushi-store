@@ -232,6 +232,7 @@ export async function applyDemoOrderCancellationApproval(
                     data: {
                         status: "APPROVED",
                         decidedAt: now,
+                        decisionComment: prepared.data.decisionComment || null,
                     },
                 },
             },

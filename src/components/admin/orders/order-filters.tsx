@@ -50,6 +50,8 @@ export function OrderFilters({ filters, basePath }: Props) {
                 minPriceInCents={filters.minPriceInCents}
                 maxPriceInCents={filters.maxPriceInCents}
                 hasOtherFilters={Boolean(filters.dateFrom || filters.dateTo)}
+                gridClassName="@min-[52rem]:grid-cols-4"
+                description="Período pela data de criação do pedido, incluindo o dia final."
             >
                 <Field>
                     <FieldLabel htmlFor="order-filter-from">Data inicial</FieldLabel>
@@ -74,10 +76,6 @@ export function OrderFilters({ filters, basePath }: Props) {
                         defaultValue={filters.dateTo ?? ""}
                     />
                 </Field>
-
-                <p className="text-xs text-muted-foreground sm:col-span-2">
-                    Período pela data de criação do pedido, incluindo o dia final.
-                </p>
             </AdminAdditionalFilters>
 
             <div className="flex flex-wrap items-center gap-3 sm:col-span-3">

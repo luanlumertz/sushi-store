@@ -1,11 +1,14 @@
 import "server-only";
 
+import { randomUUID } from "node:crypto";
+
 import { runSerializableTransaction } from "@/lib/prisma-transaction";
 
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/services/access/demo-order-access";
 import {
     decideDemoOrderCancellationInputSchema,
+    rejectDemoOrderCancellationInputSchema,
     requestPaidDemoOrderCancellationInputSchema,
 } from "@/schemas/order";
 import { canRequestPaidOrderCancellation } from "@/rules/order-cancellation";
@@ -85,8 +88,9 @@ export async function applyPaidDemoOrderCancellationRequest(
 ) {
     const order = await getCurrentDemoOrderForCancellationRequest(tx, prepared);
     const now = new Date();
+    const cancellationRequestId = randomUUID();
 
-    return tx.order.update({
+    const updatedOrder = await tx.order.update({
         where: {
             id_contextId: {
                 id: order.id,
@@ -105,7 +109,10 @@ export async function applyPaidDemoOrderCancellationRequest(
             version: { increment: 1 },
             cancellationRequests: {
                 create: {
+                    id: cancellationRequestId,
                     status: "PENDING",
+                    reason: prepared.data.reason,
+                    customerComment: prepared.data.customerComment || null,
                 },
             },
         },
@@ -118,6 +125,7 @@ export async function applyPaidDemoOrderCancellationRequest(
             updatedAt: true,
         },
     });
+    return { ...updatedOrder, cancellationRequestId };
 }
 
 export async function requestPaidDemoOrderCancellation(input: unknown) {
@@ -273,6 +281,7 @@ export async function applyDemoOrderCancellationRejection(
                     data: {
                         status: "REJECTED",
                         decidedAt: now,
+                        decisionComment: prepared.data.decisionComment,
                     },
                 },
             },
@@ -289,7 +298,9 @@ export async function applyDemoOrderCancellationRejection(
 }
 
 export async function rejectDemoOrderCancellationRequest(input: unknown) {
-    const prepared = await prepareDemoOrderCancellationDecision(input);
+    const prepared = await prepareDemoOrderCancellationDecision(
+        rejectDemoOrderCancellationInputSchema.parse(input),
+    );
 
     return await runSerializableTransaction((tx) =>
         applyDemoOrderCancellationRejection(tx, prepared),
