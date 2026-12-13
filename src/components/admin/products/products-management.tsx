@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { AdminPageHeading } from "@/components/admin/admin-page-heading";
 import { ProductFilters } from "@/components/admin/products/product-filters";
 import { ProductVisibilityActions } from "@/components/admin/products/product-visibility-actions";
@@ -57,7 +58,10 @@ export function ProductsManagement({ mode, products, categories, filters }: Prop
                 }
             />
             <Button asChild>
-                <Link href={`${basePath}/novo`}>Novo produto</Link>
+                <Link href={`${basePath}/novo`}>
+                    <Plus aria-hidden="true" />
+                    Novo produto
+                </Link>
             </Button>
             <ProductFilters
                 key={JSON.stringify(filters)}
