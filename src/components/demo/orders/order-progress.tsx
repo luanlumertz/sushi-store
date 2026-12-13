@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { orderStatusLabels } from "@/data/order-status-labels";
 import { getNextOrderStatus } from "@/rules/order-transitions";
 import type { OrderDetails } from "@/services/orders/order-select";
@@ -36,6 +36,7 @@ export function OrderProgress({ order }: { order: OrderDetails }) {
             <ol className="space-y-4">
                 {steps.map((step, index) => {
                     const current = index === currentIndex;
+                    const cancelled = step.status === "CANCELLED";
                     const completed =
                         index < currentIndex ||
                         (current && (step.status === "DELIVERED" || step.status === "PICKED_UP"));
@@ -51,9 +52,16 @@ export function OrderProgress({ order }: { order: OrderDetails }) {
                                     "grid size-9 shrink-0 place-items-center rounded-full bg-muted font-medium",
                                     current && !completed && "bg-info text-info-foreground",
                                     completed && "bg-success text-success-foreground",
+                                    cancelled && "bg-destructive-surface text-destructive",
                                 )}
                             >
-                                {completed ? <Check className="size-4" /> : index + 1}
+                                {cancelled ? (
+                                    <X className="size-4" />
+                                ) : completed ? (
+                                    <Check className="size-4" />
+                                ) : (
+                                    index + 1
+                                )}
                             </span>
                             <div className="min-w-0 space-y-1">
                                 <p className="font-medium">{orderStatusLabels[step.status]}</p>
