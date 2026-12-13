@@ -6,6 +6,7 @@ import { getDemoActiveOrders, getDemoCustomerOrders } from "@/services/orders/cu
 import { getLinkableDemoOrders } from "@/services/orders/order-linking";
 import { LinkOrdersForm } from "@/components/demo/orders/link-orders-form";
 import { OrdersListRefresh } from "@/components/orders/orders-list-refresh";
+import { OrderFilters } from "@/components/orders/order-filters";
 import { DemoOrderCard, isActiveCustomerOrder } from "@/components/demo/orders/order-card";
 import { DemoActiveOrders } from "@/components/demo/orders/active-orders";
 import { CustomerPhoto } from "@/components/demo/customer-photo";
@@ -13,10 +14,40 @@ import { Footer } from "@/components/layout/footer";
 import { BackLink } from "@/components/layout/back-navigation";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/utils/cn";
+import {
+    getOrderFiltersQuery,
+    parseOrderSearchParams,
+} from "@/utils/search-params/parse-order-search-params";
 
-export default async function Page() {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+const ordersPath = "/demo/pedidos";
+
+export default async function Page({ searchParams }: Props) {
     const demoSession = await getCurrentDemoSession();
     if (!demoSession) redirect("/");
+
+    const parsedFilters = parseOrderSearchParams(await searchParams);
+    if (!parsedFilters.success) {
+        return (
+            <>
+                <main className="site-container space-y-6 py-5 md:py-12">
+                    <h1 className="page-title">Meus pedidos</h1>
+                    <section className="section-card space-y-4">
+                        <p role="alert" className="text-sm text-destructive">
+                            Não foi possível aplicar os filtros.{" "}
+                            {parsedFilters.error.issues[0]?.message}
+                        </p>
+                        <Button asChild variant="outline">
+                            <Link href={ordersPath}>Limpar filtros</Link>
+                        </Button>
+                    </section>
+                </main>
+                <Footer />
+            </>
+        );
+    }
+    const filters = parsedFilters.data;
+    const filtersQuery = getOrderFiltersQuery(filters);
 
     const customerSession = await auth();
     const customer =
@@ -26,14 +57,20 @@ export default async function Page() {
             : null;
 
     const [orders, linkableOrders, activeOrders] = await Promise.all([
-        customer ? getDemoCustomerOrders(demoSession.contextId, customer.id) : [],
+        customer ? getDemoCustomerOrders(demoSession.contextId, customer.id, filters) : [],
         customer ? getLinkableDemoOrders(demoSession.contextId, customer.id) : [],
-        getDemoActiveOrders(demoSession.contextId, customer?.id),
+        getDemoActiveOrders(demoSession.contextId, customer?.id, filters),
     ]);
-    if (activeOrders === null) redirect("/demo/pedidos");
+    if (activeOrders === null)
+        redirect(filtersQuery ? `${ordersPath}?${filtersQuery}` : ordersPath);
 
     const previous = orders.filter((order) => !isActiveCustomerOrder(order));
-    const showGuestHelp = activeOrders.length === 0 && orders.length === 0;
+    const hasNoOrders = activeOrders.length === 0 && orders.length === 0;
+    const showGuestHelp = hasNoOrders && !filtersQuery;
+    const refreshParams = new URLSearchParams(filtersQuery);
+    refreshParams.set("contextId", demoSession.contextId);
+    if (customer) refreshParams.set("userId", customer.id);
+    const refreshQuery = refreshParams.toString();
 
     return (
         <>
@@ -48,8 +85,8 @@ export default async function Page() {
                     </p>
                     {customer && (
                         <OrdersListRefresh
-                            key={`refresh:${demoSession.contextId}:${customer.id}`}
-                            endpoint={`/api/demo/pedidos?contextId=${demoSession.contextId}&userId=${customer.id}`}
+                            key={`refresh:${refreshQuery}`}
+                            endpoint={`/api/demo/pedidos?${refreshQuery}`}
                             initialState={{
                                 contextId: demoSession.contextId,
                                 orders: [...orders, ...linkableOrders].map((order) => ({
@@ -64,6 +101,13 @@ export default async function Page() {
                     )}
                 </header>
 
+                <OrderFilters
+                    key={filtersQuery}
+                    basePath={ordersPath}
+                    filters={filters}
+                    searchPlaceholder="Código do pedido"
+                />
+
                 <div
                     className={cn(
                         "grid items-start gap-6",
@@ -76,7 +120,13 @@ export default async function Page() {
                             userId={customer?.id}
                             orders={activeOrders}
                             showRefresh={!customer}
+                            filtersQuery={filtersQuery}
                         />
+                        {hasNoOrders && filtersQuery && (
+                            <p className="section-card text-sm text-muted-foreground">
+                                Nenhum pedido corresponde aos filtros informados.
+                            </p>
+                        )}
                         {!customer ? (
                             <section className="section-card space-y-4">
                                 <h2 className="text-xl font-semibold">Consulte seu histórico</h2>

@@ -1,4 +1,4 @@
-import { adminOrderFiltersSchema, type AdminOrderFilters } from "@/schemas/order";
+import { orderFiltersSchema, type OrderFilterValues } from "@/schemas/order";
 import { parsePriceRangeParams, formatPriceParam } from "@/utils/search-params/price-range-params";
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -10,7 +10,7 @@ export function parseOrderSearchParams(params: SearchParams | URLSearchParams) {
         return values.length > 1 ? values : values[0];
     }
 
-    return adminOrderFiltersSchema.safeParse({
+    return orderFiltersSchema.safeParse({
         search: read("search") || undefined,
         status: read("status") || undefined,
         fulfillmentType: read("fulfillmentType") || undefined,
@@ -20,7 +20,7 @@ export function parseOrderSearchParams(params: SearchParams | URLSearchParams) {
     });
 }
 
-export function getOrderFiltersQuery(filters: AdminOrderFilters): string {
+export function getOrderFiltersQuery(filters: OrderFilterValues): string {
     const params = new URLSearchParams();
     if (filters.search) params.set("search", filters.search);
     if (filters.status) params.set("status", filters.status);

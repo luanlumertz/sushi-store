@@ -6,11 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { orderStatusLabels } from "@/data/order-status-labels";
-import { MAX_ORDER_SEARCH_LENGTH, type AdminOrderFilters } from "@/schemas/order";
+import { MAX_ORDER_SEARCH_LENGTH, type OrderFilterValues } from "@/schemas/order";
 
-type Props = { filters: AdminOrderFilters; basePath: string };
+type Props = { filters: OrderFilterValues; basePath: string; searchPlaceholder?: string };
 
-export function OrderFilters({ filters, basePath }: Props) {
+export function OrderFilters({
+    filters,
+    basePath,
+    searchPlaceholder = "Código ou nome do cliente",
+}: Props) {
     return (
         <Form action={basePath} scroll={false} className="grid gap-4 sm:grid-cols-3">
             <Field>
@@ -19,7 +23,7 @@ export function OrderFilters({ filters, basePath }: Props) {
                     id="order-filter-search"
                     name="search"
                     type="search"
-                    placeholder="Código ou nome do cliente"
+                    placeholder={searchPlaceholder}
                     maxLength={MAX_ORDER_SEARCH_LENGTH}
                     defaultValue={filters.search ?? ""}
                 />

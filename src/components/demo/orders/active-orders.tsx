@@ -10,11 +10,21 @@ type Props = {
     orders: CustomerOrderListItem[];
     limit?: number;
     showRefresh?: boolean;
+    filtersQuery?: string;
 };
 
-export function DemoActiveOrders({ contextId, userId, orders, limit, showRefresh = true }: Props) {
-    const params = new URLSearchParams({ contextId });
+export function DemoActiveOrders({
+    contextId,
+    userId,
+    orders,
+    limit,
+    showRefresh = true,
+    filtersQuery,
+}: Props) {
+    const params = new URLSearchParams(filtersQuery);
+    params.set("contextId", contextId);
     if (userId) params.set("userId", userId);
+    const query = params.toString();
     const visibleOrders = orders.slice(0, limit ?? orders.length);
     const remaining = orders.length - visibleOrders.length;
 
@@ -35,8 +45,8 @@ export function DemoActiveOrders({ contextId, userId, orders, limit, showRefresh
                     </p>
                     {showRefresh && (
                         <OrdersListRefresh
-                            key={`active:${contextId}:${userId ?? "guest"}`}
-                            endpoint={`/api/demo/pedidos/ativos?${params.toString()}`}
+                            key={`active:${query}`}
+                            endpoint={`/api/demo/pedidos/ativos?${query}`}
                             initialState={{
                                 contextId,
                                 orders: orders.map((order) => ({

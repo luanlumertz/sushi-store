@@ -68,7 +68,7 @@ const orderFilterDateSchema = z.iso
 
 export const MAX_ORDER_SEARCH_LENGTH = 100;
 
-export const adminOrderFiltersSchema = priceRangeSchema
+export const orderFiltersSchema = priceRangeSchema
     .safeExtend({
         search: z
             .string()
@@ -90,7 +90,7 @@ export const adminOrderFiltersSchema = priceRangeSchema
         },
     );
 
-export type AdminOrderFilters = z.infer<typeof adminOrderFiltersSchema>;
+export type OrderFilterValues = z.infer<typeof orderFiltersSchema>;
 
 export const advanceOrderInputSchema = z.object({
     contextId: z.uuid({ error: "Contexto inválido." }),
