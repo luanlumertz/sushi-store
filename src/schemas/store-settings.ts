@@ -1,12 +1,6 @@
 import z from "zod";
 import { calculateDeliveryFee } from "@/rules/calculate-delivery-fee";
-import { addressSchema } from "@/schemas/address";
-
-export const postalCodeSchema = z
-    .string()
-    .trim()
-    .regex(/^\d{5}-?\d{3}$/, { error: "Informe um CEP com 8 dígitos." })
-    .transform((value) => value.replace("-", ""));
+import { addressSchema, postalCodeSchema } from "@/schemas/address";
 
 export const storeLocationInputSchema = addressSchema.extend({
     postalCode: postalCodeSchema.optional(),

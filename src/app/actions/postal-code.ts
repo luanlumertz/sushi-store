@@ -3,7 +3,7 @@
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { getCurrentStoreAdmin } from "@/lib/auth/store-admin-session";
 import { lookupPostalCode } from "@/lib/viacep";
-import { postalCodeSchema } from "@/schemas/store-settings";
+import { postalCodeSchema } from "@/schemas/address";
 
 export async function lookupPostalCodeAction(input: string) {
     const postalCode = postalCodeSchema.safeParse(input);

@@ -1,5 +1,11 @@
 import z from "zod";
 
+export const postalCodeSchema = z
+    .string()
+    .trim()
+    .regex(/^\d{5}-?\d{3}$/, { error: "Informe um CEP com 8 dígitos." })
+    .transform((value) => value.replace("-", ""));
+
 export const addressSchema = z.object({
     street: z.string().trim().min(2, { error: "Informe a rua." }),
     number: z.string().trim().min(1, { error: "Informe o número." }),
