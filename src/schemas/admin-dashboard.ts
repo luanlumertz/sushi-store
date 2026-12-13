@@ -18,6 +18,7 @@ export const adminDashboardStateSchema = z.object({
     preparingOrders: z.number().int().nonnegative(),
     completedOrders: z.number().int().nonnegative(),
     pendingCancellationRequests: z.number().int().nonnegative(),
+    paidSalesInCents: z.number().int().nonnegative(),
     recentOrders: z.array(adminDashboardOrderSchema),
 });
 

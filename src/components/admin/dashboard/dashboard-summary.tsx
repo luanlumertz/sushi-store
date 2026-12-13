@@ -8,6 +8,7 @@ import { AdminOrderRows } from "@/components/admin/orders/order-rows";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { adminDashboardStateSchema, type AdminDashboardState } from "@/schemas/admin-dashboard";
+import { formatCurrency } from "@/utils/format-currency";
 
 type Props = { mode: "STORE" | "DEMO"; initialState: AdminDashboardState; environment: ReactNode };
 
@@ -58,16 +59,8 @@ export function DashboardSummary({ mode, initialState, environment }: Props) {
             value: state.preparingOrders,
             links: [{ label: "Ver em preparo", href: `${ordersPath}?status=PREPARING` }],
         },
-        {
-            label: "Finalizados",
-            value: state.completedOrders,
-            links: [
-                { label: "Entregues", href: `${ordersPath}?status=DELIVERED` },
-                { label: "Retirados", href: `${ordersPath}?status=PICKED_UP` },
-            ],
-        },
     ];
-    const stages = metrics.slice(1);
+    const stages = [...metrics.slice(1), { label: "Finalizados", value: state.completedOrders }];
     const maxCount = Math.max(1, ...stages.map((stage) => stage.value));
     const pending = state.pendingCancellationRequests;
 
@@ -79,12 +72,15 @@ export function DashboardSummary({ mode, initialState, environment }: Props) {
                     : "Os indicadores são atualizados a cada 15 segundos. Horários de Brasília."}
             </p>
 
-            <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {metrics.map((metric) => (
-                    <div key={metric.label} className="rounded-xl border bg-card p-4">
+                    <div
+                        key={metric.label}
+                        className="min-w-0 rounded-xl border bg-card p-3 sm:p-4"
+                    >
                         <dt className="text-sm text-muted-foreground">{metric.label}</dt>
                         <dd className="space-y-2">
-                            <p className="text-2xl font-semibold tabular-nums">
+                            <p className="text-xl font-semibold tabular-nums sm:text-2xl">
                                 {metric.value.toLocaleString("pt-BR")}
                             </p>
                             <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
@@ -101,6 +97,12 @@ export function DashboardSummary({ mode, initialState, environment }: Props) {
                         </dd>
                     </div>
                 ))}
+                <div className="min-w-0 rounded-xl border bg-card p-3 sm:p-4">
+                    <dt className="text-sm text-muted-foreground">Vendas pagas</dt>
+                    <dd className="wrap-anywhere text-xl font-semibold tabular-nums sm:text-2xl">
+                        {formatCurrency(state.paidSalesInCents)}
+                    </dd>
+                </div>
             </dl>
 
             <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(215px,1fr)]">
@@ -125,6 +127,20 @@ export function DashboardSummary({ mode, initialState, environment }: Props) {
                                 </li>
                             ))}
                         </ul>
+                        <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs">
+                            <Link
+                                href={`${ordersPath}?status=DELIVERED`}
+                                className="underline underline-offset-4"
+                            >
+                                Ver entregues
+                            </Link>
+                            <Link
+                                href={`${ordersPath}?status=PICKED_UP`}
+                                className="underline underline-offset-4"
+                            >
+                                Ver retirados
+                            </Link>
+                        </div>
                     </section>
                     <section className="section-card space-y-4">
                         <h2 className="text-lg font-semibold">
