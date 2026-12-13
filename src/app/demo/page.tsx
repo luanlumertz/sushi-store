@@ -70,6 +70,7 @@ const Page = async () => {
                         contextId={session.contextId}
                         userId={customer?.id}
                         orders={activeOrders}
+                        limit={2}
                     />
 
                     <div className="my-4 flex flex-wrap items-center gap-4">
