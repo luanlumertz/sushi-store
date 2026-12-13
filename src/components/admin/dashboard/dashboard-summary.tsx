@@ -8,6 +8,7 @@ import { AdminOrderRows } from "@/components/admin/orders/order-rows";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { adminDashboardStateSchema, type AdminDashboardState } from "@/schemas/admin-dashboard";
+import { cn } from "@/utils/cn";
 import { formatCurrency } from "@/utils/format-currency";
 
 type Props = { mode: "STORE" | "DEMO"; initialState: AdminDashboardState; environment: ReactNode };
@@ -43,26 +44,40 @@ export function DashboardSummary({ mode, initialState, environment }: Props) {
 
     const state = data ?? initialState;
     const ordersPath = `${basePath}/pedidos`;
-    const metrics = [
+    const orderMetrics = [
         {
             label: "Total de pedidos",
             value: state.totalOrders,
-            links: [{ label: "Ver todos", href: ordersPath }],
+            href: ordersPath,
         },
         {
             label: "Recebidos",
             value: state.receivedOrders,
-            links: [{ label: "Ver recebidos", href: `${ordersPath}?status=RECEIVED` }],
+            href: `${ordersPath}?status=RECEIVED`,
         },
         {
             label: "Em preparo",
             value: state.preparingOrders,
-            links: [{ label: "Ver em preparo", href: `${ordersPath}?status=PREPARING` }],
+            href: `${ordersPath}?status=PREPARING`,
         },
     ];
-    const stages = [...metrics.slice(1), { label: "Finalizados", value: state.completedOrders }];
+    const stages = [
+        ...orderMetrics.slice(1),
+        { label: "Finalizados", value: state.completedOrders },
+    ];
     const maxCount = Math.max(1, ...stages.map((stage) => stage.value));
     const pending = state.pendingCancellationRequests;
+    const metrics = [
+        ...orderMetrics.map(({ value, ...metric }) => ({
+            ...metric,
+            value: value.toLocaleString("pt-BR"),
+        })),
+        {
+            label: "Vendas pagas",
+            value: formatCurrency(state.paidSalesInCents),
+            href: null,
+        },
+    ];
 
     return (
         <section aria-label="Resumo dos pedidos" className="space-y-5">
@@ -76,33 +91,29 @@ export function DashboardSummary({ mode, initialState, environment }: Props) {
                 {metrics.map((metric) => (
                     <div
                         key={metric.label}
-                        className="min-w-0 rounded-xl border bg-card p-3 sm:p-4"
+                        className={cn(
+                            "relative flex min-h-24 min-w-0 flex-col rounded-xl border bg-card p-3 sm:min-h-[104px] sm:p-4",
+                            metric.href &&
+                                "hover:border-ring/40 has-focus-visible:ring-2 has-focus-visible:ring-ring motion-safe:transition-[scale,border-color] motion-safe:hover:scale-[1.02]",
+                        )}
                     >
-                        <dt className="text-sm text-muted-foreground">{metric.label}</dt>
-                        <dd className="space-y-2">
-                            <p className="text-xl font-semibold tabular-nums sm:text-2xl">
-                                {metric.value.toLocaleString("pt-BR")}
-                            </p>
-                            <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
-                                {metric.links.map((link) => (
-                                    <Link
-                                        key={link.href}
-                                        href={link.href}
-                                        className="underline underline-offset-4"
-                                    >
-                                        {link.label}
-                                    </Link>
-                                ))}
-                            </div>
+                        <dt className="text-sm text-muted-foreground">
+                            {metric.href ? (
+                                <Link
+                                    href={metric.href}
+                                    className="after:absolute after:inset-0 focus-visible:outline-none"
+                                >
+                                    {metric.label}
+                                </Link>
+                            ) : (
+                                metric.label
+                            )}
+                        </dt>
+                        <dd className="flex flex-1 items-center justify-center text-center text-xl font-semibold tabular-nums sm:text-2xl">
+                            <span className="wrap-anywhere min-w-0">{metric.value}</span>
                         </dd>
                     </div>
                 ))}
-                <div className="min-w-0 rounded-xl border bg-card p-3 sm:p-4">
-                    <dt className="text-sm text-muted-foreground">Vendas pagas</dt>
-                    <dd className="wrap-anywhere text-xl font-semibold tabular-nums sm:text-2xl">
-                        {formatCurrency(state.paidSalesInCents)}
-                    </dd>
-                </div>
             </dl>
 
             <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(215px,1fr)]">
