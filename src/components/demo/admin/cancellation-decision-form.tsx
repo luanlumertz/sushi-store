@@ -10,6 +10,7 @@ import {
 } from "@/app/actions/demo/order";
 import { showRefundFeedback } from "@/components/demo/admin/refund-feedback";
 import { Button } from "@/components/ui/button";
+import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -30,8 +31,7 @@ export function CancellationDecisionForm({ input, reject, reviewPath, total }: P
     const [error, setError] = useState<string>();
     const [isPending, startTransition] = useTransition();
 
-    function decide(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
+    function decide() {
         if (isPending) return;
         const decisionComment = comment.trim();
         if (reject && !decisionComment) {
@@ -62,8 +62,13 @@ export function CancellationDecisionForm({ input, reject, reviewPath, total }: P
         });
     }
 
+    function handleSubmit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        if (reject) decide();
+    }
+
     return (
-        <form onSubmit={decide} noValidate>
+        <form onSubmit={handleSubmit} noValidate>
             <fieldset disabled={isPending} className="min-w-0 space-y-4">
                 <Field data-invalid={!!error}>
                     <FieldLabel htmlFor="cancellation-decision-comment">
@@ -101,13 +106,29 @@ export function CancellationDecisionForm({ input, reject, reviewPath, total }: P
                         <li>Forma de devolução · Cartão de teste</li>
                     </ul>
                 )}
-                <Button type="submit" variant="destructive" className="w-full">
-                    {isPending
-                        ? "Salvando decisão..."
-                        : reject
-                          ? "Confirmar recusa"
-                          : "Aprovar e reembolsar"}
-                </Button>
+                {reject ? (
+                    <Button type="submit" variant="destructive" className="w-full">
+                        {isPending ? "Salvando decisão..." : "Confirmar recusa"}
+                    </Button>
+                ) : (
+                    <ConfirmationDialog
+                        trigger={
+                            <Button
+                                type="button"
+                                variant="destructive"
+                                className="w-full"
+                                disabled={isPending}
+                            >
+                                {isPending ? "Salvando decisão..." : "Aprovar e reembolsar"}
+                            </Button>
+                        }
+                        title="Aprovar cancelamento?"
+                        description={`O pedido será cancelado e o reembolso de teste de ${total} será solicitado.`}
+                        cancelLabel="Voltar à análise"
+                        confirmLabel="Confirmar aprovação"
+                        onConfirm={decide}
+                    />
+                )}
             </fieldset>
             <div className="mt-4 space-y-3">
                 <Button asChild variant="outline" className="w-full">

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { cancelUnpaidDemoOrderAction } from "@/app/actions/demo/order";
 import { Button } from "@/components/ui/button";
+import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import type { CancelUnpaidDemoOrderInput } from "@/schemas/order";
 
 type Props = {
@@ -41,14 +42,17 @@ export function CancelUnpaidOrderButton({ input }: Props) {
     }
 
     return (
-        <Button
-            type="button"
-            variant="destructive"
-            className="w-full"
-            disabled={isPending}
-            onClick={handleCancel}
-        >
-            {isPending ? "Cancelando..." : "Cancelar pedido"}
-        </Button>
+        <ConfirmationDialog
+            trigger={
+                <Button type="button" variant="destructive" className="w-full" disabled={isPending}>
+                    {isPending ? "Cancelando..." : "Cancelar pedido"}
+                </Button>
+            }
+            title="Cancelar pedido?"
+            description="O pedido será cancelado e o pagamento ficará indisponível."
+            cancelLabel="Manter meu pedido"
+            confirmLabel="Confirmar cancelamento"
+            onConfirm={handleCancel}
+        />
     );
 }
