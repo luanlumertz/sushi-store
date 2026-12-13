@@ -49,6 +49,13 @@ const deliveryFields = [
         decimalPlaces: 3,
         placeholder: "Ex.: 10",
     },
+    {
+        name: "deliveryMinimumSubtotalInCents",
+        label: "Pedido mínimo para entrega (R$)",
+        description: "Subtotal dos produtos, antes do frete. Use 0 para entrega sem mínimo.",
+        decimalPlaces: 2,
+        placeholder: "Ex.: 20,00",
+    },
 ] as const;
 
 function getDeliveryTexts(settings: DeliverySettingsInput) {
@@ -66,6 +73,9 @@ function getDeliveryTexts(settings: DeliverySettingsInput) {
             ".",
             ",",
         ),
+        deliveryMinimumSubtotalInCents: (settings.deliveryMinimumSubtotalInCents / 100)
+            .toFixed(2)
+            .replace(".", ","),
     };
 }
 
@@ -168,7 +178,12 @@ export function StoreDeliveryForm({ settings, saveAction }: Props) {
                 {" · "}
                 {formatCurrency(settings.deliveryExtraFeePerKmInCents)} por km excedente
                 {" · "}Alcance de{" "}
-                {distanceFormatter.format(settings.deliveryMaxDistanceInMeters / 1000)} km.
+                {distanceFormatter.format(settings.deliveryMaxDistanceInMeters / 1000)} km
+                {" · "}
+                {settings.deliveryMinimumSubtotalInCents > 0
+                    ? `Mínimo de ${formatCurrency(settings.deliveryMinimumSubtotalInCents)}`
+                    : "Sem pedido mínimo"}
+                .
             </p>
         </section>
     );

@@ -77,6 +77,7 @@ async function readSettings(scope: SettingsReadScope) {
                 context.storeSettings?.deliveryIncludedDistanceInMeters ?? 3000,
             extraFeePerKmInCents: context.storeSettings?.deliveryExtraFeePerKmInCents ?? 200,
             maxDistanceInMeters: context.storeSettings?.deliveryMaxDistanceInMeters ?? 10000,
+            minimumSubtotalInCents: context.storeSettings?.deliveryMinimumSubtotalInCents ?? 0,
         },
     };
 }

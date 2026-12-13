@@ -2,6 +2,7 @@
 
 import { auth } from "@/auth";
 import { getOrCreateDemoGuestSession } from "@/lib/auth/guest-session-cookie";
+import { DeliveryMinimumError } from "@/rules/delivery-minimum";
 import type { CheckoutCartInput, CheckoutReviewInput } from "@/schemas/checkout";
 import { getDemoCheckoutCart, getDemoCheckoutReview } from "@/services/orders/checkout";
 
@@ -15,9 +16,12 @@ export async function getDemoCheckoutCartAction(input: CheckoutCartInput) {
 }
 
 export async function getDemoCheckoutReviewAction(input: CheckoutReviewInput) {
-    const review = await getDemoCheckoutReview(input);
-
-    await getOrCreateDemoGuestSession(review.contextId);
-
-    return review;
+    try {
+        const review = await getDemoCheckoutReview(input);
+        await getOrCreateDemoGuestSession(review.contextId);
+        return review;
+    } catch (error) {
+        if (error instanceof DeliveryMinimumError) return { error: error.message };
+        throw error;
+    }
 }

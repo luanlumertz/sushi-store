@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { DeliveryMinimumError } from "@/rules/delivery-minimum";
 import { createDemoOrder } from "@/services/orders/order";
 import { advanceDemoOrder } from "@/services/orders/admin-order";
 import { cancelUnpaidDemoOrder } from "@/services/orders/cancellations/order-cancellation";
@@ -41,14 +42,19 @@ export async function linkDemoOrdersAction(input: LinkDemoOrdersInput) {
 }
 
 export async function createDemoOrderAction(input: CreateOrderInput) {
-    const order = await createDemoOrder(input);
+    try {
+        const order = await createDemoOrder(input);
 
-    revalidatePath("/demo/pedidos");
-    revalidatePath("/demo");
-    revalidatePath("/demo/admin");
-    revalidatePath("/demo/admin/pedidos");
+        revalidatePath("/demo/pedidos");
+        revalidatePath("/demo");
+        revalidatePath("/demo/admin");
+        revalidatePath("/demo/admin/pedidos");
 
-    return order;
+        return order;
+    } catch (error) {
+        if (error instanceof DeliveryMinimumError) return { error: error.message };
+        throw error;
+    }
 }
 
 export async function advanceDemoOrderAction(input: AdvanceOrderInput): Promise<void> {

@@ -15,8 +15,10 @@ import { BackButton } from "@/components/layout/back-navigation";
 import { DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatCurrency } from "@/utils/format-currency";
+import { getDeliveryMinimumMessage } from "@/rules/delivery-minimum";
 import { GeoapifyAttribution } from "@/components/geoapify-attribution";
-import { createDemoOrderAction } from "@/app/actions/demo/order";
+import type { createDemoOrder } from "@/services/orders/order";
+import type { getDemoCheckoutReview } from "@/services/orders/checkout";
 import { CreateOrderInput } from "@/schemas/order";
 import { CreateOrderButton } from "@/components/checkout/create-order-button";
 import Link from "next/link";
@@ -28,9 +30,9 @@ type Props = {
     onOrderPendingChange: (pending: boolean) => void;
 };
 
-type CheckoutReview = Awaited<ReturnType<typeof getDemoCheckoutReviewAction>>;
+type CheckoutReview = Awaited<ReturnType<typeof getDemoCheckoutReview>>;
 
-type CreatedOrder = Awaited<ReturnType<typeof createDemoOrderAction>>;
+type CreatedOrder = Awaited<ReturnType<typeof createDemoOrder>>;
 
 type ReviewDetails = Pick<CheckoutReviewInput, "customer" | "fulfillment">;
 
@@ -116,6 +118,10 @@ export function CheckoutFlow({ cart, cartRevision, suggestedName, onOrderPending
                     })),
                     ...details,
                 });
+                if ("error" in result) {
+                    setError(result.error);
+                    return;
+                }
 
                 const input: Omit<CreateOrderInput, "checkoutRequestId"> = {
                     contextId: result.contextId,
@@ -193,6 +199,10 @@ export function CheckoutFlow({ cart, cartRevision, suggestedName, onOrderPending
             >
                 <CheckoutCustomerForm
                     suggestedName={suggestedName}
+                    deliveryMinimumMessage={getDeliveryMinimumMessage(
+                        cart.subtotalInCents,
+                        cart.deliveryMinimumSubtotalInCents,
+                    )}
                     onContinue={(values) => {
                         if (values.fulfillmentType === "DELIVERY") {
                             setStep("address");

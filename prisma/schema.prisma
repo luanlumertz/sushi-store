@@ -171,6 +171,7 @@ model StoreSettings {
   deliveryIncludedDistanceInMeters Int @default(3000)
   deliveryExtraFeePerKmInCents     Int @default(200)
   deliveryMaxDistanceInMeters      Int @default(10000)
+  deliveryMinimumSubtotalInCents   Int @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

@@ -50,6 +50,7 @@ export function StoreSettingsManagement({ mode, settings }: Props) {
                             settings.delivery.includedDistanceInMeters,
                         deliveryExtraFeePerKmInCents: settings.delivery.extraFeePerKmInCents,
                         deliveryMaxDistanceInMeters: settings.delivery.maxDistanceInMeters,
+                        deliveryMinimumSubtotalInCents: settings.delivery.minimumSubtotalInCents,
                     }}
                     saveAction={saveDeliveryAction}
                 />

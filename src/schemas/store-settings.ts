@@ -34,6 +34,7 @@ export const deliverySettingsInputSchema = z
         deliveryBaseFeeInCents: moneySchema,
         deliveryIncludedDistanceInMeters: distanceSchema,
         deliveryExtraFeePerKmInCents: moneySchema,
+        deliveryMinimumSubtotalInCents: moneySchema,
         deliveryMaxDistanceInMeters: distanceSchema.positive({
             error: "A distância máxima deve ser maior que zero.",
         }),

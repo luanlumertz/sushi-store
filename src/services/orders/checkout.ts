@@ -2,6 +2,7 @@ import "server-only";
 
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { checkoutCartInputSchema, checkoutReviewInputSchema } from "@/schemas/checkout";
+import { assertDeliveryMinimum } from "@/rules/delivery-minimum";
 import { getDemoDeliveryQuote } from "@/services/delivery/delivery";
 
 export async function getDemoCheckoutCart(input: unknown) {
@@ -33,6 +34,7 @@ export async function getDemoCheckoutCart(input: unknown) {
                 select: {
                     name: true,
                     isOpen: true,
+                    deliveryMinimumSubtotalInCents: true,
                 },
             },
             products: {
@@ -103,6 +105,7 @@ export async function getDemoCheckoutCart(input: unknown) {
         restaurantName: context.storeSettings?.name ?? "Sushi Store",
         items,
         subtotalInCents,
+        deliveryMinimumSubtotalInCents: context.storeSettings?.deliveryMinimumSubtotalInCents ?? 0,
     };
 }
 
@@ -115,13 +118,21 @@ export async function getDemoCheckoutReview(input: unknown) {
 
     const deliveryQuote =
         data.fulfillment.fulfillmentType === "DELIVERY"
-            ? await getDemoDeliveryQuote(initialCart.contextId, data.fulfillment.address)
+            ? await getDemoDeliveryQuote(
+                  initialCart.contextId,
+                  data.fulfillment.address,
+                  initialCart.subtotalInCents,
+              )
             : null;
 
     const cart = deliveryQuote ? await getDemoCheckoutCart({ items: data.items }) : initialCart;
 
     if (cart.contextId !== initialCart.contextId) {
         throw new Error("A demonstração mudou. Atualize a página antes de continuar.");
+    }
+
+    if (deliveryQuote) {
+        assertDeliveryMinimum(cart.subtotalInCents, cart.deliveryMinimumSubtotalInCents);
     }
 
     const deliveryFeeInCents = deliveryQuote?.feeInCents ?? 0;

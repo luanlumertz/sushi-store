@@ -22,5 +22,6 @@ export const storeSettingsSelect = {
     deliveryIncludedDistanceInMeters: true,
     deliveryExtraFeePerKmInCents: true,
     deliveryMaxDistanceInMeters: true,
+    deliveryMinimumSubtotalInCents: true,
     location: { select: storeLocationSelect },
 } satisfies Prisma.StoreSettingsSelect;
