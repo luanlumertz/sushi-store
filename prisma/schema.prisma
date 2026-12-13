@@ -188,6 +188,7 @@ model StoreLocation {
   district         String
   city             String
   state            String
+  postalCode       String?
   formattedAddress String
   latitude         Float
   longitude        Float

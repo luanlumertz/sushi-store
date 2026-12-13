@@ -9,6 +9,7 @@ import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { requireStoreAdmin } from "@/lib/auth/store-admin-session";
 import {
     deliverySettingsInputSchema,
+    storeLocationInputSchema,
     storeSettingsInputSchema,
     type DeliverySettingsInput,
     type StoreSettingsInput,
@@ -96,10 +97,12 @@ async function saveSettings(
 }
 
 async function saveLocation(scope: SettingsWriteScope, input: unknown): Promise<void> {
-    const location = await resolveAddressLocation(input);
+    const { postalCode, ...address } = storeLocationInputSchema.parse(input);
+    const location = await resolveAddressLocation(address);
     const locationData = {
         ...location.address,
         complement: location.address.complement || null,
+        postalCode: postalCode ?? null,
         formattedAddress: location.formattedAddress,
         latitude: location.coordinates.latitude,
         longitude: location.coordinates.longitude,

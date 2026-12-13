@@ -9,6 +9,7 @@ const storeLocationSelect = {
     district: true,
     city: true,
     state: true,
+    postalCode: true,
     formattedAddress: true,
     latitude: true,
     longitude: true,

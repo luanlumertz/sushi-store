@@ -1,8 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { Address } from "@/schemas/address";
-import type { DeliverySettingsInput, StoreSettingsInput } from "@/schemas/store-settings";
+import type {
+    DeliverySettingsInput,
+    StoreLocationInput,
+    StoreSettingsInput,
+} from "@/schemas/store-settings";
 import {
     updateStoreDeliverySettings,
     updateStoreLocation,
@@ -26,7 +29,7 @@ export async function updateStoreDeliverySettingsAction(
     revalidateStoreSettingsPaths();
 }
 
-export async function updateStoreLocationAction(data: Address): Promise<void> {
+export async function updateStoreLocationAction(data: StoreLocationInput): Promise<void> {
     await updateStoreLocation(data);
     revalidateStoreSettingsPaths();
 }

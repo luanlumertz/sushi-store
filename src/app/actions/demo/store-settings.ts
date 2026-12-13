@@ -1,7 +1,10 @@
 "use server";
 
-import type { Address } from "@/schemas/address";
-import type { DeliverySettingsInput, StoreSettingsInput } from "@/schemas/store-settings";
+import type {
+    DeliverySettingsInput,
+    StoreLocationInput,
+    StoreSettingsInput,
+} from "@/schemas/store-settings";
 import {
     updateDemoStoreDeliverySettings,
     updateDemoStoreLocation,
@@ -32,7 +35,7 @@ export async function updateDemoStoreDeliverySettingsAction(
 
 export async function updateDemoStoreLocationAction(
     expectedContextId: string,
-    data: Address,
+    data: StoreLocationInput,
 ): Promise<void> {
     await updateDemoStoreLocation(expectedContextId, data);
     revalidateDemoStoreSettingsPaths();
