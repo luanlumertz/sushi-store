@@ -176,12 +176,12 @@ export function DashboardSummary({ mode, initialState, environment }: Props) {
                 </div>
                 <aside className="min-w-0 space-y-5">
                     <section className="section-card space-y-4">
+                        <h2 className="text-lg font-semibold">Atenção à operação</h2>
                         <StatusBadge variant={pending > 0 ? "warning" : "info"}>
                             {pending === 1
                                 ? "1 solicitação pendente"
                                 : `${pending} solicitações pendentes`}
                         </StatusBadge>
-                        <h2 className="text-lg font-semibold">Atenção à operação</h2>
                         {state.recentPendingCancellations.length > 0 && (
                             <ul aria-label="Solicitações pendentes recentes" className="space-y-3">
                                 {state.recentPendingCancellations.map(
