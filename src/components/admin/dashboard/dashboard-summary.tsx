@@ -109,7 +109,7 @@ export function DashboardSummary({ mode, initialState, environment }: Props) {
                                 metric.label
                             )}
                         </dt>
-                        <dd className="flex flex-1 items-center justify-center text-center text-xl font-semibold tabular-nums sm:text-2xl">
+                        <dd className="flex flex-1 items-center text-xl font-semibold tabular-nums sm:text-2xl">
                             <span className="wrap-anywhere min-w-0">{metric.value}</span>
                         </dd>
                     </div>
