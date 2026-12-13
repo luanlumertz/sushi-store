@@ -90,12 +90,12 @@ export function DashboardSummary({ mode, initialState, environment }: Props) {
                     : "Os indicadores são atualizados a cada 15 segundos. Horários de Brasília."}
             </p>
 
-            <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <dl className="grid gap-3 min-[380px]:grid-cols-2 sm:grid-cols-4">
                 {metrics.map((metric) => (
                     <div
                         key={metric.label}
                         className={cn(
-                            "relative flex min-h-24 min-w-0 flex-col rounded-xl border bg-card p-3 sm:min-h-[104px] sm:p-4",
+                            "relative flex min-h-24 min-w-0 flex-col rounded-xl border bg-card p-3 sm:min-h-26 sm:p-4",
                             metric.href &&
                                 "hover:border-ring/40 has-focus-visible:ring-2 has-focus-visible:ring-ring motion-safe:transition-[scale,border-color] motion-safe:hover:scale-[1.02]",
                         )}
