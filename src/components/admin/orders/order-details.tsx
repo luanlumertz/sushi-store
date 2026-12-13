@@ -109,7 +109,6 @@ export function AdminOrderDetails({
                                 <CancellationRequestHistory
                                     requests={order.cancellationRequests}
                                     className="section-card"
-                                    showRefundBadges
                                 />
                             )}
                         </div>

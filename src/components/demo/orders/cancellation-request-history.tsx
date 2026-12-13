@@ -8,7 +8,6 @@ type Props = {
     requests: ComponentProps<typeof SharedCancellationRequestHistory>["requests"];
     refundRecoveryInput?: Omit<ResumeDemoRefundInput, "refundId">;
     className?: string;
-    showRefundBadges?: boolean;
     orderPath?: string;
 };
 
@@ -16,14 +15,12 @@ export function CancellationRequestHistory({
     requests,
     refundRecoveryInput,
     className,
-    showRefundBadges,
     orderPath,
 }: Props) {
     return (
         <SharedCancellationRequestHistory
             requests={requests}
             className={className}
-            showRefundBadges={showRefundBadges}
             orderPath={orderPath}
             refundsTitle="Reembolsos de teste"
             renderRefundActions={

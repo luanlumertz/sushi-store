@@ -3,7 +3,7 @@ import { AdminPageHeading } from "@/components/admin/admin-page-heading";
 import { CancellationFilters } from "@/components/admin/cancellations/cancellation-filters";
 import { CancellationListRefresh } from "@/components/admin/cancellations/cancellation-list-refresh";
 import { Button } from "@/components/ui/button";
-import { StatusBadge } from "@/components/ui/status-badge";
+import { CancellationRequestStatusBadge } from "@/components/orders/order-status-badge";
 import { cancellationReasonLabels } from "@/data/cancellation-reason-labels";
 import {
     cancellationRequestStatusLabels,
@@ -26,12 +26,6 @@ type Props = {
     requests: AdminCancellationListItem[];
     filters: AdminCancellationFilters;
 };
-
-const requestVariants = {
-    PENDING: "warning",
-    APPROVED: "success",
-    REJECTED: "destructive",
-} as const;
 
 const cancellationColumns =
     "md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(72px,0.75fr)]";
@@ -192,14 +186,10 @@ function CancellationRow({
                     {formatCurrency(request.order.totalInCents)}
                 </p>
             </div>
-            <StatusBadge
-                variant={requestVariants[request.status]}
+            <CancellationRequestStatusBadge
+                status={request.status}
                 className="mt-2 px-2 py-1.5 text-xs"
-            >
-                {request.status === "PENDING"
-                    ? "Aguardando"
-                    : cancellationRequestStatusLabels[request.status]}
-            </StatusBadge>
+            />
         </Link>
     );
 }

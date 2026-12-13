@@ -83,7 +83,6 @@ export default async function Page({ params }: Props) {
             cancellationHistory={
                 <CancellationRequestHistory
                     className="section-card"
-                    showRefundBadges
                     requests={order.cancellationRequests}
                     refundRecoveryInput={canRecoverRefund ? input : undefined}
                 />
