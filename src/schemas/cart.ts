@@ -1,15 +1,15 @@
 import z from "zod";
-import { productInputSchema } from "@/schemas/product";
+import { productImageSourceSchema, productInputSchema } from "@/schemas/product";
 
 const cartProductSchema = productInputSchema
     .pick({
         name: true,
-        image: true,
         priceInCents: true,
     })
     .extend({
         id: z.uuid(),
         category: z.string().min(1),
+        image: productImageSourceSchema,
     });
 
 const cartItemSchema = z.object({

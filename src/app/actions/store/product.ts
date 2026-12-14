@@ -19,18 +19,20 @@ function revalidateStoreProductPaths(productId?: string) {
     }
 }
 
-export async function createStoreProductAction(data: ProductInput): Promise<{ id: string }> {
-    const product = await createStoreProduct(data);
-    revalidateStoreProductPaths(product.id);
+export async function createStoreProductAction(data: ProductInput, upload: FormData) {
+    const product = await createStoreProduct(data, upload);
+    if (product.ok) revalidateStoreProductPaths(product.id);
     return product;
 }
 
 export async function updateStoreProductAction(
     productId: string,
     data: ProductInput,
-): Promise<void> {
-    await updateStoreProduct(productId, data);
-    revalidateStoreProductPaths(productId);
+    upload: FormData,
+) {
+    const product = await updateStoreProduct(productId, data, upload);
+    if (product.ok) revalidateStoreProductPaths(product.id);
+    return product;
 }
 
 export async function setStoreProductAvailabilityAction(

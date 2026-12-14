@@ -115,6 +115,7 @@ model DataContext {
   users         User[]
   demoSession   DemoSession?
   products      Product[]
+  productPhotos ProductPhoto[]
   storeSettings StoreSettings?
   guestSessions GuestSession[]
   orders        Order[]
@@ -167,6 +168,26 @@ model Product {
   @@unique([id, contextId])
   @@index([contextId, status, isAvailable])
   @@index([contextId, categoryId])
+  @@index([contextId, image])
+}
+
+enum ProductPhotoStorage {
+  LOCAL
+  BLOB
+}
+
+model ProductPhoto {
+  id           String              @id @default(uuid())
+  contextId    String?
+  storage      ProductPhotoStorage
+  createdAt    DateTime            @default(now())
+  readyAt      DateTime?
+  cleanupAfter DateTime?
+
+  context DataContext? @relation(fields: [contextId], references: [id], onDelete: SetNull)
+
+  @@index([contextId])
+  @@index([cleanupAfter])
 }
 
 model StoreSettings {
@@ -284,6 +305,7 @@ model OrderItem {
 
   @@unique([orderId, productId])
   @@index([productId, contextId])
+  @@index([productImage])
 }
 
 model Payment {

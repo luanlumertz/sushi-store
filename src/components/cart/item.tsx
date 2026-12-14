@@ -1,6 +1,6 @@
 import { Cart } from "@/types/cart";
 import { CartItemQuantity } from "@/components/cart/item-quantity";
-import Image from "next/image";
+import { ProductImage } from "@/components/products/product-image";
 import { Trash2 } from "lucide-react";
 import { formatCurrency } from "@/utils/format-currency";
 import { CartItemNotes } from "@/components/cart/item-notes";
@@ -17,7 +17,7 @@ export const CartItem = ({ item }: Props) => {
     return (
         <li className="space-y-3 rounded-xl border bg-card p-4 pb-2 text-card-foreground">
             <div className="flex items-start gap-3">
-                <Image
+                <ProductImage
                     src={item.product.image}
                     alt=""
                     width={64}

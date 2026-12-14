@@ -1,3 +1,4 @@
+import { cleanupUnusedProductPhotos } from "@/services/catalog/product-photo-cleanup";
 import { cleanupExpiredDemoSessions } from "@/services/demo/cleanup/demo-session-cleanup";
 
 export async function GET(request: Request) {
@@ -18,8 +19,9 @@ export async function GET(request: Request) {
 
     try {
         const result = await cleanupExpiredDemoSessions();
+        const photos = await cleanupUnusedProductPhotos();
 
-        return Response.json(result);
+        return Response.json({ ...result, photos });
     } catch (error) {
         console.error("Erro ao limpar sessões Demo expiradas:", error);
 

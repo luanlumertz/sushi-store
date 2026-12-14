@@ -13,7 +13,7 @@ export default async function Page() {
         <ProductEditor
             mode="DEMO"
             categories={categories}
-            saveAction={createDemoProductAction}
+            saveAction={createDemoProductAction.bind(null, session.contextId)}
             returnPath="/demo/admin/produtos"
         />
     );

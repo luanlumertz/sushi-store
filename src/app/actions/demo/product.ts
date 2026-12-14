@@ -35,19 +35,23 @@ export async function setDemoProductStatusAction(
     revalidateDemoProductPaths(productId);
 }
 
-export async function createDemoProductAction(data: ProductInput): Promise<{ id: string }> {
-    const product = await createDemoProduct(data);
-
-    revalidateDemoProductPaths(product.id);
-
+export async function createDemoProductAction(
+    contextId: string,
+    data: ProductInput,
+    upload: FormData,
+) {
+    const product = await createDemoProduct(contextId, data, upload);
+    if (product.ok) revalidateDemoProductPaths(product.id);
     return product;
 }
 
 export async function updateDemoProductAction(
+    contextId: string,
     productId: string,
     data: ProductInput,
-): Promise<void> {
-    await updateDemoProduct(productId, data);
-
-    revalidateDemoProductPaths(productId);
+    upload: FormData,
+) {
+    const product = await updateDemoProduct(contextId, productId, data, upload);
+    if (product.ok) revalidateDemoProductPaths(product.id);
+    return product;
 }
