@@ -109,12 +109,17 @@ export default function DeliveryPinMap({ center, zoom, point, disabled, onSelect
 
     return (
         <div className="min-w-0 space-y-2">
-            <div className="relative isolate overflow-hidden rounded-lg border">
+            <div
+                className={cn(
+                    "relative isolate overflow-hidden rounded-lg border",
+                    disabled && "pointer-events-none",
+                )}
+            >
                 <div
                     ref={element}
                     role="region"
                     aria-label="Mapa para marcar o endereço de entrega"
-                    className={cn("h-64 w-full bg-muted", disabled && "pointer-events-none")}
+                    className="h-64 w-full bg-muted"
                 />
                 <LocateFixed
                     aria-hidden="true"
