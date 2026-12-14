@@ -1,14 +1,16 @@
 "use client";
 
 import { useRef, useState, useTransition, type ReactNode } from "react";
+import { toast } from "sonner";
 import {
     getDemoCheckoutReviewAction,
     type getDemoCheckoutCartAction,
 } from "@/app/actions/demo/checkout";
-import type { CheckoutReviewInput } from "@/schemas/checkout";
+import type { CheckoutReviewRequest } from "@/schemas/checkout";
 import { useCartStore, useCheckoutStore } from "@/components/providers/context-stores-provider";
 import { CheckoutCustomerForm } from "@/components/checkout/customer-form";
 import { CheckoutAddressForm } from "@/components/checkout/address-form";
+import { DeliveryAddressText } from "@/components/forms/delivery-address-text";
 import { CartReview } from "@/components/checkout/cart-review";
 import { Button } from "@/components/ui/button";
 import { BackButton } from "@/components/layout/back-navigation";
@@ -27,6 +29,7 @@ type Props = {
     cart: Awaited<ReturnType<typeof getDemoCheckoutCartAction>>["cart"];
     cartRevision: string;
     suggestedName: string;
+    addressBook: Awaited<ReturnType<typeof getDemoCheckoutCartAction>>["addressBook"];
     onOrderPendingChange: (pending: boolean) => void;
 };
 
@@ -34,7 +37,7 @@ type CheckoutReview = Awaited<ReturnType<typeof getDemoCheckoutReview>>;
 
 type CreatedOrder = Awaited<ReturnType<typeof createDemoOrder>>;
 
-type ReviewDetails = Pick<CheckoutReviewInput, "customer" | "fulfillment">;
+type ReviewDetails = Pick<CheckoutReviewRequest, "customer" | "fulfillment">;
 
 type Step = "customer" | "address" | "review";
 
@@ -88,7 +91,13 @@ function CheckoutSummary({ cart, review }: { cart: Props["cart"]; review?: Check
     );
 }
 
-export function CheckoutFlow({ cart, cartRevision, suggestedName, onOrderPendingChange }: Props) {
+export function CheckoutFlow({
+    cart,
+    cartRevision,
+    suggestedName,
+    addressBook,
+    onOrderPendingChange,
+}: Props) {
     const rememberOrder = useCartStore((state) => state.rememberOrder);
     const orderAttempt = useRef<{ signature: string; id: string } | null>(null);
     const [isPending, startTransition] = useTransition();
@@ -98,6 +107,8 @@ export function CheckoutFlow({ cart, cartRevision, suggestedName, onOrderPending
     const [orderInput, setOrderInput] = useState<CreateOrderInput | null>(null);
     const [createdOrder, setCreatedOrder] = useState<CreatedOrder | null>(null);
     const [isCreatingOrder, setIsCreatingOrder] = useState(false);
+    const [addresses, setAddresses] = useState(addressBook?.addresses ?? []);
+    const [selectedAddressId, setSelectedAddressId] = useState<string | null>();
 
     const name = useCheckoutStore((state) => state.name);
     const fulfillmentType = useCheckoutStore((state) => state.fulfillmentType);
@@ -111,6 +122,7 @@ export function CheckoutFlow({ cart, cartRevision, suggestedName, onOrderPending
         startTransition(async () => {
             try {
                 const result = await getDemoCheckoutReviewAction({
+                    contextId: cart.contextId,
                     items: cart.items.map((item) => ({
                         productId: item.productId,
                         quantity: item.quantity,
@@ -118,9 +130,17 @@ export function CheckoutFlow({ cart, cartRevision, suggestedName, onOrderPending
                     })),
                     ...details,
                 });
-                if ("error" in result) {
+                if (!result.ok) {
+                    if (result.addresses) setAddresses(result.addresses);
                     setError(result.error);
                     return;
+                }
+
+                if (result.savedAddresses) {
+                    setAddresses(result.savedAddresses);
+                    toast.success("Endereço salvo na sua conta.");
+                } else if (result.addressSaveWarning) {
+                    toast.warning(result.addressSaveWarning);
                 }
 
                 const input: Omit<CreateOrderInput, "checkoutRequestId"> = {
@@ -223,17 +243,20 @@ export function CheckoutFlow({ cart, cartRevision, suggestedName, onOrderPending
         return (
             <CheckoutLayout
                 title="Finalizar pedido"
-                description="Informe o endereço para calcular o frete."
+                description="Escolha ou informe um endereço para calcular o frete."
                 summary={<CheckoutSummary cart={cart} />}
             >
                 <CheckoutAddressForm
+                    addressBook={addressBook ? { userId: addressBook.userId, addresses } : null}
+                    selectedId={selectedAddressId}
+                    onSelect={setSelectedAddressId}
                     onBack={() => setStep("customer")}
-                    onContinue={(address) =>
+                    onContinue={(destination) =>
                         requestReview({
                             customer: { name },
                             fulfillment: {
                                 fulfillmentType: "DELIVERY",
-                                address,
+                                destination,
                             },
                         })
                     }
@@ -288,15 +311,7 @@ export function CheckoutFlow({ cart, cartRevision, suggestedName, onOrderPending
                     <p className="text-muted-foreground wrap-break-word">{review.customer.name}</p>
 
                     {fulfillment.fulfillmentType === "DELIVERY" && (
-                        <address className="whitespace-pre-wrap break-words not-italic text-muted-foreground">
-                            {fulfillment.address.street}, {fulfillment.address.number}
-                            {fulfillment.address.complement
-                                ? ` — ${fulfillment.address.complement}`
-                                : ""}
-                            {"\n"}
-                            {fulfillment.address.district} — {fulfillment.address.city}/
-                            {fulfillment.address.state.toUpperCase()}
-                        </address>
+                        <DeliveryAddressText address={fulfillment.address} />
                     )}
                     <Button
                         type="button"

@@ -3,6 +3,7 @@ import { OrdersListRefresh } from "@/components/orders/orders-list-refresh";
 import { DemoOrderCard } from "@/components/demo/orders/order-card";
 import { Button } from "@/components/ui/button";
 import type { CustomerOrderListItem } from "@/services/orders/customer-orders";
+import { cn } from "@/utils/cn";
 
 type Props = {
     contextId: string;
@@ -11,6 +12,7 @@ type Props = {
     limit?: number;
     showRefresh?: boolean;
     filtersQuery?: string;
+    className?: string;
 };
 
 export function DemoActiveOrders({
@@ -20,6 +22,7 @@ export function DemoActiveOrders({
     limit,
     showRefresh = true,
     filtersQuery,
+    className,
 }: Props) {
     const params = new URLSearchParams(filtersQuery);
     params.set("contextId", contextId);
@@ -33,7 +36,7 @@ export function DemoActiveOrders({
             hidden={orders.length === 0}
             id="pedidos-ativos"
             aria-labelledby="pedidos-ativos-titulo"
-            className="scroll-mt-40 space-y-4"
+            className={cn("scroll-mt-40 space-y-4", className)}
         >
             <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 space-y-2">

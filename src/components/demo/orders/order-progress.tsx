@@ -9,6 +9,10 @@ import { formatDateTime } from "@/utils/format-date-time";
 type Step = { key: string; status: OrderStatus; date: Date | null };
 
 export function OrderProgress({ order }: { order: OrderDetails }) {
+    const paymentConfirmed = ["PAID", "REFUND_PENDING", "REFUNDED"].includes(order.paymentStatus);
+    const paymentConfirmedAt = order.statusHistory.find(
+        (entry) => entry.fromStatus === "AWAITING_PAYMENT" && entry.toStatus === "RECEIVED",
+    )?.createdAt;
     const steps = order.statusHistory
         .filter((entry) => entry.fromStatus !== entry.toStatus)
         .map<Step>((entry) => ({
@@ -37,9 +41,16 @@ export function OrderProgress({ order }: { order: OrderDetails }) {
                 {steps.map((step, index) => {
                     const current = index === currentIndex;
                     const cancelled = step.status === "CANCELLED";
-                    const completed =
-                        index < currentIndex ||
-                        (current && (step.status === "DELIVERED" || step.status === "PICKED_UP"));
+                    const paymentStep = step.status === "AWAITING_PAYMENT";
+                    const completed = paymentStep
+                        ? paymentConfirmed
+                        : index < currentIndex ||
+                          (current && (step.status === "DELIVERED" || step.status === "PICKED_UP"));
+                    const label =
+                        paymentStep && completed
+                            ? "Pagamento confirmado"
+                            : orderStatusLabels[step.status];
+                    const date = paymentStep && completed ? paymentConfirmedAt : step.date;
                     return (
                         <li
                             key={step.key}
@@ -64,16 +75,17 @@ export function OrderProgress({ order }: { order: OrderDetails }) {
                                 )}
                             </span>
                             <div className="min-w-0 space-y-1">
-                                <p className="font-medium">{orderStatusLabels[step.status]}</p>
-                                {step.date ? (
+                                <p className="font-medium">{label}</p>
+                                {date ? (
                                     <time
-                                        dateTime={step.date.toISOString()}
+                                        dateTime={date.toISOString()}
                                         className="text-xs text-muted-foreground"
                                     >
-                                        {formatDateTime(step.date)}
+                                        {formatDateTime(date)}
                                     </time>
                                 ) : (
-                                    !current && (
+                                    !current &&
+                                    !completed && (
                                         <p className="text-xs text-muted-foreground">
                                             Aguardando etapa
                                         </p>

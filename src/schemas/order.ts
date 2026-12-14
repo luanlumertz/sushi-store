@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { addressSchema } from "@/schemas/address";
+import { addressSchema, deliveryAddressSchema } from "@/schemas/address";
 import { checkoutReviewInputSchema } from "@/schemas/checkout";
 import { coordinatesSchema } from "@/schemas/location";
 import { priceRangeSchema } from "@/schemas/price-range";
@@ -39,7 +39,7 @@ export const orderStoreLocationSnapshotSchema = addressSchema.extend({
 });
 
 export const orderDeliveryAddressSnapshotSchema = z.object({
-    address: addressSchema,
+    address: deliveryAddressSchema,
     formattedAddress: z.string().trim().min(1),
     coordinates: coordinatesSchema,
 });

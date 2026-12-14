@@ -2,14 +2,13 @@ import Image from "next/image";
 
 export function CustomerPhoto() {
     return (
-        <div className="relative h-[170px] overflow-hidden rounded-lg md:h-60">
+        <div className="relative h-42.5 overflow-hidden rounded-lg md:h-60">
             <Image
-                src="/figma/combinado.png"
+                src="/images/demo/combinado-sushi.webp"
                 alt=""
-                width={898}
-                height={895}
-                unoptimized
-                className="absolute -top-[100.87%] -left-[29.83%] h-[778.26%] w-[496.13%] max-w-none"
+                fill
+                sizes="(min-width: 1200px) 500px, (min-width: 768px) 50vw, 100vw"
+                className="object-cover"
             />
         </div>
     );

@@ -116,6 +116,7 @@ function ReviewButton({ input, cartRevision }: { input: CheckoutCartInput; cartR
                         cart={review.cart}
                         cartRevision={cartRevision}
                         suggestedName={review.suggestedName}
+                        addressBook={review.addressBook}
                         onOrderPendingChange={setIsCreatingOrder}
                     />
                 ) : null}
