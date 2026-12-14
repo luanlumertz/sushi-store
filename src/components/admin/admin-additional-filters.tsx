@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/utils/cn";
@@ -12,6 +12,7 @@ type Props = {
     children?: ReactNode;
     gridClassName?: string;
     description?: string;
+    ref?: Ref<HTMLDetailsElement>;
 };
 
 export function AdminAdditionalFilters({
@@ -21,9 +22,11 @@ export function AdminAdditionalFilters({
     children,
     gridClassName,
     description,
+    ref,
 }: Props) {
     return (
         <details
+            ref={ref}
             className="group col-span-full @container"
             open={hasOtherFilters || minPriceInCents !== undefined || maxPriceInCents !== undefined}
         >

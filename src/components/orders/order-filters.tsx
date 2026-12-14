@@ -5,6 +5,7 @@ import { AdminFilterSelect } from "@/components/admin/admin-filter-select";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { OrderDateFields } from "@/components/orders/order-date-fields";
 import { orderStatusLabels } from "@/data/order-status-labels";
 import { MAX_ORDER_SEARCH_LENGTH, type OrderFilterValues } from "@/schemas/order";
 
@@ -57,29 +58,7 @@ export function OrderFilters({
                 gridClassName="@min-[52rem]:grid-cols-4"
                 description="Período pela data de criação do pedido, incluindo o dia final."
             >
-                <Field>
-                    <FieldLabel htmlFor="order-filter-from">Data inicial</FieldLabel>
-                    <Input
-                        id="order-filter-from"
-                        name="dateFrom"
-                        type="date"
-                        min="0001-01-01"
-                        max="9999-12-31"
-                        defaultValue={filters.dateFrom ?? ""}
-                    />
-                </Field>
-
-                <Field>
-                    <FieldLabel htmlFor="order-filter-to">Data final</FieldLabel>
-                    <Input
-                        id="order-filter-to"
-                        name="dateTo"
-                        type="date"
-                        min="0001-01-01"
-                        max="9999-12-31"
-                        defaultValue={filters.dateTo ?? ""}
-                    />
-                </Field>
+                <OrderDateFields dateFrom={filters.dateFrom} dateTo={filters.dateTo} />
             </AdminAdditionalFilters>
 
             <div className="flex flex-wrap items-center gap-3 sm:col-span-3">
