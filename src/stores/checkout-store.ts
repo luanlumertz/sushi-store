@@ -1,23 +1,18 @@
-import type { Address } from "@/schemas/address";
+import type { DeliveryAddress } from "@/schemas/address";
 import type { CheckoutCustomer, CheckoutFulfillmentType } from "@/schemas/checkout";
 import type { StateCreator } from "zustand";
 import { createStore } from "zustand/vanilla";
 
-type CheckoutAddressDraft = Omit<Address, "state"> & {
-    state: string;
-    postalCode?: string;
-};
-
 type States = {
     name: CheckoutCustomer["name"];
     fulfillmentType: CheckoutFulfillmentType | null;
-    address: CheckoutAddressDraft;
+    address: { value: DeliveryAddress; userId: string | null } | null;
 };
 
 type Actions = {
     setName: (name: States["name"]) => void;
     setFulfillmentType: (fulfillmentType: CheckoutFulfillmentType) => void;
-    setAddress: (address: States["address"]) => void;
+    setAddress: (address: DeliveryAddress, userId: string | null) => void;
 };
 
 export type CheckoutStoreState = States & Actions;
@@ -25,18 +20,11 @@ export type CheckoutStoreState = States & Actions;
 const checkoutStateCreator: StateCreator<CheckoutStoreState> = (set) => ({
     name: "",
     fulfillmentType: null,
-    address: {
-        street: "",
-        number: "",
-        complement: "",
-        district: "",
-        city: "",
-        state: "",
-    },
+    address: null,
 
     setName: (name) => set({ name }),
     setFulfillmentType: (fulfillmentType) => set({ fulfillmentType }),
-    setAddress: (address) => set({ address }),
+    setAddress: (value, userId) => set({ address: { value, userId } }),
 });
 
 export function createCheckoutStore() {

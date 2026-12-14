@@ -50,13 +50,13 @@ export const Header = ({
             <div className={cn("site-container flex flex-col gap-4 py-5", management && "md:px-6")}>
                 <div
                     className={cn(
-                        "min-h-[46px] items-center gap-2 md:gap-3",
+                        "min-h-11.5 items-center gap-2 md:gap-3",
                         selectors
                             ? "grid grid-cols-[1fr_auto] md:grid-cols-[1fr_auto_auto]"
                             : "flex flex-wrap",
                     )}
                 >
-                    <div className="min-w-[110px] flex-1">
+                    <div className="min-w-27.5 flex-1">
                         <Logo href={homeHref} management={management} />
                     </div>
                     {selectors && (

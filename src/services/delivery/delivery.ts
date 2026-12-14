@@ -6,6 +6,7 @@ import { assertDeliveryMinimum } from "@/rules/delivery-minimum";
 import { resolveAddressLocation } from "@/services/delivery/geocoding";
 import { getDrivingRouteDistance } from "@/lib/geoapify/routing";
 import { getDemoStoreSettings } from "@/services/store/store-settings";
+import { deliveryAddressSchema } from "@/schemas/address";
 
 export async function getDemoDeliveryQuote(
     expectedContextId: string,
@@ -29,7 +30,9 @@ export async function getDemoDeliveryQuote(
         throw new Error("A localização do restaurante ainda não foi configurada.");
     }
 
-    const destination = await resolveAddressLocation(input);
+    const address = deliveryAddressSchema.parse(input);
+    const location = await resolveAddressLocation(address);
+    const destination = { ...location, address };
 
     const distanceInMeters = await getDrivingRouteDistance(
         {

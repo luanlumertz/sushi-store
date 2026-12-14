@@ -47,3 +47,9 @@ export const addressSchema = z.object({
 });
 
 export type Address = z.infer<typeof addressSchema>;
+
+export const deliveryAddressSchema = addressSchema.extend({
+    postalCode: postalCodeSchema.optional(),
+});
+
+export type DeliveryAddress = z.infer<typeof deliveryAddressSchema>;

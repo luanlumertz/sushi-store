@@ -3,9 +3,11 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { DemoProfileForm } from "@/components/demo/account/profile-form";
+import { CustomerAddressBook } from "@/components/demo/account/customer-address-book";
 import { logoutDemoCustomerAction } from "@/app/actions/demo/auth";
 import { Footer } from "@/components/layout/footer";
 import { Button } from "@/components/ui/button";
+import { getDemoCustomerAddresses } from "@/services/customers/customer-address";
 
 export default async function Page() {
     const demoSession = await getCurrentDemoSession();
@@ -25,6 +27,10 @@ export default async function Page() {
     }
 
     const customer = customerSession.user;
+    const addresses = await getDemoCustomerAddresses({
+        contextId: demoSession.contextId,
+        userId: customer.id,
+    });
 
     return (
         <>
@@ -56,14 +62,21 @@ export default async function Page() {
                             </form>
                         </section>
                     </div>
-                    <aside className="section-card space-y-4">
-                        <h2 className="text-xl font-semibold">Seus pedidos</h2>
-                        <p className="text-muted-foreground">
-                            Veja o histórico e acompanhe os pedidos em andamento.
-                        </p>
-                        <Button asChild className="w-full">
-                            <Link href="/demo/pedidos">Ver histórico</Link>
-                        </Button>
+                    <aside className="min-w-0 space-y-5">
+                        <CustomerAddressBook
+                            contextId={demoSession.contextId}
+                            userId={customer.id}
+                            addresses={addresses}
+                        />
+                        <section className="section-card space-y-4">
+                            <h2 className="text-xl font-semibold">Seus pedidos</h2>
+                            <p className="text-muted-foreground">
+                                Veja o histórico e acompanhe os pedidos em andamento.
+                            </p>
+                            <Button asChild className="w-full">
+                                <Link href="/demo/pedidos">Ver histórico</Link>
+                            </Button>
+                        </section>
                     </aside>
                 </div>
             </main>
