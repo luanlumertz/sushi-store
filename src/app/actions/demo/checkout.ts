@@ -19,6 +19,7 @@ import {
     savedAddressMissingMessage,
 } from "@/services/customers/customer-address";
 import { getDemoCheckoutCart, getDemoCheckoutReview } from "@/services/orders/checkout";
+import { DeliveryPinError } from "@/services/delivery/geocoding";
 
 export async function getDemoCheckoutCartAction(input: CheckoutCartInput) {
     const [cart, account] = await Promise.all([getDemoCheckoutCart(input), auth()]);
@@ -95,7 +96,7 @@ export async function getDemoCheckoutReviewAction(input: CheckoutReviewRequest) 
         }
         return { ok: true as const, ...review, savedAddresses, addressSaveWarning };
     } catch (error) {
-        if (error instanceof DeliveryMinimumError)
+        if (error instanceof DeliveryMinimumError || error instanceof DeliveryPinError)
             return { ok: false as const, error: error.message };
         throw error;
     }

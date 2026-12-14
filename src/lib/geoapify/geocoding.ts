@@ -2,7 +2,7 @@ import "server-only";
 
 import z from "zod";
 import { addressSchema } from "@/schemas/address";
-import { coordinatesSchema } from "@/schemas/location";
+import { coordinatesSchema, type Coordinates } from "@/schemas/location";
 
 const confidenceSchema = z.number().min(0).max(1);
 
@@ -28,35 +28,29 @@ const geocodingResponseSchema = z.object({
     ),
 });
 
-export async function searchAddressLocations(input: unknown) {
-    const address = addressSchema.parse(input);
+const mapLocationSchema = z.object({
+    lat: coordinatesSchema.shape.latitude,
+    lon: coordinatesSchema.shape.longitude,
+    country_code: z.string(),
+    street: z.string().optional(),
+    city: z.string().optional(),
+    state_code: z.string().optional(),
+    state: z.string().optional(),
+    suburb: z.string().optional(),
+    district: z.string().optional(),
+    postcode: z.string().optional(),
+    distance: z.number().nonnegative().optional(),
+});
+
+async function requestLocations(path: "search" | "reverse", params: Record<string, string>) {
     const apiKey = process.env.GEOAPIFY_API_KEY?.trim();
 
     if (!apiKey) {
         throw new Error("O serviço de localização não está configurado.");
     }
 
-    const text = [
-        `${address.street}, ${address.number}`,
-        address.district,
-        address.city,
-        address.state.toUpperCase(),
-        "Brasil",
-    ].join(", ");
-
-    const url = new URL("https://api.geoapify.com/v1/geocode/search");
-
-    url.search = new URLSearchParams({
-        text,
-        filter: "countrycode:br",
-        bias: "countrycode:none",
-        lang: "pt",
-        format: "json",
-        limit: "5",
-        apiKey,
-    }).toString();
-
-    let payload: unknown;
+    const url = new URL(`https://api.geoapify.com/v1/geocode/${path}`);
+    url.search = new URLSearchParams({ ...params, lang: "pt", format: "json", apiKey }).toString();
 
     try {
         const response = await fetch(url, {
@@ -68,11 +62,28 @@ export async function searchAddressLocations(input: unknown) {
             throw new Error("Falha na consulta de localização.");
         }
 
-        payload = await response.json();
+        return (await response.json()) as unknown;
     } catch {
         throw new Error("Não foi possível consultar o endereço. Tente novamente.");
     }
+}
 
+const brazilianSearch = {
+    filter: "countrycode:br",
+    bias: "countrycode:none",
+    limit: "5",
+};
+
+export async function searchAddressLocations(input: unknown) {
+    const address = addressSchema.parse(input);
+    const text = [
+        `${address.street}, ${address.number}`,
+        address.district,
+        address.city,
+        address.state.toUpperCase(),
+        "Brasil",
+    ].join(", ");
+    const payload = await requestLocations("search", { ...brazilianSearch, text });
     const parsed = geocodingResponseSchema.safeParse(payload);
 
     if (!parsed.success) {
@@ -95,4 +106,18 @@ export async function searchAddressLocations(input: unknown) {
         buildingConfidence: result.rank.confidence_building_level,
         matchType: result.rank.match_type,
     }));
+}
+
+export async function searchMapLocations(text: string) {
+    const payload = await requestLocations("search", { ...brazilianSearch, text });
+    return z.object({ results: z.array(mapLocationSchema) }).parse(payload).results;
+}
+
+export async function reverseMapLocation(pin: Coordinates) {
+    const payload = await requestLocations("reverse", {
+        lat: String(pin.latitude),
+        lon: String(pin.longitude),
+        limit: "1",
+    });
+    return z.object({ results: z.array(mapLocationSchema) }).parse(payload).results[0];
 }

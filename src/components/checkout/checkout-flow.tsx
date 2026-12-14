@@ -247,6 +247,7 @@ export function CheckoutFlow({
                 summary={<CheckoutSummary cart={cart} />}
             >
                 <CheckoutAddressForm
+                    contextId={cart.contextId}
                     addressBook={addressBook ? { userId: addressBook.userId, addresses } : null}
                     selectedId={selectedAddressId}
                     onSelect={setSelectedAddressId}

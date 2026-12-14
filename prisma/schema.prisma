@@ -114,12 +114,15 @@ model CustomerAddress {
   contextId  String
   label      String?
   street     String
-  number     String
+  number     String?
   complement String?
   district   String
   city       String
   state      String
   postalCode String?
+  reference  String?
+  latitude   Float?
+  longitude  Float?
   isPrimary  Boolean  @default(false)
   createdAt  DateTime @default(now())
 

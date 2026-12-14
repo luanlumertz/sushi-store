@@ -3,7 +3,7 @@ import "server-only";
 import z from "zod";
 import { calculateDeliveryFee } from "@/rules/calculate-delivery-fee";
 import { assertDeliveryMinimum } from "@/rules/delivery-minimum";
-import { resolveAddressLocation } from "@/services/delivery/geocoding";
+import { resolveAddressLocation, resolvePinnedAddress } from "@/services/delivery/geocoding";
 import { getDrivingRouteDistance } from "@/lib/geoapify/routing";
 import { getDemoStoreSettings } from "@/services/store/store-settings";
 import { deliveryAddressSchema } from "@/schemas/address";
@@ -31,7 +31,9 @@ export async function getDemoDeliveryQuote(
     }
 
     const address = deliveryAddressSchema.parse(input);
-    const location = await resolveAddressLocation(address);
+    const location = address.withoutNumber
+        ? await resolvePinnedAddress(address)
+        : await resolveAddressLocation(address);
     const destination = { ...location, address };
 
     const distanceInMeters = await getDrivingRouteDistance(

@@ -5,6 +5,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { runSerializableTransaction } from "@/lib/prisma-transaction";
 import { deliveryAddressSchema, type DeliveryAddress } from "@/schemas/address";
+import { checkDeliveryPin, DeliveryPinError } from "@/services/delivery/geocoding";
 import {
     customerAddressMutationSchema,
     MAX_CUSTOMER_ADDRESSES,
@@ -21,6 +22,9 @@ const addressSelect = {
     city: true,
     state: true,
     postalCode: true,
+    reference: true,
+    latitude: true,
+    longitude: true,
     isPrimary: true,
 } satisfies Prisma.CustomerAddressSelect;
 
@@ -63,6 +67,13 @@ function toAddress(row: AddressRow): CustomerAddress {
             ...row,
             complement: row.complement ?? undefined,
             postalCode: row.postalCode ?? undefined,
+            ...(row.number === null
+                ? {
+                      withoutNumber: true,
+                      reference: row.reference,
+                      pin: { latitude: row.latitude, longitude: row.longitude },
+                  }
+                : {}),
         }),
         id: row.id,
         label: row.label ?? undefined,
@@ -104,7 +115,9 @@ function addressKey(address: DeliveryAddress) {
     return JSON.stringify(
         [
             address.street,
-            address.number,
+            address.withoutNumber
+                ? `pin:${address.pin.latitude.toFixed(5)},${address.pin.longitude.toFixed(5)}`
+                : address.number,
             address.complement,
             address.district,
             address.city,
@@ -126,6 +139,20 @@ export async function changeDemoCustomerAddresses(
     if (!user) return { ok: false, message: accountChangedMessage };
     const mutation = parsed.data;
 
+    if ("address" in mutation && mutation.address.withoutNumber) {
+        try {
+            await checkDeliveryPin(mutation.address.pin, mutation.address);
+        } catch (error) {
+            return {
+                ok: false,
+                message:
+                    error instanceof DeliveryPinError
+                        ? error.message
+                        : "Não foi possível conferir o ponto no mapa. Tente novamente.",
+            };
+        }
+    }
+
     return runSerializableTransaction(async (tx) => {
         const account = await tx.user.findUnique({ where: user, select: { id: true } });
         if (!account) return { ok: false, message: accountChangedMessage };
@@ -144,11 +171,19 @@ export async function changeDemoCustomerAddresses(
                     : { ok: false, message: "Esse endereço já está salvo na sua conta." };
             }
 
+            const address = mutation.address;
             const data = {
-                ...mutation.address,
-                label: mutation.address.label || null,
-                complement: mutation.address.complement || null,
-                postalCode: mutation.address.postalCode ?? null,
+                street: address.street,
+                district: address.district,
+                city: address.city,
+                state: address.state,
+                number: address.withoutNumber ? null : address.number,
+                reference: address.withoutNumber ? address.reference : null,
+                latitude: address.withoutNumber ? address.pin.latitude : null,
+                longitude: address.withoutNumber ? address.pin.longitude : null,
+                label: address.label || null,
+                complement: address.complement || null,
+                postalCode: address.postalCode ?? null,
             };
 
             if (mutation.action === "edit") {
