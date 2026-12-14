@@ -20,7 +20,7 @@ export default async function Page({ params }: Props) {
             mode="DEMO"
             categories={categories}
             returnPath="/demo/admin/produtos"
-            saveAction={updateDemoProductAction.bind(null, product.id)}
+            saveAction={updateDemoProductAction.bind(null, session.contextId, product.id)}
             product={{
                 id: product.id,
                 name: product.name,

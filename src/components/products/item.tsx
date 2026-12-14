@@ -3,7 +3,7 @@
 import { Product } from "@/types/product";
 import Link from "next/link";
 import { AddToCartForm } from "@/components/products/add-to-cart-form";
-import Image from "next/image";
+import { ProductImage } from "@/components/products/product-image";
 import { formatCurrency } from "@/utils/format-currency";
 
 type Props = {
@@ -23,7 +23,7 @@ export const ProductItem = ({ item, loading = "lazy", mode, contextId }: Props) 
                 aria-label={`Ver detalhes de ${item.name}`}
                 className="block overflow-hidden focus-visible:-outline-offset-4"
             >
-                <Image
+                <ProductImage
                     src={item.image}
                     alt={item.name}
                     width={400}

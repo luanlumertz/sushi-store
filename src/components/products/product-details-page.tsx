@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { ProductImage } from "@/components/products/product-image";
 import { BackLink } from "@/components/layout/back-navigation";
 import { ContextStoresProvider } from "@/components/providers/context-stores-provider";
 import { Footer } from "@/components/layout/footer";
@@ -20,7 +20,7 @@ export function ProductDetailsPage({ mode, product }: Props) {
                     </div>
                     <div className="grid gap-6 sm:grid-cols-2">
                         <div className="self-start overflow-hidden rounded-xl border bg-card">
-                            <Image
+                            <ProductImage
                                 src={product.image}
                                 alt={product.name}
                                 width={800}

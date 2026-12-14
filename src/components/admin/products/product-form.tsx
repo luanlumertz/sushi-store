@@ -1,13 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { ImageIcon } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
+import { ProductPhotoField } from "@/components/admin/products/product-photo-field";
 import { ProductVisibilityActions } from "@/components/admin/products/product-visibility-actions";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -21,18 +20,22 @@ import {
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Textarea } from "@/components/ui/textarea";
-import { productImages } from "@/data/product-images";
 import type { ProductStatus } from "@/generated/prisma/enums";
 import { useFormChanges } from "@/hooks/use-form-changes";
-import { type ProductInput, productInputSchema } from "@/schemas/product";
+import { type ProductInput, type ProductSaveResult, productInputSchema } from "@/schemas/product";
 import type { Category } from "@/types/category";
 import { parsePriceToCents } from "@/utils/parse-price-to-cents";
 
 type Props = {
     mode: "STORE" | "DEMO";
     categories: Category[];
-    product?: ProductInput & { id: string; status: ProductStatus; isAvailable: boolean };
-    saveAction: (data: ProductInput) => Promise<unknown>;
+    product?: ProductInput & {
+        id: string;
+        image: string;
+        status: ProductStatus;
+        isAvailable: boolean;
+    };
+    saveAction: (data: ProductInput, upload: FormData) => Promise<ProductSaveResult>;
     returnPath: string;
 };
 
@@ -41,23 +44,35 @@ export function ProductForm({ mode, categories, product, saveAction, returnPath 
     const [priceText, setPriceText] = useState(() =>
         product ? (product.priceInCents / 100).toFixed(2).replace(".", ",") : "",
     );
+    const [photo, setPhoto] = useState<File | null>(null);
+    const [photoError, setPhotoError] = useState<string | null>(null);
     const form = useForm<ProductInput>({
         resolver: zodResolver(productInputSchema),
         defaultValues: {
             name: product?.name ?? "",
             description: product?.description ?? "",
             categoryId: product?.categoryId ?? "",
-            image: product?.image ?? "",
             priceInCents: product?.priceInCents ?? Number.NaN,
         },
     });
-    const hasChanges = useFormChanges(form, productInputSchema);
+    const formHasChanges = useFormChanges(form, productInputSchema);
+    const hasChanges = formHasChanges || !!photo;
     const { errors, isSubmitting } = form.formState;
 
     async function onSubmit(values: ProductInput) {
         if (product && !hasChanges) return;
+        if (!product && !photo) {
+            setPhotoError("Escolha uma fotografia.");
+            return;
+        }
         try {
-            await saveAction(values);
+            const upload = new FormData();
+            if (photo) upload.append("photo", photo);
+            const result = await saveAction(values, upload);
+            if (!result.ok) {
+                setPhotoError(result.message);
+                return;
+            }
             toast.success(product ? "Produto atualizado." : "Produto criado como rascunho.");
             router.push(returnPath);
             router.refresh();
@@ -189,63 +204,14 @@ export function ProductForm({ mode, categories, product, saveAction, returnPath 
                         {product && saveButton}
                     </section>
 
-                    <section className="section-card space-y-4">
-                        <h2 className="text-lg font-semibold">Fotografia</h2>
-                        <Controller
-                            name="image"
-                            control={form.control}
-                            render={({ field, fieldState }) => (
-                                <Field data-invalid={fieldState.invalid}>
-                                    <div className="relative grid aspect-video place-items-center overflow-hidden rounded-lg bg-muted/55 md:aspect-[2.8]">
-                                        {field.value ? (
-                                            <Image
-                                                src={field.value}
-                                                alt="Prévia da fotografia do produto"
-                                                fill
-                                                sizes="(min-width: 1024px) 620px, 90vw"
-                                                className="object-cover"
-                                            />
-                                        ) : (
-                                            <div className="flex flex-col items-center gap-2 px-4 text-center text-sm text-muted-foreground">
-                                                <ImageIcon aria-hidden="true" className="size-6" />
-                                                Escolha uma foto para ver a prévia
-                                            </div>
-                                        )}
-                                    </div>
-                                    <FieldLabel htmlFor="product-image">Imagem</FieldLabel>
-                                    <Select
-                                        name={field.name}
-                                        value={field.value}
-                                        onValueChange={field.onChange}
-                                        disabled={isSubmitting}
-                                    >
-                                        <SelectTrigger
-                                            id="product-image"
-                                            ref={field.ref}
-                                            onBlur={field.onBlur}
-                                            aria-invalid={fieldState.invalid}
-                                            aria-describedby={
-                                                fieldState.error ? "product-image-error" : undefined
-                                            }
-                                            className="w-full"
-                                        >
-                                            <SelectValue placeholder="Escolher imagem" />
-                                        </SelectTrigger>
-                                        <SelectContent position="popper" align="start">
-                                            {productImages.map((option) => (
-                                                <SelectItem key={option.src} value={option.src}>
-                                                    {option.label}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                    <FieldError id="product-image-error">
-                                        {fieldState.error?.message}
-                                    </FieldError>
-                                </Field>
-                            )}
-                        />
-                    </section>
+                    <ProductPhotoField
+                        currentImage={product?.image}
+                        file={photo}
+                        error={photoError}
+                        disabled={isSubmitting}
+                        onFileChange={setPhoto}
+                        onError={setPhotoError}
+                    />
                 </div>
 
                 {product ? (

@@ -1,6 +1,7 @@
 import z from "zod";
 import { productImages } from "@/data/product-images";
 import { ProductStatus } from "@/generated/prisma/enums";
+import { getProductPhotoId } from "@/rules/product-photo";
 import { priceRangeSchema } from "@/schemas/price-range";
 
 export const productInputSchema = z.object({
@@ -21,13 +22,15 @@ export const productInputSchema = z.object({
     priceInCents: z
         .int32({ error: "Informe um preço inteiro em centavos, dentro do limite permitido." })
         .positive({ error: "O preço deve ser maior que zero." }),
-
-    image: z
-        .string({ error: "Selecione uma imagem válida." })
-        .refine((value) => productImages.some((option) => option.src === value), {
-            error: "Selecione uma das imagens disponíveis.",
-        }),
 });
+
+export const productImageSourceSchema = z
+    .string()
+    .refine(
+        (value) =>
+            !!getProductPhotoId(value) || productImages.some((option) => option.src === value),
+        { error: "Fotografia do produto inválida." },
+    );
 
 export const adminProductFiltersSchema = priceRangeSchema.safeExtend({
     categoryId: z.uuid({ error: "Selecione uma categoria válida." }).optional(),
@@ -45,6 +48,7 @@ export const adminProductFiltersSchema = priceRangeSchema.safeExtend({
 
 export type AdminProductFilters = z.infer<typeof adminProductFiltersSchema>;
 export type ProductInput = z.infer<typeof productInputSchema>;
+export type ProductSaveResult = { ok: true; id: string } | { ok: false; message: string };
 
 export const productQuantitySchema = z
     .number({ error: "Informe uma quantidade válida." })

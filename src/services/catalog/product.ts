@@ -6,6 +6,7 @@ import { ProductStatus, type Prisma } from "@/generated/prisma/client";
 import { STORE_CONTEXT_ID } from "@/data/store-context";
 import { requireStoreAdmin } from "@/lib/auth/store-admin-session";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
+import { runSerializableTransaction } from "@/lib/prisma-transaction";
 import {
     AdminProductFilters,
     adminProductFiltersSchema,
@@ -13,7 +14,14 @@ import {
     productCartInputSchema,
     demoProductCartInputSchema,
     type ProductCartInput,
+    type ProductSaveResult,
 } from "@/schemas/product";
+import {
+    attachProductPhoto,
+    ProductPhotoError,
+    scheduleReplacedProductPhotoCleanup,
+    stageProductPhoto,
+} from "./product-photo";
 
 const catalogProductSelect = {
     id: true,
@@ -38,7 +46,7 @@ function toCartProduct(
 }
 
 function getStoreCatalogScope(): ProductScope {
-    return { contextId: STORE_CONTEXT_ID, type: "STORE", restriction: {} };
+    return { contextId: STORE_CONTEXT_ID, type: "STORE" };
 }
 
 async function getPublishedProducts(scope: ProductScope): Promise<Product[]> {
@@ -74,7 +82,8 @@ export async function getDemoProducts(expectedContextId?: string): Promise<Produ
 type ProductScope = {
     contextId: string;
     type: "STORE" | "DEMO";
-    restriction: Pick<Prisma.DataContextWhereInput, "users" | "demoSession">;
+    adminId?: string;
+    demoSessionId?: string;
 };
 
 async function getDemoProductScope(expectedContextId?: string): Promise<ProductScope> {
@@ -89,7 +98,7 @@ async function getDemoProductScope(expectedContextId?: string): Promise<ProductS
     return {
         contextId: session.contextId,
         type: "DEMO",
-        restriction: { demoSession: { is: { id: session.id, expiresAt: { gt: new Date() } } } },
+        demoSessionId: session.id,
     };
 }
 
@@ -98,16 +107,23 @@ async function getStoreProductScope(): Promise<ProductScope> {
     return {
         contextId: STORE_CONTEXT_ID,
         type: "STORE",
-        restriction: { users: { some: { id: admin.id, role: "ADMIN" } } },
+        adminId: admin.id,
     };
 }
 
 // O escopo é obtido no servidor e aplicado também ao consultar ou alterar um ID recebido do cliente.
-function productScopeWhere(scope: ProductScope): Prisma.ProductWhereInput {
+function productContextWhere(scope: ProductScope): Prisma.DataContextWhereInput {
     return {
-        contextId: scope.contextId,
-        context: { type: scope.type, ...scope.restriction },
+        type: scope.type,
+        users: scope.adminId ? { some: { id: scope.adminId, role: "ADMIN" } } : undefined,
+        demoSession: scope.demoSessionId
+            ? { is: { id: scope.demoSessionId, expiresAt: { gt: new Date() } } }
+            : undefined,
     };
+}
+
+function productScopeWhere(scope: ProductScope): Prisma.ProductWhereInput {
+    return { contextId: scope.contextId, context: productContextWhere(scope) };
 }
 
 async function readProductDetails(
@@ -250,46 +266,60 @@ async function requireCategory(categoryId: string) {
     return category;
 }
 
-async function createProduct(scope: ProductScope, data: unknown): Promise<{ id: string }> {
+async function saveProduct(
+    scope: ProductScope,
+    data: unknown,
+    upload: FormData,
+    productId?: string,
+): Promise<ProductSaveResult> {
+    const id = productId === undefined ? undefined : z.uuid().parse(productId);
     const input = productInputSchema.parse(data);
-    const category = await requireCategory(input.categoryId);
-    const { prisma } = await import("@/lib/prisma");
-    return prisma.product.create({
-        data: {
-            name: input.name,
-            description: input.description,
-            image: input.image,
-            priceInCents: input.priceInCents,
-            status: "DRAFT",
-            isAvailable: true,
-            category: { connect: { id: category.id } },
-            context: {
-                connect: {
-                    id_type: { id: scope.contextId, type: scope.type },
-                    ...scope.restriction,
-                },
-            },
-        },
-        select: { id: true },
-    });
-}
+    await requireCategory(input.categoryId);
+    if (id && !(await getAdminProductById(scope, id))) {
+        throw new Error("Produto não encontrado.");
+    }
 
-async function updateProduct(scope: ProductScope, productId: string, data: unknown): Promise<void> {
-    const id = z.uuid().parse(productId);
-    const input = productInputSchema.parse(data);
-    const category = await requireCategory(input.categoryId);
-    const { prisma } = await import("@/lib/prisma");
-    const result = await prisma.product.updateMany({
-        where: { ...productScopeWhere(scope), id },
-        data: {
-            name: input.name,
-            description: input.description,
-            image: input.image,
-            priceInCents: input.priceInCents,
-            categoryId: category.id,
-        },
-    });
-    if (result.count !== 1) throw new Error("Não foi possível atualizar este produto.");
+    function contextKey(): Prisma.DataContextWhereUniqueInput {
+        return { ...productContextWhere(scope), id: scope.contextId };
+    }
+
+    try {
+        const photoId = await stageProductPhoto(contextKey(), scope.type, upload, !id);
+        const savedId = await runSerializableTransaction(async (tx) => {
+            const image = photoId
+                ? await attachProductPhoto(tx, photoId, scope.contextId)
+                : undefined;
+
+            if (!id) {
+                if (!image) throw new ProductPhotoError("Escolha uma fotografia.");
+                const { categoryId, ...fields } = input;
+                const product = await tx.product.create({
+                    data: {
+                        ...fields,
+                        image,
+                        category: { connect: { id: categoryId } },
+                        context: { connect: contextKey() },
+                    },
+                    select: { id: true },
+                });
+                return product.id;
+            }
+
+            const where = { ...productScopeWhere(scope), id };
+            const previous = await tx.product.findFirst({ where, select: { image: true } });
+            if (!previous) throw new Error("Produto não encontrado.");
+            const updated = await tx.product.updateMany({ where, data: { ...input, image } });
+            if (updated.count !== 1) throw new Error("Não foi possível atualizar este produto.");
+
+            if (image)
+                await scheduleReplacedProductPhotoCleanup(tx, previous.image, scope.contextId);
+            return id;
+        });
+        return { ok: true, id: savedId };
+    } catch (error) {
+        if (error instanceof ProductPhotoError) return { ok: false, message: error.message };
+        throw error;
+    }
 }
 
 export async function getDemoAdminProducts(filters: AdminProductFilters = {}) {
@@ -314,12 +344,17 @@ export async function setDemoProductStatus(
     return setProductStatus(await getDemoProductScope(), productId, status);
 }
 
-export async function createDemoProduct(data: unknown): Promise<{ id: string }> {
-    return createProduct(await getDemoProductScope(), data);
+export async function createDemoProduct(contextId: string, data: unknown, upload: FormData) {
+    return saveProduct(await getDemoProductScope(contextId), data, upload);
 }
 
-export async function updateDemoProduct(productId: string, data: unknown): Promise<void> {
-    return updateProduct(await getDemoProductScope(), productId, data);
+export async function updateDemoProduct(
+    contextId: string,
+    productId: string,
+    data: unknown,
+    upload: FormData,
+) {
+    return saveProduct(await getDemoProductScope(contextId), data, upload, productId);
 }
 
 export async function getStoreAdminProducts(filters: AdminProductFilters = {}) {
@@ -344,10 +379,10 @@ export async function setStoreProductStatus(
     return setProductStatus(await getStoreProductScope(), productId, status);
 }
 
-export async function createStoreProduct(data: unknown): Promise<{ id: string }> {
-    return createProduct(await getStoreProductScope(), data);
+export async function createStoreProduct(data: unknown, upload: FormData) {
+    return saveProduct(await getStoreProductScope(), data, upload);
 }
 
-export async function updateStoreProduct(productId: string, data: unknown): Promise<void> {
-    return updateProduct(await getStoreProductScope(), productId, data);
+export async function updateStoreProduct(productId: string, data: unknown, upload: FormData) {
+    return saveProduct(await getStoreProductScope(), data, upload, productId);
 }
