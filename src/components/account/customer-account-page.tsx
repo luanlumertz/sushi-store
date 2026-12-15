@@ -5,6 +5,7 @@ import { getCurrentCustomer } from "@/lib/auth/customer-session";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { CustomerProfileForm } from "@/components/account/profile-form";
 import { CustomerAddressBook } from "@/components/account/customer-address-book";
+import { CustomerSecurity } from "@/components/account/customer-security";
 import { DeleteCustomerAccount } from "@/components/account/delete-customer-account";
 import { logoutCustomerAction } from "@/app/actions/customer-auth";
 import { Footer } from "@/components/layout/footer";
@@ -33,7 +34,7 @@ export async function CustomerAccountPage({ type }: { type: ContextType }) {
                             : "Gerencie seus dados e endereços na Loja."}
                     </p>
                 </header>
-                <div className="grid items-start gap-5 lg:grid-cols-[2fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-6">
+                <div className="grid items-start gap-5 lg:grid-cols-[2fr_1fr] lg:grid-rows-[auto_auto_1fr] lg:gap-x-6">
                     <section className="section-card min-w-0 space-y-4 lg:col-start-1 lg:row-start-1">
                         <h2 className="text-xl font-semibold">Dados pessoais</h2>
                         <CustomerProfileForm
@@ -45,7 +46,7 @@ export async function CustomerAccountPage({ type }: { type: ContextType }) {
                             email={customer.email ?? ""}
                         />
                     </section>
-                    <aside className="min-w-0 space-y-5 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+                    <aside className="min-w-0 space-y-5 lg:col-start-2 lg:row-span-3 lg:row-start-1">
                         <CustomerAddressBook
                             key={customer.id}
                             type={type}
@@ -65,7 +66,13 @@ export async function CustomerAccountPage({ type }: { type: ContextType }) {
                             </Button>
                         </section>
                     </aside>
-                    <section className="section-card min-w-0 space-y-4 lg:col-start-1 lg:row-start-2">
+                    <CustomerSecurity
+                        key={customer.id}
+                        type={type}
+                        contextId={contextId}
+                        userId={customer.id}
+                    />
+                    <section className="section-card min-w-0 space-y-4 lg:col-start-1 lg:row-start-3">
                         <h2 className="text-xl font-semibold">Gerenciar conta</h2>
                         <form action={logoutCustomerAction.bind(null, type, contextId)}>
                             <Button type="submit" variant="outline" className="w-full">

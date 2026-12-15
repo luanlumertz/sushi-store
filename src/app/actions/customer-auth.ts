@@ -6,7 +6,13 @@ import z from "zod";
 import { signIn, signOut } from "@/auth";
 import type { ContextType } from "@/generated/prisma/client";
 import { getCustomerContext } from "@/lib/auth/customer-context";
-import { loginInputSchema, type LoginInput, type UpdateCustomerProfileInput } from "@/schemas/auth";
+import {
+    changeCustomerPasswordInputSchema,
+    loginInputSchema,
+    type LoginInput,
+    type UpdateCustomerProfileInput,
+} from "@/schemas/auth";
+import { changeCustomerPassword } from "@/services/customers/customer-password";
 import { updateCustomerProfile } from "@/services/customers/customer-profile";
 import { deleteCustomerAccount } from "@/services/customers/delete-customer-account";
 import {
@@ -19,6 +25,24 @@ import {
 } from "@/lib/auth/email-challenge-cookie";
 import { EmailChallengeError, sendEmailChallenge } from "@/services/auth/email-challenge";
 import { storeCustomerSignIn, storeCustomerSignOut } from "@/store-customer-auth";
+
+async function signInCustomer(type: ContextType, contextId: string, input: LoginInput) {
+    if (type === "STORE") {
+        await storeCustomerSignIn("store-customer", {
+            ...input,
+            redirect: false,
+            redirectTo: "/conta",
+        });
+        return;
+    }
+
+    await signIn("demo-customer", {
+        ...input,
+        contextId,
+        redirect: false,
+        redirectTo: "/demo",
+    });
+}
 
 export async function loginCustomerAction(
     type: ContextType,
@@ -36,20 +60,8 @@ export async function loginCustomerAction(
     if (!context) return { success: false, message: changedMessage };
 
     try {
-        if (context.type === "STORE") {
-            await storeCustomerSignIn("store-customer", {
-                ...input.data,
-                redirect: false,
-                redirectTo: "/conta",
-            });
-        } else {
-            await signIn("demo-customer", {
-                ...input.data,
-                contextId: context.contextId,
-                redirect: false,
-                redirectTo: "/demo",
-            });
-
+        await signInCustomer(type, context.contextId, input.data);
+        if (context.type === "DEMO") {
             // O novo cookie chega na resposta; auth() ainda leria a requisição anterior.
             const current = await getCustomerContext("DEMO", context.contextId);
             if (current?.type !== "DEMO" || current.demoSessionId !== context.demoSessionId) {
@@ -116,6 +128,34 @@ export async function updateCustomerProfileAction(
 ) {
     await updateCustomerProfile(type, contextId, userId, data);
     revalidatePath(type === "STORE" ? "/conta" : "/demo/conta");
+}
+
+export async function changeCustomerPasswordAction(
+    type: ContextType,
+    contextId: string,
+    userId: string,
+    data: unknown,
+) {
+    const target = z
+        .object({ contextId: z.uuid(), userId: z.uuid() })
+        .safeParse({ contextId, userId });
+    const input = changeCustomerPasswordInputSchema.safeParse(data);
+    if (!target.success || !input.success)
+        return { ok: false, message: "Confira os campos e tente novamente." } as const;
+
+    const result = await changeCustomerPassword(type, target.data, input.data);
+    if (!result.ok) return result;
+
+    try {
+        await signInCustomer(type, contextId, {
+            email: result.email,
+            password: input.data.password,
+        });
+        return { ok: true, sessionRenewed: true } as const;
+    } catch {
+        // A troca já foi salva. Se o cookie falhar, o cliente entra com a nova senha.
+        return { ok: true, sessionRenewed: false } as const;
+    }
 }
 
 export async function deleteCustomerAccountAction(

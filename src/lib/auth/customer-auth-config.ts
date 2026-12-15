@@ -91,6 +91,7 @@ export function getCustomerAuthConfig(type: ContextType): NextAuthConfig {
                     id: identity.sub,
                     contextId: identity.contextId,
                     role: identity.role,
+                    credentialsVersion: identity.credentialsVersion,
                 };
                 return session;
             },

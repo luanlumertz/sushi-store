@@ -50,6 +50,10 @@ export const registerCustomerInputSchema = z.intersection(
     newPasswordInputSchema,
 );
 
+export const changeCustomerPasswordInputSchema = newPasswordInputSchema.and(
+    z.object({ currentPassword: loginInputSchema.shape.password }),
+);
+
 export const emailCodeSchema = z.string().regex(/^[0-9]{6}$/, "Digite os seis números do código.");
 
 export const updateCustomerProfileInputSchema = registerInputSchema.pick({
@@ -57,5 +61,6 @@ export const updateCustomerProfileInputSchema = registerInputSchema.pick({
 });
 
 export type UpdateCustomerProfileInput = z.infer<typeof updateCustomerProfileInputSchema>;
+export type ChangeCustomerPasswordInput = z.infer<typeof changeCustomerPasswordInputSchema>;
 export type LoginInput = z.infer<typeof loginInputSchema>;
 export type RegisterCustomerInput = z.infer<typeof registerCustomerInputSchema>;

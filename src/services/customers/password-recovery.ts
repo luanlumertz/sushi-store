@@ -1,6 +1,6 @@
 import "server-only";
 
-import { hashPassword, verifyPassword } from "@/lib/auth/password";
+import { verifyPassword } from "@/lib/auth/password";
 import { runSerializableTransaction } from "@/lib/prisma-transaction";
 import {
     EmailChallengeError,
@@ -8,6 +8,7 @@ import {
     issueEmailChallenge,
     verifyEmailChallenge,
 } from "@/services/auth/email-challenge";
+import { saveCustomerPassword } from "@/services/customers/customer-password";
 
 const purpose = "PASSWORD_RESET";
 
@@ -71,29 +72,13 @@ export async function resetCustomerPassword(contextId: string, id: string, passw
         if (await verifyPassword(password, user.passwordHash))
             throw new EmailChallengeError("Escolha uma senha diferente da atual.");
 
-        const updated = await tx.user.updateMany({
-            where: userWhere,
-            data: {
-                passwordHash: await hashPassword(password),
-                credentialsVersion: { increment: 1 },
-                failedLoginAttempts: 0,
-                loginLockedUntil: null,
-            },
-        });
-        if (!updated.count)
+        if (!(await saveCustomerPassword(tx, userWhere, password)))
             throw new EmailChallengeError("A autorização expirou. Solicite outro código.");
 
         // A prova de acesso ao e-mail também confirma a conta de clientes existentes.
         await tx.user.updateMany({
             where: { id: challenge.userId, contextId, emailVerifiedAt: null },
             data: { emailVerifiedAt: new Date() },
-        });
-        await tx.emailChallenge.deleteMany({
-            where: {
-                contextId,
-                userId: challenge.userId,
-                purpose: { in: ["PASSWORD_RESET", "EMAIL_VERIFICATION"] },
-            },
         });
     });
 }
