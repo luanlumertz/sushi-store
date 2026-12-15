@@ -31,10 +31,21 @@ export const registerInputSchema = z.object({
         .max(128, { error: "A senha deve ter no máximo 128 caracteres." }),
 });
 
+export const registerCustomerInputSchema = registerInputSchema
+    .extend({
+        confirmPassword: z
+            .string({ error: "Confirme sua senha." })
+            .min(1, { error: "Confirme sua senha." }),
+    })
+    .refine(({ password, confirmPassword }) => password === confirmPassword, {
+        path: ["confirmPassword"],
+        message: "As senhas não coincidem.",
+    });
+
 export const updateCustomerProfileInputSchema = registerInputSchema.pick({
     name: true,
 });
 
 export type UpdateCustomerProfileInput = z.infer<typeof updateCustomerProfileInputSchema>;
 export type LoginInput = z.infer<typeof loginInputSchema>;
-export type RegisterInput = z.infer<typeof registerInputSchema>;
+export type RegisterCustomerInput = z.infer<typeof registerCustomerInputSchema>;

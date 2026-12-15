@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/forms/password-input";
-import { registerInputSchema, type RegisterInput } from "@/schemas/auth";
+import { registerCustomerInputSchema, type RegisterCustomerInput } from "@/schemas/auth";
 
 import type { ContextType } from "@/generated/prisma/client";
 
@@ -40,21 +40,29 @@ const fields = [
         autoComplete: "new-password",
         placeholder: "Crie uma senha",
     },
+    {
+        name: "confirmPassword",
+        label: "Confirmar senha",
+        type: "password",
+        autoComplete: "new-password",
+        placeholder: "Digite a senha novamente",
+    },
 ] as const;
 
 export function CustomerRegisterForm({ type, contextId }: Props) {
     const router = useRouter();
 
-    const form = useForm<RegisterInput>({
-        resolver: zodResolver(registerInputSchema),
+    const form = useForm<RegisterCustomerInput>({
+        resolver: zodResolver(registerCustomerInputSchema),
         defaultValues: {
             name: "",
             email: "",
             password: "",
+            confirmPassword: "",
         },
     });
 
-    async function onSubmit(values: RegisterInput) {
+    async function onSubmit(values: RegisterCustomerInput) {
         try {
             await registerCustomerAction(type, contextId, values);
 

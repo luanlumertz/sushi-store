@@ -3,7 +3,7 @@ import "server-only";
 import { Prisma, type ContextType } from "@/generated/prisma/client";
 import { buildCustomerContextWhere, getCustomerContext } from "@/lib/auth/customer-context";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
-import { loginInputSchema, registerInputSchema } from "@/schemas/auth";
+import { loginInputSchema, registerCustomerInputSchema } from "@/schemas/auth";
 import { authenticateStoreUser } from "@/services/auth/store-user";
 
 export async function registerCustomer(
@@ -11,7 +11,7 @@ export async function registerCustomer(
     data: unknown,
     expectedContextId: string,
 ) {
-    const input = registerInputSchema.parse(data);
+    const input = registerCustomerInputSchema.parse(data);
     const context = await getCustomerContext(type, expectedContextId);
     if (!context) throw new Error("O ambiente mudou. Atualize a página antes de cadastrar.");
 

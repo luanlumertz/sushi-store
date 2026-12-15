@@ -9,7 +9,7 @@ import { getCustomerContext } from "@/lib/auth/customer-context";
 import {
     loginInputSchema,
     type LoginInput,
-    type RegisterInput,
+    type RegisterCustomerInput,
     type UpdateCustomerProfileInput,
 } from "@/schemas/auth";
 import { updateCustomerProfile } from "@/services/customers/customer-profile";
@@ -19,7 +19,7 @@ import { storeCustomerSignIn, storeCustomerSignOut } from "@/store-customer-auth
 export async function registerCustomerAction(
     type: ContextType,
     expectedContextId: string,
-    data: RegisterInput,
+    data: RegisterCustomerInput,
 ) {
     return registerCustomer(type, data, z.uuid().parse(expectedContextId));
 }
