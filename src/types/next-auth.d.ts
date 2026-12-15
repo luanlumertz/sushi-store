@@ -6,6 +6,7 @@ declare module "next-auth" {
     interface User {
         contextId: string;
         role: UserRole;
+        credentialsVersion?: number;
     }
 
     interface Session {
@@ -21,5 +22,6 @@ declare module "next-auth/jwt" {
     interface JWT {
         contextId?: string;
         role?: UserRole;
+        credentialsVersion?: number;
     }
 }

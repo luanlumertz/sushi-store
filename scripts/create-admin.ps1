@@ -50,14 +50,40 @@ try {
         $OutputEncoding = [System.Text.UTF8Encoding]::new()
         try {
             $ErrorActionPreference = "Continue"
-            $adminOutput = $inputData | & node @nodeArgs 2>&1
+            $adminOutput = $inputData | & node @nodeArgs --begin 2>&1
             $exitCode = $LASTEXITCODE
         }
         finally {
             $ErrorActionPreference = "Stop"
         }
-        foreach ($line in $adminOutput) { Write-Host "$line" }
-        if ($exitCode -ne 0) { throw "Administrador nao criado." }
+        if ($exitCode -ne 0) {
+            foreach ($line in $adminOutput) { Write-Host "$line" }
+            throw "Administrador nao criado."
+        }
+
+        if ($destination -eq "1") { Write-Host "Consulte o codigo no Mailpit em http://localhost:8025." }
+        else { Write-Host "Consulte o codigo enviado para $adminEmail." }
+        $challengeId = "$adminOutput".Trim()
+        $verified = $false
+        for ($attempt = 1; $attempt -le 5; $attempt++) {
+            $code = Read-Host "Codigo de seis digitos (Enter para cancelar)"
+            if ([string]::IsNullOrWhiteSpace($code)) { break }
+            $verificationData = @{ id = $challengeId; code = $code.Trim() } | ConvertTo-Json -Compress
+            try {
+                $ErrorActionPreference = "Continue"
+                $adminOutput = $verificationData | & node @nodeArgs --confirm 2>&1
+                $exitCode = $LASTEXITCODE
+            }
+            finally {
+                $ErrorActionPreference = "Stop"
+            }
+            foreach ($line in $adminOutput) { Write-Host "$line" }
+            if ($exitCode -eq 0) {
+                $verified = $true
+                break
+            }
+        }
+        if (!$verified) { throw "Administrador nao criado." }
     }
 }
 catch {
@@ -68,7 +94,7 @@ finally {
     [Environment]::SetEnvironmentVariable("DATABASE_URL", $previousDatabaseUrl, "Process")
     $OutputEncoding = $previousOutputEncoding
     foreach ($secret in @($connection, $password, $confirmation)) { if ($null -ne $secret) { $secret.Dispose() } }
-    Remove-Variable inputData, plainPassword, plainConfirmation, connection, password, confirmation -ErrorAction SilentlyContinue
+    Remove-Variable inputData, verificationData, code, plainPassword, plainConfirmation, connection, password, confirmation -ErrorAction SilentlyContinue
     Pop-Location
 }
 

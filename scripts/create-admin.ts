@@ -1,6 +1,13 @@
 import dotenv from "dotenv";
 import z from "zod";
-import { createStoreAdmin, AdminProvisioningError } from "@/services/auth/store-admin-provisioning";
+import {
+    beginStoreAdmin,
+    confirmStoreAdmin,
+    AdminProvisioningError,
+} from "@/services/auth/store-admin-provisioning";
+
+import { EmailChallengeError } from "@/services/auth/email-challenge";
+import { emailCodeSchema } from "@/schemas/auth";
 
 dotenv.config({ quiet: true });
 
@@ -35,7 +42,12 @@ async function main() {
         return;
     }
 
-    if (process.argv.length !== 2 || process.stdin.isTTY) {
+    const mode = process.argv[2];
+    if (
+        process.argv.length !== 3 ||
+        (mode !== "--begin" && mode !== "--confirm") ||
+        process.stdin.isTTY
+    ) {
         throw new AdminProvisioningError(
             "Execute npm run admin:create para informar os dados com segurança.",
         );
@@ -52,15 +64,26 @@ async function main() {
 
     const { prisma } = await import("@/lib/prisma");
     try {
-        const admin = await createStoreAdmin(JSON.parse(Buffer.concat(chunks).toString("utf8")));
-        console.log(`Administrador da Loja criado: ${admin.email}`);
+        const input: unknown = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+        if (mode === "--begin") {
+            const useBrevo = !["localhost", "127.0.0.1", "[::1]"].includes(target.hostname);
+            if (useBrevo && !process.env.BREVO_API_KEY) {
+                throw new AdminProvisioningError("Defina BREVO_API_KEY nesta sessão do terminal.");
+            }
+            console.log(await beginStoreAdmin(input, useBrevo));
+        } else {
+            const { id, code } = z.object({ id: z.uuid(), code: emailCodeSchema }).parse(input);
+            const admin = await confirmStoreAdmin(id, code);
+            console.log("Administrador da Loja criado: " + admin.email);
+        }
     } finally {
         await prisma.$disconnect();
     }
 }
 
 main().catch((error: unknown) => {
-    if (error instanceof AdminProvisioningError) console.error(error.message);
+    if (error instanceof AdminProvisioningError || error instanceof EmailChallengeError)
+        console.error(error.message);
     else if (error instanceof z.ZodError) {
         for (const issue of error.issues) console.error(issue.message);
     } else

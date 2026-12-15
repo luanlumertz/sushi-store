@@ -56,6 +56,10 @@ export function CustomerLoginForm({ type, contextId }: Props) {
             }
 
             form.reset();
+            if (result.confirmationPath) {
+                router.replace(result.confirmationPath);
+                return;
+            }
             toast.success("Login realizado.");
             router.replace(type === "STORE" ? "/conta" : "/demo");
             router.refresh();

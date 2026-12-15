@@ -1,6 +1,6 @@
 import z from "zod";
 
-const emailSchema = z
+export const emailSchema = z
     .string({ error: "Informe seu e-mail." })
     .trim()
     .toLowerCase()
@@ -33,7 +33,8 @@ export const registerInputSchema = z.object({
         .regex(/\p{Nd}/u, { error: "A senha deve conter pelo menos um número." }),
 });
 
-export const registerCustomerInputSchema = registerInputSchema
+export const newPasswordInputSchema = registerInputSchema
+    .pick({ password: true })
     .extend({
         confirmPassword: z
             .string({ error: "Confirme sua senha." })
@@ -43,6 +44,13 @@ export const registerCustomerInputSchema = registerInputSchema
         path: ["confirmPassword"],
         message: "As senhas não coincidem.",
     });
+
+export const registerCustomerInputSchema = z.intersection(
+    registerInputSchema.pick({ name: true, email: true }),
+    newPasswordInputSchema,
+);
+
+export const emailCodeSchema = z.string().regex(/^[0-9]{6}$/, "Digite os seis números do código.");
 
 export const updateCustomerProfileInputSchema = registerInputSchema.pick({
     name: true,

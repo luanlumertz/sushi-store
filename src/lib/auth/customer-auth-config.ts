@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { NextAuthConfig } from "next-auth";
+import { CredentialsSignin, type NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import z from "zod";
 import type { ContextType } from "@/generated/prisma/client";
@@ -12,7 +12,12 @@ const customerTokenSchema = z.object({
     sub: z.uuid(),
     contextId: z.uuid(),
     role: z.literal("CUSTOMER"),
+    credentialsVersion: z.number().int().nonnegative().default(0),
 });
+
+class CustomerEmailUnverified extends CredentialsSignin {
+    code = "email_unverified";
+}
 
 export function getCustomerAuthConfig(type: ContextType): NextAuthConfig {
     const isDemo = type === "DEMO";
@@ -36,11 +41,13 @@ export function getCustomerAuthConfig(type: ContextType): NextAuthConfig {
                 async authorize(credentials) {
                     if (isDemo && typeof credentials.contextId !== "string") return null;
 
-                    return authenticateCustomer(
+                    const customer = await authenticateCustomer(
                         type,
                         credentials,
                         isDemo ? String(credentials.contextId) : undefined,
                     );
+                    if (customer && !customer.emailVerifiedAt) throw new CustomerEmailUnverified();
+                    return customer;
                 },
             }),
         ],
@@ -50,6 +57,7 @@ export function getCustomerAuthConfig(type: ContextType): NextAuthConfig {
                     token.sub = user.id;
                     token.contextId = user.contextId;
                     token.role = user.role;
+                    token.credentialsVersion = user.credentialsVersion;
                 }
 
                 const identity = customerTokenSchema.safeParse(token);
@@ -64,6 +72,8 @@ export function getCustomerAuthConfig(type: ContextType): NextAuthConfig {
                     where: {
                         id_contextId: { id, contextId },
                         role: "CUSTOMER",
+                        emailVerifiedAt: { not: null },
+                        credentialsVersion: identity.data.credentialsVersion,
                         context: buildCustomerContextWhere(context),
                     },
                     select: { name: true, email: true },

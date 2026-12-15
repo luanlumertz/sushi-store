@@ -88,6 +88,13 @@ enum UserRole {
   ADMIN
 }
 
+enum EmailChallengePurpose {
+  CUSTOMER_REGISTRATION
+  ADMIN_REGISTRATION
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
 model User {
   id                  String    @id @default(uuid())
   contextId           String
@@ -96,6 +103,8 @@ model User {
   passwordHash        String
   failedLoginAttempts Int       @default(0)
   loginLockedUntil    DateTime?
+  emailVerifiedAt     DateTime?
+  credentialsVersion  Int       @default(0)
   role                UserRole  @default(CUSTOMER)
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
@@ -103,9 +112,40 @@ model User {
   orders    Order[]
   addresses CustomerAddress[]
   context   DataContext       @relation(fields: [contextId], references: [id], onDelete: Cascade)
+  emailChallenges EmailChallenge[]
 
   @@unique([contextId, email])
   @@unique([id, contextId])
+}
+
+model EmailChallenge {
+  id            String                @id @default(uuid())
+  contextId     String
+  email         String
+  purpose       EmailChallengePurpose
+  userId        String?
+  codeNonce     String
+  codeExpiresAt DateTime
+  expiresAt     DateTime
+  lastSentAt    DateTime
+  attempts      Int                   @default(0)
+  sendCount     Int                   @default(1)
+  verifiedAt    DateTime?
+
+  context DataContext          @relation(fields: [contextId], references: [id], onDelete: Cascade)
+  user    User?                @relation(fields: [userId, contextId], references: [id, contextId], onDelete: Cascade)
+  pending PendingRegistration?
+
+  @@unique([contextId, email, purpose])
+  @@index([expiresAt])
+}
+
+model PendingRegistration {
+  challengeId  String @id
+  name         String
+  passwordHash String
+
+  challenge EmailChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
 }
 
 model CustomerAddress {
@@ -143,6 +183,7 @@ model DataContext {
   storeSettings StoreSettings?
   guestSessions GuestSession[]
   orders        Order[]
+  emailChallenges EmailChallenge[]
 
   @@unique([id, type])
 }
