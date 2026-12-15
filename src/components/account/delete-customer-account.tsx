@@ -40,12 +40,7 @@ export function DeleteCustomerAccount({
     return (
         <ConfirmationDialog
             trigger={
-                <Button
-                    type="button"
-                    variant="ghost"
-                    className="w-full text-destructive hover:text-destructive"
-                    disabled={isPending}
-                >
+                <Button type="button" variant="destructive" className="w-full" disabled={isPending}>
                     {isPending ? "Excluindo conta…" : "Excluir conta"}
                 </Button>
             }

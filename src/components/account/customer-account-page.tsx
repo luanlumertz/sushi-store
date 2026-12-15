@@ -72,7 +72,6 @@ export async function CustomerAccountPage({ type }: { type: ContextType }) {
                                 Sair da conta
                             </Button>
                         </form>
-                        <hr />
                         <DeleteCustomerAccount
                             key={customer.id}
                             type={type}
