@@ -61,9 +61,9 @@ async function main() {
 
 main().catch((error: unknown) => {
     if (error instanceof AdminProvisioningError) console.error(error.message);
-    else if (error instanceof z.ZodError)
-        console.error(error.issues[0]?.message ?? "Dados inválidos.");
-    else
+    else if (error instanceof z.ZodError) {
+        for (const issue of error.issues) console.error(issue.message);
+    } else
         console.error(
             "Não foi possível criar o administrador. Confira a conexão, as migrations e os dados informados.",
         );

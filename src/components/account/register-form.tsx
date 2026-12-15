@@ -54,6 +54,7 @@ export function CustomerRegisterForm({ type, contextId }: Props) {
 
     const form = useForm<RegisterCustomerInput>({
         resolver: zodResolver(registerCustomerInputSchema),
+        criteriaMode: "all",
         defaultValues: {
             name: "",
             email: "",
@@ -80,6 +81,9 @@ export function CustomerRegisterForm({ type, contextId }: Props) {
                 {fields.map((field) => {
                     const id = `register-${field.name}`;
                     const error = form.formState.errors[field.name];
+                    const messages = Object.values(error?.types ?? {})
+                        .flat()
+                        .filter((message) => typeof message === "string");
                     const Control = field.type === "password" ? PasswordInput : Input;
 
                     return (
@@ -96,13 +100,20 @@ export function CustomerRegisterForm({ type, contextId }: Props) {
                                 {...form.register(field.name)}
                             />
 
-                            <FieldError id={`${id}-error`}>{error?.message}</FieldError>
+                            <FieldError
+                                id={`${id}-error`}
+                                errors={
+                                    messages.length
+                                        ? messages.map((message) => ({ message }))
+                                        : [error]
+                                }
+                            />
                         </Field>
                     );
                 })}
 
                 <p className="text-sm text-muted-foreground">
-                    Use uma senha de 12 a 128 caracteres.
+                    Use ao menos 8 caracteres, com pelo menos uma letra e um número.
                 </p>
 
                 <Button type="submit" className="w-full">

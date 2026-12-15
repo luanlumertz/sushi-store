@@ -27,8 +27,10 @@ export const registerInputSchema = z.object({
 
     password: z
         .string({ error: "Informe sua senha." })
-        .min(12, { error: "A senha deve ter pelo menos 12 caracteres." })
-        .max(128, { error: "A senha deve ter no máximo 128 caracteres." }),
+        .min(8, { error: "A senha deve ter pelo menos 8 caracteres." })
+        .max(128, { error: "A senha deve ter no máximo 128 caracteres." })
+        .regex(/\p{L}/u, { error: "A senha deve conter pelo menos uma letra." })
+        .regex(/\p{Nd}/u, { error: "A senha deve conter pelo menos um número." }),
 });
 
 export const registerCustomerInputSchema = registerInputSchema
