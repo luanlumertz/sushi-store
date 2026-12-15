@@ -1,4 +1,5 @@
 import z from "zod";
+import { coordinatesSchema } from "@/schemas/location";
 
 export const postalCodeSchema = z
     .string()
@@ -48,8 +49,41 @@ export const addressSchema = z.object({
 
 export type Address = z.infer<typeof addressSchema>;
 
-export const deliveryAddressSchema = addressSchema.extend({
+export const deliveryAddressWithNumberSchema = addressSchema.extend({
+    withoutNumber: z.literal(false).optional(),
     postalCode: postalCodeSchema.optional(),
 });
 
+export const deliveryReferenceSchema = z
+    .string()
+    .trim()
+    .min(3, {
+        error: "Informe um ponto de referência para a entrega.",
+    })
+    .max(200, { error: "Use até 200 caracteres no ponto de referência." });
+
+export const deliveryAddressWithoutNumberSchema = deliveryAddressWithNumberSchema
+    .omit({ number: true })
+    .extend({
+        withoutNumber: z.literal(true),
+        reference: deliveryReferenceSchema,
+        pin: coordinatesSchema,
+    });
+
+export const deliveryAddressSchema = z.union([
+    deliveryAddressWithNumberSchema,
+    deliveryAddressWithoutNumberSchema,
+]);
+
 export type DeliveryAddress = z.infer<typeof deliveryAddressSchema>;
+export type DeliveryAddressWithoutNumber = z.infer<typeof deliveryAddressWithoutNumberSchema>;
+
+export const deliveryPinAddressDraftSchema = z.object({
+    street: z.string().trim().max(150).optional(),
+    district: z.string().trim().max(100).optional(),
+    city: z.string().trim().max(100).optional(),
+    state: addressSchema.shape.state.optional(),
+    postalCode: postalCodeSchema.optional(),
+});
+
+export type DeliveryPinAddressDraft = z.infer<typeof deliveryPinAddressDraftSchema>;

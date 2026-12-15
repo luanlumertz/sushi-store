@@ -1,6 +1,7 @@
 "use client";
 
 import { Controller, type UseFormReturn } from "react-hook-form";
+import type { ReactNode } from "react";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { Address } from "@/schemas/address";
@@ -10,6 +11,8 @@ type Props = {
     form: UseFormReturn<Address>;
     idPrefix: string;
     complementLabel?: string;
+    numberDisabled?: boolean;
+    numberControl?: ReactNode;
 };
 
 const fields = [
@@ -20,7 +23,13 @@ const fields = [
     { name: "city", label: "Cidade", placeholder: "Ex.: São Paulo" },
 ] as const;
 
-export function AddressFields({ form, idPrefix, complementLabel = "Complemento" }: Props) {
+export function AddressFields({
+    form,
+    idPrefix,
+    complementLabel = "Complemento",
+    numberDisabled,
+    numberControl,
+}: Props) {
     const stateId = `${idPrefix}-state`;
     const stateError = form.formState.errors.state;
 
@@ -34,13 +43,17 @@ export function AddressFields({ form, idPrefix, complementLabel = "Complemento" 
                         <FieldLabel htmlFor={id}>
                             {field.name === "complement" ? complementLabel : field.label}
                         </FieldLabel>
-                        <Input
-                            id={id}
-                            placeholder={field.placeholder}
-                            aria-invalid={!!error}
-                            aria-describedby={error ? `${id}-error` : undefined}
-                            {...form.register(field.name)}
-                        />
+                        <div className="flex min-w-0 items-center gap-3">
+                            <Input
+                                id={id}
+                                placeholder={field.placeholder}
+                                disabled={field.name === "number" && numberDisabled}
+                                aria-invalid={!!error}
+                                aria-describedby={error ? `${id}-error` : undefined}
+                                {...form.register(field.name)}
+                            />
+                            {field.name === "number" && numberControl}
+                        </div>
                         <FieldError id={`${id}-error`}>{error?.message}</FieldError>
                     </Field>
                 );

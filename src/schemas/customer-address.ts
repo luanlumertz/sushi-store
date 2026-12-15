@@ -1,16 +1,27 @@
 import z from "zod";
-import { deliveryAddressSchema } from "@/schemas/address";
+import {
+    addressSchema,
+    deliveryAddressWithNumberSchema,
+    deliveryAddressWithoutNumberSchema,
+} from "@/schemas/address";
 
 export const MAX_CUSTOMER_ADDRESSES = 5;
 
-const savedAddressInputSchema = deliveryAddressSchema.extend({
+const savedAddressFields = {
     label: z.string().trim().max(32).optional(),
-    street: deliveryAddressSchema.shape.street.max(150),
-    number: deliveryAddressSchema.shape.number.max(20),
+    street: addressSchema.shape.street.max(150),
     complement: z.string().trim().max(100).optional(),
-    district: deliveryAddressSchema.shape.district.max(100),
-    city: deliveryAddressSchema.shape.city.max(100),
-});
+    district: addressSchema.shape.district.max(100),
+    city: addressSchema.shape.city.max(100),
+};
+
+const savedAddressInputSchema = z.union([
+    deliveryAddressWithNumberSchema.extend({
+        ...savedAddressFields,
+        number: addressSchema.shape.number.max(20),
+    }),
+    deliveryAddressWithoutNumberSchema.extend(savedAddressFields),
+]);
 
 export const customerAddressMutationSchema = z.discriminatedUnion("action", [
     z.object({ action: z.literal("create"), address: savedAddressInputSchema }),

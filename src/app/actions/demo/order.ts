@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { DeliveryMinimumError } from "@/rules/delivery-minimum";
 import { createDemoOrder } from "@/services/orders/order";
+import { DeliveryPinError } from "@/services/delivery/geocoding";
 import { advanceDemoOrder } from "@/services/orders/admin-order";
 import { cancelUnpaidDemoOrder } from "@/services/orders/cancellations/order-cancellation";
 import { linkDemoOrdersToCustomer } from "@/services/orders/order-linking";
@@ -55,7 +56,8 @@ export async function createDemoOrderAction(input: CreateOrderInput) {
 
         return order;
     } catch (error) {
-        if (error instanceof DeliveryMinimumError) return { error: error.message };
+        if (error instanceof DeliveryMinimumError || error instanceof DeliveryPinError)
+            return { error: error.message };
         throw error;
     }
 }

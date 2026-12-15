@@ -66,6 +66,22 @@ export function OrderAddresses({
                                     Complemento: {deliveryAddress.data.address.complement}
                                 </p>
                             )}
+                            {deliveryAddress.data.address.withoutNumber && (
+                                <>
+                                    <p className="whitespace-pre-wrap wrap-break-word">
+                                        Ponto de referência:{" "}
+                                        {deliveryAddress.data.address.reference}
+                                    </p>
+                                    <a
+                                        className="inline-block text-sm underline underline-offset-4 hover:text-primary"
+                                        href={`https://www.openstreetmap.org/?mlat=${deliveryAddress.data.coordinates.latitude}&mlon=${deliveryAddress.data.coordinates.longitude}#map=18/${deliveryAddress.data.coordinates.latitude}/${deliveryAddress.data.coordinates.longitude}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        Ver ponto de entrega no mapa
+                                    </a>
+                                </>
+                            )}
 
                             {order.deliveryDistanceInMeters !== null && (
                                 <p className="text-sm text-muted-foreground">

@@ -11,6 +11,7 @@ import type { CheckoutDeliveryDestination } from "@/schemas/checkout";
 import { MAX_CUSTOMER_ADDRESSES, type CustomerAddress } from "@/schemas/customer-address";
 
 type Props = {
+    contextId: string;
     addressBook: { userId: string; addresses: CustomerAddress[] } | null;
     selectedId: string | null | undefined;
     onSelect: (id: string | null) => void;
@@ -19,6 +20,7 @@ type Props = {
 };
 
 export function CheckoutAddressForm({
+    contextId,
     addressBook,
     selectedId,
     onSelect,
@@ -144,6 +146,7 @@ export function CheckoutAddressForm({
                         </Button>
                     )}
                     <DeliveryAddressForm
+                        contextId={contextId}
                         idPrefix="checkout"
                         initialAddress={draft}
                         submitLabel="Revisar pedido"

@@ -167,7 +167,7 @@ export function CustomerAddressBook({ contextId, userId, addresses }: Props) {
                                     </Button>
                                 }
                                 title="Remover endereço salvo?"
-                                description={`Este endereço será removido da sua conta: ${address.street}, ${address.number}.`}
+                                description={`Este endereço será removido da sua conta: ${address.street}, ${address.withoutNumber ? "s/n" : address.number}.`}
                                 cancelLabel="Manter endereço"
                                 confirmLabel="Remover endereço"
                                 onConfirm={() =>
@@ -212,6 +212,7 @@ export function CustomerAddressBook({ contextId, userId, addresses }: Props) {
                             </DialogDescription>
                         </DialogHeader>
                         <DeliveryAddressForm
+                            contextId={contextId}
                             key={editing?.id ?? "new"}
                             idPrefix="account-address"
                             initialAddress={editing}
