@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { ContextType, EmailChallenge, EmailChallengePurpose } from "@/generated/prisma/client";
+import type { ContextType, EmailChallenge } from "@/generated/prisma/client";
 import { getCustomerContext } from "@/lib/auth/customer-context";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import {
@@ -12,7 +12,8 @@ import {
 } from "@/services/auth/email-challenge";
 import type { RegisterCustomerInput } from "@/schemas/auth";
 
-export type CustomerEmailPurpose = Exclude<EmailChallengePurpose, "ADMIN_REGISTRATION">;
+export type CustomerEmailPurpose =
+    "CUSTOMER_REGISTRATION" | "EMAIL_VERIFICATION" | "PASSWORD_RESET";
 
 export async function getCustomerEmailTarget(type: ContextType, expectedContextId: string) {
     const context = await getCustomerContext(type, expectedContextId);

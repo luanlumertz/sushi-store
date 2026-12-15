@@ -93,6 +93,7 @@ enum EmailChallengePurpose {
   ADMIN_REGISTRATION
   EMAIL_VERIFICATION
   PASSWORD_RESET
+  ADMIN_DELETION
 }
 
 model User {

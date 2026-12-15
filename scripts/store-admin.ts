@@ -2,8 +2,9 @@ import dotenv from "dotenv";
 import z from "zod";
 import {
     beginStoreAdmin,
+    beginStoreAdminDeletion,
     confirmStoreAdmin,
-    deleteStoreAdmin,
+    confirmStoreAdminDeletion,
     AdminProvisioningError,
 } from "@/services/auth/store-admin-provisioning";
 
@@ -46,7 +47,10 @@ async function main() {
     const mode = process.argv[2];
     if (
         process.argv.length !== 3 ||
-        (mode !== "--begin" && mode !== "--confirm" && mode !== "--delete") ||
+        (mode !== "--begin" &&
+            mode !== "--confirm" &&
+            mode !== "--begin-delete" &&
+            mode !== "--confirm-delete") ||
         process.stdin.isTTY
     ) {
         throw new AdminProvisioningError(
@@ -66,24 +70,32 @@ async function main() {
     const { prisma } = await import("@/lib/prisma");
     try {
         const input: unknown = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-        if (mode === "--begin") {
+        if (mode === "--begin" || mode === "--begin-delete") {
             const useBrevo = !["localhost", "127.0.0.1", "[::1]"].includes(target.hostname);
             if (useBrevo && !process.env.BREVO_API_KEY) {
                 throw new AdminProvisioningError("Defina BREVO_API_KEY nesta sessão do terminal.");
             }
-            console.log(await beginStoreAdmin(input, useBrevo));
-        } else if (mode === "--confirm") {
-            const { id, code } = z.object({ id: z.uuid(), code: emailCodeSchema }).parse(input);
+
+            if (mode === "--begin") {
+                console.log(await beginStoreAdmin(input, useBrevo));
+            } else {
+                const { email, confirmation } = z
+                    .object({ email: emailSchema, confirmation: emailSchema })
+                    .parse(input);
+                if (email !== confirmation)
+                    throw new AdminProvisioningError("Os e-mails informados não coincidem.");
+
+                console.log(await beginStoreAdminDeletion(email, useBrevo));
+            }
+            return;
+        }
+
+        const { id, code } = z.object({ id: z.uuid(), code: emailCodeSchema }).parse(input);
+        if (mode === "--confirm") {
             const admin = await confirmStoreAdmin(id, code);
             console.log("Administrador da Loja criado: " + admin.email);
         } else {
-            const { email, confirmation } = z
-                .object({ email: emailSchema, confirmation: emailSchema })
-                .parse(input);
-            if (email !== confirmation)
-                throw new AdminProvisioningError("Os e-mails informados não coincidem.");
-
-            const removedEmail = await deleteStoreAdmin(email);
+            const removedEmail = await confirmStoreAdminDeletion(id, code);
             console.log("Administrador da Loja excluído: " + removedEmail);
         }
     } finally {

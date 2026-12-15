@@ -42,72 +42,79 @@ try {
         $adminEmail = (Read-Host "E-mail do administrador que deseja excluir (Enter para cancelar)").Trim()
         if ([string]::IsNullOrWhiteSpace($adminEmail)) {
             Write-Host "Operacao cancelada."
+            exit 0
         }
-        else {
-            $confirmedEmail = (Read-Host "A exclusao e definitiva. Digite $adminEmail para confirmar").Trim()
-            if ($confirmedEmail -ine $adminEmail) { throw "Os e-mails informados nao coincidem." }
 
-            $inputData = @{ email = $adminEmail; confirmation = $confirmedEmail } | ConvertTo-Json -Compress
-            $OutputEncoding = [System.Text.UTF8Encoding]::new()
-            $ErrorActionPreference = "Continue"
-            $adminOutput = $inputData | & node @nodeArgs --delete 2>&1
-            $exitCode = $LASTEXITCODE
-            $ErrorActionPreference = "Stop"
-            foreach ($line in $adminOutput) { Write-Host "$line" }
-        }
-    }
-    elseif ((Read-Host "Criar administrador da Loja neste banco? (s/n)") -ine "s") {
-        Write-Host "Operacao cancelada."
+        $confirmedEmail = (Read-Host "A exclusao e definitiva. Digite $adminEmail para confirmar").Trim()
+        if ($confirmedEmail -ine $adminEmail) { throw "Os e-mails informados nao coincidem." }
+
+        $inputData = @{ email = $adminEmail; confirmation = $confirmedEmail } | ConvertTo-Json -Compress
+        $beginMode = "--begin-delete"
+        $confirmMode = "--confirm-delete"
+        $failureMessage = "Administrador nao excluido."
     }
     else {
+        if ((Read-Host "Criar administrador da Loja neste banco? (s/n)") -ine "s") {
+            Write-Host "Operacao cancelada."
+            exit 0
+        }
+
         $adminName = Read-Host "Nome do administrador"
         $adminEmail = Read-Host "E-mail do administrador"
         $password = Read-Host "Senha (8 a 128 caracteres, com pelo menos uma letra e um numero)" -AsSecureString
         $confirmation = Read-Host "Confirme a senha" -AsSecureString
         $plainPassword = [System.Net.NetworkCredential]::new("", $password).Password
         $plainConfirmation = [System.Net.NetworkCredential]::new("", $confirmation).Password
-
         if ($plainPassword -cne $plainConfirmation) { throw "As senhas nao coincidem." }
 
         $inputData = @{ name = $adminName; email = $adminEmail; password = $plainPassword } | ConvertTo-Json -Compress
-        $OutputEncoding = [System.Text.UTF8Encoding]::new()
+        $beginMode = "--begin"
+        $confirmMode = "--confirm"
+        $failureMessage = "Administrador nao criado."
+    }
+
+    $OutputEncoding = [System.Text.UTF8Encoding]::new()
+    try {
+        $ErrorActionPreference = "Continue"
+        $adminOutput = $inputData | & node @nodeArgs $beginMode 2>&1
+        $exitCode = $LASTEXITCODE
+    }
+    finally {
+        $ErrorActionPreference = "Stop"
+    }
+    if ($exitCode -ne 0) {
+        foreach ($line in $adminOutput) { Write-Host "$line" }
+        throw $failureMessage
+    }
+
+    if ($target.host -in @("localhost", "127.0.0.1", "[::1]")) {
+        Write-Host "Consulte o codigo no Mailpit em http://localhost:8025."
+    }
+    else {
+        Write-Host "Consulte o codigo enviado para $adminEmail."
+    }
+
+    $challengeId = "$adminOutput".Trim()
+    $verified = $false
+    for ($attempt = 1; $attempt -le 5; $attempt++) {
+        $code = Read-Host "Codigo de seis digitos (Enter para cancelar)"
+        if ([string]::IsNullOrWhiteSpace($code)) { break }
+        $verificationData = @{ id = $challengeId; code = $code.Trim() } | ConvertTo-Json -Compress
         try {
             $ErrorActionPreference = "Continue"
-            $adminOutput = $inputData | & node @nodeArgs --begin 2>&1
+            $adminOutput = $verificationData | & node @nodeArgs $confirmMode 2>&1
             $exitCode = $LASTEXITCODE
         }
         finally {
             $ErrorActionPreference = "Stop"
         }
-        if ($exitCode -ne 0) {
-            foreach ($line in $adminOutput) { Write-Host "$line" }
-            throw "Administrador nao criado."
+        foreach ($line in $adminOutput) { Write-Host "$line" }
+        if ($exitCode -eq 0) {
+            $verified = $true
+            break
         }
-
-        if ($destination -eq "1") { Write-Host "Consulte o codigo no Mailpit em http://localhost:8025." }
-        else { Write-Host "Consulte o codigo enviado para $adminEmail." }
-        $challengeId = "$adminOutput".Trim()
-        $verified = $false
-        for ($attempt = 1; $attempt -le 5; $attempt++) {
-            $code = Read-Host "Codigo de seis digitos (Enter para cancelar)"
-            if ([string]::IsNullOrWhiteSpace($code)) { break }
-            $verificationData = @{ id = $challengeId; code = $code.Trim() } | ConvertTo-Json -Compress
-            try {
-                $ErrorActionPreference = "Continue"
-                $adminOutput = $verificationData | & node @nodeArgs --confirm 2>&1
-                $exitCode = $LASTEXITCODE
-            }
-            finally {
-                $ErrorActionPreference = "Stop"
-            }
-            foreach ($line in $adminOutput) { Write-Host "$line" }
-            if ($exitCode -eq 0) {
-                $verified = $true
-                break
-            }
-        }
-        if (!$verified) { throw "Administrador nao criado." }
     }
+    if (!$verified) { throw $failureMessage }
 }
 catch {
     if ($exitCode -eq 0) { $exitCode = 1 }

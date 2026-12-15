@@ -107,10 +107,11 @@ export async function cleanupExpiredEmailChallenges() {
 
 export async function sendEmailChallenge(challenge: EmailChallenge, useBrevo?: boolean) {
     try {
-        const subject =
-            challenge.purpose === "PASSWORD_RESET"
-                ? "Código para redefinir sua senha"
-                : "Confirme seu e-mail no Sushi Store";
+        const subjects: Partial<Record<EmailChallengePurpose, string>> = {
+            ADMIN_DELETION: "Confirme a exclusão da conta de administrador do Sushi Store",
+            PASSWORD_RESET: "Código para redefinir sua senha",
+        };
+        const subject = subjects[challenge.purpose] ?? "Confirme seu e-mail no Sushi Store";
         const body = `Seu código é ${getEmailCode(challenge)}. Use-o em até 10 minutos.`;
         await sendTransactionalEmail(challenge.email, subject, body, useBrevo);
     } catch (error) {

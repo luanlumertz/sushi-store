@@ -1,8 +1,8 @@
 import "server-only";
 
 import { STORE_CONTEXT_ID } from "@/data/store-context";
+import type { Prisma } from "@/generated/prisma/client";
 import { hashPassword } from "@/lib/auth/password";
-import { runSerializableTransaction } from "@/lib/prisma-transaction";
 import { registerInputSchema } from "@/schemas/auth";
 import { deleteAccountKeepingOrders } from "@/services/auth/delete-account";
 import {
@@ -14,6 +14,7 @@ import {
 export class AdminProvisioningError extends Error {}
 
 const purpose = "ADMIN_REGISTRATION";
+const deletionPurpose = "ADMIN_DELETION";
 
 export async function beginStoreAdmin(input: unknown, useBrevo: boolean) {
     const data = registerInputSchema.parse(input);
@@ -70,33 +71,59 @@ export function confirmStoreAdmin(id: string, code: string) {
     );
 }
 
-export async function deleteStoreAdmin(email: string) {
-    return runSerializableTransaction(async (tx) => {
-        const scope = { contextId: STORE_CONTEXT_ID, role: "ADMIN" as const };
-        const admin = await tx.user.findUnique({
-            where: { contextId_email: { contextId: STORE_CONTEXT_ID, email }, role: scope.role },
-            select: { id: true, contextId: true, email: true },
-        });
-        if (!admin) throw new AdminProvisioningError("Administrador da Loja não encontrado.");
-
-        const otherAdmin = await tx.user.findFirst({
-            where: { ...scope, id: { not: admin.id } },
-            select: { id: true },
-        });
-        if (!otherAdmin) {
-            throw new AdminProvisioningError(
-                "Crie outro administrador antes de excluir o último administrador da Loja.",
-            );
-        }
-
-        await deleteAccountKeepingOrders(tx, admin);
-        await tx.emailChallenge.deleteMany({
-            where: {
-                contextId: admin.contextId,
-                email: admin.email,
-                purpose: "ADMIN_REGISTRATION",
-            },
-        });
-        return admin.email;
+async function findRemovableAdmin(
+    db: Pick<Prisma.TransactionClient, "user">,
+    email: string,
+    id?: string,
+) {
+    const scope = { contextId: STORE_CONTEXT_ID, role: "ADMIN" as const };
+    const admin = await db.user.findUnique({
+        where: { contextId_email: { contextId: scope.contextId, email }, role: scope.role, id },
+        select: { id: true, contextId: true, email: true },
     });
+    if (!admin) throw new AdminProvisioningError("Administrador da Loja não encontrado.");
+
+    const otherAdmin = await db.user.findFirst({
+        where: { ...scope, id: { not: admin.id } },
+        select: { id: true },
+    });
+    if (!otherAdmin) {
+        throw new AdminProvisioningError(
+            "Crie outro administrador antes de excluir o último administrador da Loja.",
+        );
+    }
+    return admin;
+}
+
+export async function beginStoreAdminDeletion(email: string, useBrevo: boolean) {
+    const { prisma } = await import("@/lib/prisma");
+    const admin = await findRemovableAdmin(prisma, email);
+    const challenge = await issueEmailChallenge({
+        contextId: admin.contextId,
+        email: admin.email,
+        purpose: deletionPurpose,
+        userId: admin.id,
+    });
+    await sendEmailChallenge(challenge, useBrevo);
+    return challenge.id;
+}
+
+export function confirmStoreAdminDeletion(id: string, code: string) {
+    return verifyEmailChallenge(
+        { id, contextId: STORE_CONTEXT_ID, purpose: deletionPurpose, code },
+        async (tx, challenge) => {
+            if (!challenge.userId) throw new EmailChallengeError("Solicitação inválida.");
+            const admin = await findRemovableAdmin(tx, challenge.email, challenge.userId);
+
+            await deleteAccountKeepingOrders(tx, admin);
+            await tx.emailChallenge.deleteMany({
+                where: {
+                    contextId: admin.contextId,
+                    email: admin.email,
+                    purpose: "ADMIN_REGISTRATION",
+                },
+            });
+            return admin.email;
+        },
+    );
 }
