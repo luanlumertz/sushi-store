@@ -9,7 +9,7 @@ import {
 } from "@/services/auth/store-admin-provisioning";
 
 import { EmailChallengeError } from "@/services/auth/email-challenge";
-import { emailCodeSchema, emailSchema } from "@/schemas/auth";
+import { emailCodeSchema, emailSchema, loginInputSchema } from "@/schemas/auth";
 
 dotenv.config({ quiet: true });
 
@@ -79,23 +79,27 @@ async function main() {
             if (mode === "--begin") {
                 console.log(await beginStoreAdmin(input, useBrevo));
             } else {
-                const { email, confirmation } = z
-                    .object({ email: emailSchema, confirmation: emailSchema })
+                const { email, confirmation, password } = loginInputSchema
+                    .extend({ confirmation: emailSchema })
                     .parse(input);
                 if (email !== confirmation)
                     throw new AdminProvisioningError("Os e-mails informados não coincidem.");
 
-                console.log(await beginStoreAdminDeletion(email, useBrevo));
+                console.log(await beginStoreAdminDeletion({ email, password }, useBrevo));
             }
             return;
         }
 
-        const { id, code } = z.object({ id: z.uuid(), code: emailCodeSchema }).parse(input);
+        const verificationSchema = z.object({ id: z.uuid(), code: emailCodeSchema });
         if (mode === "--confirm") {
+            const { id, code } = verificationSchema.parse(input);
             const admin = await confirmStoreAdmin(id, code);
             console.log("Administrador da Loja criado: " + admin.email);
         } else {
-            const removedEmail = await confirmStoreAdminDeletion(id, code);
+            const { id, code, password } = verificationSchema
+                .extend({ password: loginInputSchema.shape.password })
+                .parse(input);
+            const removedEmail = await confirmStoreAdminDeletion(id, code, password);
             console.log("Administrador da Loja excluído: " + removedEmail);
         }
     } finally {

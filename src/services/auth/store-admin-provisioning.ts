@@ -1,15 +1,17 @@
 import "server-only";
 
 import { STORE_CONTEXT_ID } from "@/data/store-context";
-import type { Prisma } from "@/generated/prisma/client";
+import type { Prisma, User } from "@/generated/prisma/client";
 import { hashPassword } from "@/lib/auth/password";
-import { registerInputSchema } from "@/schemas/auth";
+import { registerInputSchema, type LoginInput } from "@/schemas/auth";
 import { deleteAccountKeepingOrders } from "@/services/auth/delete-account";
 import {
+    getEmailChallenge,
     issueEmailChallenge,
     sendEmailChallenge,
     verifyEmailChallenge,
 } from "@/services/auth/email-challenge";
+import { authenticateStoreUser } from "@/services/auth/store-user";
 
 export class AdminProvisioningError extends Error {}
 
@@ -73,15 +75,19 @@ export function confirmStoreAdmin(id: string, code: string) {
 
 async function findRemovableAdmin(
     db: Pick<Prisma.TransactionClient, "user">,
-    email: string,
-    id?: string,
+    identity: Pick<User, "id" | "email" | "credentialsVersion">,
 ) {
     const scope = { contextId: STORE_CONTEXT_ID, role: "ADMIN" as const };
     const admin = await db.user.findUnique({
-        where: { contextId_email: { contextId: scope.contextId, email }, role: scope.role, id },
+        where: {
+            id_contextId: { id: identity.id, contextId: scope.contextId },
+            email: identity.email,
+            role: scope.role,
+            credentialsVersion: identity.credentialsVersion,
+        },
         select: { id: true, contextId: true, email: true },
     });
-    if (!admin) throw new AdminProvisioningError("Administrador da Loja não encontrado.");
+    if (!admin) throw new AdminProvisioningError("A conta mudou. Comece a exclusão novamente.");
 
     const otherAdmin = await db.user.findFirst({
         where: { ...scope, id: { not: admin.id } },
@@ -95,9 +101,19 @@ async function findRemovableAdmin(
     return admin;
 }
 
-export async function beginStoreAdminDeletion(email: string, useBrevo: boolean) {
+async function confirmAdminPassword(input: LoginInput) {
+    const admin = await authenticateStoreUser("ADMIN", input);
+    if (!admin)
+        throw new AdminProvisioningError(
+            "Não foi possível confirmar a senha. Confira os dados ou tente mais tarde.",
+        );
+    return admin;
+}
+
+export async function beginStoreAdminDeletion(input: LoginInput, useBrevo: boolean) {
+    const identity = await confirmAdminPassword(input);
     const { prisma } = await import("@/lib/prisma");
-    const admin = await findRemovableAdmin(prisma, email);
+    const admin = await findRemovableAdmin(prisma, identity);
     const challenge = await issueEmailChallenge({
         contextId: admin.contextId,
         email: admin.email,
@@ -108,22 +124,25 @@ export async function beginStoreAdminDeletion(email: string, useBrevo: boolean) 
     return challenge.id;
 }
 
-export function confirmStoreAdminDeletion(id: string, code: string) {
-    return verifyEmailChallenge(
-        { id, contextId: STORE_CONTEXT_ID, purpose: deletionPurpose, code },
-        async (tx, challenge) => {
-            if (!challenge.userId) throw new EmailChallengeError("Solicitação inválida.");
-            const admin = await findRemovableAdmin(tx, challenge.email, challenge.userId);
+export async function confirmStoreAdminDeletion(id: string, code: string, password: string) {
+    const target = { id, contextId: STORE_CONTEXT_ID, purpose: deletionPurpose } as const;
+    const pending = await getEmailChallenge(target);
+    if (!pending?.userId) throw new EmailChallengeError("Este código expirou. Solicite outro.");
 
-            await deleteAccountKeepingOrders(tx, admin);
-            await tx.emailChallenge.deleteMany({
-                where: {
-                    contextId: admin.contextId,
-                    email: admin.email,
-                    purpose: "ADMIN_REGISTRATION",
-                },
-            });
-            return admin.email;
-        },
-    );
+    const identity = await confirmAdminPassword({ email: pending.email, password });
+    return verifyEmailChallenge({ ...target, code }, async (tx, challenge) => {
+        if (challenge.userId !== identity.id)
+            throw new EmailChallengeError("Solicitação inválida.");
+        const admin = await findRemovableAdmin(tx, identity);
+
+        await deleteAccountKeepingOrders(tx, admin);
+        await tx.emailChallenge.deleteMany({
+            where: {
+                contextId: admin.contextId,
+                email: admin.email,
+                purpose: "ADMIN_REGISTRATION",
+            },
+        });
+        return admin.email;
+    });
 }
