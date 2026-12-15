@@ -1,6 +1,6 @@
 import z from "zod";
 import { getDemoOrderAccess } from "@/services/access/demo-order-access";
-import { getDemoCustomerOrders } from "@/services/orders/customer-orders";
+import { getCustomerOrders } from "@/services/orders/customer-orders";
 import { getLinkableDemoOrders } from "@/services/orders/order-linking";
 import { parseOrderSearchParams } from "@/utils/search-params/parse-order-search-params";
 
@@ -28,7 +28,7 @@ export async function GET(request: Request) {
         }
 
         const [orders, linkableOrders] = await Promise.all([
-            getDemoCustomerOrders(contextId, userId, filters.data),
+            getCustomerOrders("DEMO", contextId, userId, filters.data),
             getLinkableDemoOrders(contextId, userId),
         ]);
 

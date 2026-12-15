@@ -223,7 +223,18 @@ export function EnvironmentNavigation() {
           ]
         : [
               { href: "/", label: "Cardápio", isCurrentSection: pathname.startsWith("/produtos/") },
-              { href: "/admin", label: "Administração" },
+              {
+                  href: "/pedidos",
+                  label: "Meus pedidos",
+                  mobileLabel: "Pedidos",
+                  isCurrentSection: pathname.startsWith("/pedidos/"),
+              },
+              {
+                  href: "/conta",
+                  label: "Minha conta",
+                  isCurrentSection: pathname === "/login" || pathname === "/cadastro",
+              },
+              { href: "/admin", label: "Administração", mobileLabel: "Admin" },
           ];
 
     const environmentSelector = (

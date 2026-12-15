@@ -1,12 +1,13 @@
 import "server-only";
 
 import z from "zod";
-import { auth } from "@/auth";
+import { getCurrentCustomer, getCustomerWhere } from "@/lib/auth/customer-session";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
-import type { Prisma } from "@/generated/prisma/client";
+import type { ContextType, Prisma } from "@/generated/prisma/client";
 import { activeOrderStatuses } from "@/rules/order-status";
 import { buildDemoOrderAccessWhere, getDemoOrderAccess } from "@/services/access/demo-order-access";
 import { activeOrdersQuerySchema, type OrderFilterValues } from "@/schemas/order";
+import { orderDetailsSelect } from "@/services/orders/order-select";
 import { buildOrderFiltersWhere } from "@/services/orders/order-filters";
 
 const customerOrderListSelect = {
@@ -25,53 +26,46 @@ export type CustomerOrderListItem = Prisma.OrderGetPayload<{
     select: typeof customerOrderListSelect;
 }>;
 
-export async function getDemoCustomerOrders(
+export async function getCustomerOrders(
+    type: ContextType,
     expectedContextId: string,
     expectedUserId: string,
     filters: OrderFilterValues = {},
 ) {
-    const contextId = z.uuid().parse(expectedContextId);
-    const userId = z.uuid().parse(expectedUserId);
-
-    const customerSession = await auth();
-
-    const demoSession = await getCurrentDemoSession();
-
-    if (
-        !customerSession ||
-        !demoSession ||
-        demoSession.contextId !== contextId ||
-        customerSession.user.contextId !== contextId ||
-        customerSession.user.id !== userId ||
-        customerSession.user.role !== "CUSTOMER"
-    ) {
-        throw new Error("A conta ou a demonstração mudou. Atualize a página.");
-    }
+    const user = await getCustomerWhere(type, {
+        contextId: expectedContextId,
+        userId: expectedUserId,
+    });
+    if (!user) throw new Error("A conta mudou. Atualize a página.");
 
     const { prisma } = await import("@/lib/prisma");
-
     return prisma.order.findMany({
         where: {
             AND: [buildOrderFiltersWhere(filters)],
-            contextId,
-            userId,
-            user: {
-                is: {
-                    role: "CUSTOMER",
-                },
-            },
-            context: {
-                type: "DEMO",
-                demoSession: {
-                    is: {
-                        id: demoSession.id,
-                        expiresAt: { gt: new Date() },
-                    },
-                },
-            },
+            contextId: user.contextId,
+            userId: user.id,
+            user: { is: user },
         },
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         select: customerOrderListSelect,
+    });
+}
+
+export async function getStoreCustomerOrder(orderId: string) {
+    const id = z.uuid().safeParse(orderId);
+    if (!id.success) return null;
+
+    const customer = await getCurrentCustomer("STORE");
+    if (!customer) return null;
+
+    const { prisma } = await import("@/lib/prisma");
+    return prisma.order.findUnique({
+        where: {
+            id_contextId: { id: id.data, contextId: customer.context.contextId },
+            userId: customer.user.id,
+            user: { is: { role: "CUSTOMER", context: { type: "STORE" } } },
+        },
+        select: orderDetailsSelect,
     });
 }
 

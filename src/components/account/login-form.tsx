@@ -4,14 +4,17 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { loginDemoCustomerAction } from "@/app/actions/demo/auth";
+import { loginCustomerAction } from "@/app/actions/customer-auth";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/forms/password-input";
 import { loginInputSchema, type LoginInput } from "@/schemas/auth";
 
+import type { ContextType } from "@/generated/prisma/client";
+
 type Props = {
+    type: ContextType;
     contextId: string;
 };
 
@@ -32,7 +35,7 @@ const fields = [
     },
 ] as const;
 
-export function DemoLoginForm({ contextId }: Props) {
+export function CustomerLoginForm({ type, contextId }: Props) {
     const router = useRouter();
 
     const form = useForm<LoginInput>({
@@ -45,7 +48,7 @@ export function DemoLoginForm({ contextId }: Props) {
 
     async function onSubmit(values: LoginInput) {
         try {
-            const result = await loginDemoCustomerAction(contextId, values);
+            const result = await loginCustomerAction(type, contextId, values);
 
             if (!result.success) {
                 toast.error(result.message);
@@ -54,7 +57,7 @@ export function DemoLoginForm({ contextId }: Props) {
 
             form.reset();
             toast.success("Login realizado.");
-            router.replace("/demo");
+            router.replace(type === "STORE" ? "/conta" : "/demo");
             router.refresh();
         } catch {
             toast.error("Não foi possível entrar. Tente novamente.");

@@ -4,14 +4,17 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { registerDemoCustomerAction } from "@/app/actions/demo/auth";
+import { registerCustomerAction } from "@/app/actions/customer-auth";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/forms/password-input";
-import { registerInputSchema, type RegisterInput } from "@/schemas/auth";
+import { registerCustomerInputSchema, type RegisterCustomerInput } from "@/schemas/auth";
+
+import type { ContextType } from "@/generated/prisma/client";
 
 type Props = {
+    type: ContextType;
     contextId: string;
 };
 
@@ -37,27 +40,36 @@ const fields = [
         autoComplete: "new-password",
         placeholder: "Crie uma senha",
     },
+    {
+        name: "confirmPassword",
+        label: "Confirmar senha",
+        type: "password",
+        autoComplete: "new-password",
+        placeholder: "Digite a senha novamente",
+    },
 ] as const;
 
-export function DemoRegisterForm({ contextId }: Props) {
+export function CustomerRegisterForm({ type, contextId }: Props) {
     const router = useRouter();
 
-    const form = useForm<RegisterInput>({
-        resolver: zodResolver(registerInputSchema),
+    const form = useForm<RegisterCustomerInput>({
+        resolver: zodResolver(registerCustomerInputSchema),
+        criteriaMode: "all",
         defaultValues: {
             name: "",
             email: "",
             password: "",
+            confirmPassword: "",
         },
     });
 
-    async function onSubmit(values: RegisterInput) {
+    async function onSubmit(values: RegisterCustomerInput) {
         try {
-            await registerDemoCustomerAction(contextId, values);
+            await registerCustomerAction(type, contextId, values);
 
             form.reset();
             toast.success("Conta criada. Entre com seu e-mail e senha.");
-            router.push("/demo/login");
+            router.push(type === "STORE" ? "/login" : "/demo/login");
         } catch {
             toast.error("Não foi possível criar a conta. Confira os dados e tente novamente.");
         }
@@ -69,6 +81,9 @@ export function DemoRegisterForm({ contextId }: Props) {
                 {fields.map((field) => {
                     const id = `register-${field.name}`;
                     const error = form.formState.errors[field.name];
+                    const messages = Object.values(error?.types ?? {})
+                        .flat()
+                        .filter((message) => typeof message === "string");
                     const Control = field.type === "password" ? PasswordInput : Input;
 
                     return (
@@ -85,13 +100,20 @@ export function DemoRegisterForm({ contextId }: Props) {
                                 {...form.register(field.name)}
                             />
 
-                            <FieldError id={`${id}-error`}>{error?.message}</FieldError>
+                            <FieldError
+                                id={`${id}-error`}
+                                errors={
+                                    messages.length
+                                        ? messages.map((message) => ({ message }))
+                                        : [error]
+                                }
+                            />
                         </Field>
                     );
                 })}
 
                 <p className="text-sm text-muted-foreground">
-                    Use uma senha de 12 a 128 caracteres.
+                    Use ao menos 8 caracteres, com pelo menos uma letra e um número.
                 </p>
 
                 <Button type="submit" className="w-full">

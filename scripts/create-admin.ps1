@@ -39,7 +39,7 @@ try {
     else {
         $adminName = Read-Host "Nome do administrador"
         $adminEmail = Read-Host "E-mail do administrador"
-        $password = Read-Host "Senha (12 a 128 caracteres)" -AsSecureString
+        $password = Read-Host "Senha (8 a 128 caracteres, com pelo menos uma letra e um numero)" -AsSecureString
         $confirmation = Read-Host "Confirme a senha" -AsSecureString
         $plainPassword = [System.Net.NetworkCredential]::new("", $password).Password
         $plainConfirmation = [System.Net.NetworkCredential]::new("", $confirmation).Password
@@ -48,8 +48,16 @@ try {
 
         $inputData = @{ name = $adminName; email = $adminEmail; password = $plainPassword } | ConvertTo-Json -Compress
         $OutputEncoding = [System.Text.UTF8Encoding]::new()
-        $inputData | & node @nodeArgs
-        if ($LASTEXITCODE -ne 0) { $exitCode = $LASTEXITCODE; throw "Administrador nao criado." }
+        try {
+            $ErrorActionPreference = "Continue"
+            $adminOutput = $inputData | & node @nodeArgs 2>&1
+            $exitCode = $LASTEXITCODE
+        }
+        finally {
+            $ErrorActionPreference = "Stop"
+        }
+        foreach ($line in $adminOutput) { Write-Host "$line" }
+        if ($exitCode -ne 0) { throw "Administrador nao criado." }
     }
 }
 catch {

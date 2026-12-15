@@ -1,30 +1,21 @@
 import "server-only";
 
-import z from "zod";
-import { Prisma } from "@/generated/prisma/client";
-import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
+import { Prisma, type ContextType } from "@/generated/prisma/client";
+import { buildCustomerContextWhere, getCustomerContext } from "@/lib/auth/customer-context";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
-import { loginInputSchema, registerInputSchema } from "@/schemas/auth";
+import { loginInputSchema, registerCustomerInputSchema } from "@/schemas/auth";
+import { authenticateStoreUser } from "@/services/auth/store-user";
 
-export async function registerDemoCustomer(
-    expectedContextId: string,
+export async function registerCustomer(
+    type: ContextType,
     data: unknown,
-): Promise<{ id: string }> {
-    const contextId = z.uuid().parse(expectedContextId);
-    const input = registerInputSchema.parse(data);
-
-    const session = await getCurrentDemoSession();
-
-    if (!session) {
-        throw new Error("Nenhuma sessão Demo válida encontrada.");
-    }
-
-    if (session.contextId !== contextId) {
-        throw new Error("A demonstração mudou. Atualize a página antes de cadastrar.");
-    }
+    expectedContextId: string,
+) {
+    const input = registerCustomerInputSchema.parse(data);
+    const context = await getCustomerContext(type, expectedContextId);
+    if (!context) throw new Error("O ambiente mudou. Atualize a página antes de cadastrar.");
 
     const passwordHash = await hashPassword(input.password);
-
     const { prisma } = await import("@/lib/prisma");
 
     try {
@@ -36,72 +27,42 @@ export async function registerDemoCustomer(
                 role: "CUSTOMER",
                 context: {
                     connect: {
-                        id_type: {
-                            id: contextId,
-                            type: "DEMO",
-                        },
-                        demoSession: {
-                            is: {
-                                id: session.id,
-                                expiresAt: { gt: new Date() },
-                            },
-                        },
+                        id_type: { id: context.contextId, type },
+                        AND: [buildCustomerContextWhere(context)],
                     },
                 },
             },
-            select: {
-                id: true,
-            },
+            select: { id: true },
         });
     } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-            throw new Error("Já existe uma conta com este e-mail nesta demonstração.");
+            throw new Error("Já existe uma conta com este e-mail neste ambiente.");
         }
 
         throw error;
     }
 }
 
-export async function authenticateDemoCustomer(expectedContextId: string, data: unknown) {
-    const contextId = z.uuid().safeParse(expectedContextId);
+export async function authenticateCustomer(
+    type: ContextType,
+    data: unknown,
+    expectedContextId?: string,
+) {
+    if (type === "STORE") return authenticateStoreUser("CUSTOMER", data);
+
     const input = loginInputSchema.safeParse(data);
-
-    if (!contextId.success || !input.success) {
-        return null;
-    }
-
-    const session = await getCurrentDemoSession();
-
-    if (!session || session.contextId !== contextId.data) {
-        return null;
-    }
+    if (!input.success || !expectedContextId) return null;
+    const context = await getCustomerContext(type, expectedContextId);
+    if (!context || context.type !== "DEMO") return null;
 
     const { prisma } = await import("@/lib/prisma");
-
     const user = await prisma.user.findUnique({
         where: {
-            contextId_email: {
-                contextId: session.contextId,
-                email: input.data.email,
-            },
+            contextId_email: { contextId: context.contextId, email: input.data.email },
             role: "CUSTOMER",
-            context: {
-                type: "DEMO",
-                demoSession: {
-                    is: {
-                        id: session.id,
-                        expiresAt: { gt: new Date() },
-                    },
-                },
-            },
+            context: buildCustomerContextWhere(context),
         },
-        select: {
-            id: true,
-            name: true,
-            email: true,
-            role: true,
-            passwordHash: true,
-        },
+        select: { id: true, name: true, email: true, role: true, passwordHash: true },
     });
 
     if (!user) {
@@ -109,19 +70,10 @@ export async function authenticateDemoCustomer(expectedContextId: string, data: 
         return null;
     }
 
-    const validPassword = await verifyPassword(input.data.password, user.passwordHash);
+    if (!(await verifyPassword(input.data.password, user.passwordHash))) return null;
 
-    if (!validPassword) {
-        return null;
-    }
-
-    const currentSession = await getCurrentDemoSession();
-
-    if (
-        !currentSession ||
-        currentSession.id !== session.id ||
-        currentSession.contextId !== session.contextId
-    ) {
+    const currentContext = await getCustomerContext("DEMO", context.contextId);
+    if (currentContext?.type !== "DEMO" || currentContext.demoSessionId !== context.demoSessionId) {
         return null;
     }
 
@@ -130,6 +82,6 @@ export async function authenticateDemoCustomer(expectedContextId: string, data: 
         name: user.name,
         email: user.email,
         role: user.role,
-        contextId: session.contextId,
+        contextId: context.contextId,
     };
 }
