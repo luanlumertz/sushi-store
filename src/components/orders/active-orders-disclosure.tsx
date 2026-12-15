@@ -35,6 +35,7 @@ export function ActiveOrdersDisclosure({
         getServerCollapsed,
     );
     const collapsed = collapsedOverride ?? storedCollapsed;
+    const animate = collapsedOverride !== null;
 
     function toggleOrders() {
         const nextCollapsed = !collapsed;
@@ -48,7 +49,7 @@ export function ActiveOrdersDisclosure({
     }
 
     return (
-        <div className="space-y-3">
+        <div>
             <div className="flex items-center justify-between gap-3">
                 {heading}
                 <Button
@@ -60,11 +61,29 @@ export function ActiveOrdersDisclosure({
                     aria-controls={contentId}
                     onClick={toggleOrders}
                 >
-                    <ChevronDown aria-hidden="true" className={cn(!collapsed && "rotate-180")} />
+                    <ChevronDown
+                        aria-hidden="true"
+                        className={cn(
+                            animate && "motion-safe:transition-transform motion-safe:duration-200",
+                            !collapsed && "rotate-180",
+                        )}
+                    />
                 </Button>
             </div>
-            <div id={contentId} hidden={collapsed} className="space-y-4">
-                {children}
+            <div
+                id={contentId}
+                inert={collapsed}
+                aria-hidden={collapsed || undefined}
+                className={cn(
+                    "-mx-1 grid",
+                    animate &&
+                        "motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-200 motion-safe:ease-out",
+                    collapsed ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100",
+                )}
+            >
+                <div className="min-h-0 overflow-hidden">
+                    <div className="space-y-4 px-1 pt-3 pb-1">{children}</div>
+                </div>
             </div>
         </div>
     );
