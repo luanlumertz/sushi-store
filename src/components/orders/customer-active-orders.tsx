@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { OrdersListRefresh } from "@/components/orders/orders-list-refresh";
-import { DemoOrderCard } from "@/components/demo/orders/order-card";
+import { CustomerOrderCard } from "@/components/orders/customer-order-card";
 import { Button } from "@/components/ui/button";
 import type { CustomerOrderListItem } from "@/services/orders/customer-orders";
 import { cn } from "@/utils/cn";
 
 type Props = {
+    ordersPath?: "/demo/pedidos" | "/pedidos";
     contextId: string;
     userId?: string;
     orders: CustomerOrderListItem[];
@@ -15,7 +16,8 @@ type Props = {
     className?: string;
 };
 
-export function DemoActiveOrders({
+export function CustomerActiveOrders({
+    ordersPath = "/demo/pedidos",
     contextId,
     userId,
     orders,
@@ -46,7 +48,7 @@ export function DemoActiveOrders({
                     <p className="text-sm text-muted-foreground">
                         Retome o acompanhamento dos pedidos em andamento. Horários de Brasília.
                     </p>
-                    {showRefresh && (
+                    {showRefresh && ordersPath === "/demo/pedidos" && (
                         <OrdersListRefresh
                             key={`active:${query}`}
                             endpoint={`/api/demo/pedidos/ativos?${query}`}
@@ -66,7 +68,7 @@ export function DemoActiveOrders({
                 {remaining > 0 && (
                     <div className="flex flex-col items-start gap-1.5 sm:shrink-0 sm:items-end">
                         <Button asChild variant="outline">
-                            <Link href="/demo/pedidos#pedidos-ativos">
+                            <Link href={`${ordersPath}#pedidos-ativos`}>
                                 Ver todos os pedidos ativos
                             </Link>
                         </Button>
@@ -81,7 +83,7 @@ export function DemoActiveOrders({
             {orders.length > 0 && (
                 <ul className="grid gap-5 sm:grid-cols-2">
                     {visibleOrders.map((order) => (
-                        <DemoOrderCard key={order.id} order={order} />
+                        <CustomerOrderCard key={order.id} order={order} ordersPath={ordersPath} />
                     ))}
                 </ul>
             )}

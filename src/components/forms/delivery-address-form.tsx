@@ -19,9 +19,11 @@ import {
     type DeliveryAddress,
     type DeliveryPinAddressDraft,
 } from "@/schemas/address";
+import type { ContextType } from "@/generated/prisma/client";
 import type { Coordinates } from "@/schemas/location";
 
 type Props = {
+    type?: ContextType;
     contextId: string;
     idPrefix: string;
     initialAddress?: DeliveryAddress;
@@ -35,6 +37,7 @@ type Props = {
 const addressWithoutNumberFormSchema = addressSchema.extend({ number: z.string().trim() });
 
 export function DeliveryAddressForm({
+    type = "DEMO",
     contextId,
     idPrefix,
     initialAddress,
@@ -176,6 +179,7 @@ export function DeliveryAddressForm({
                             </FieldError>
                         </Field>
                         <DeliveryPinPicker
+                            type={type}
                             contextId={contextId}
                             point={pin}
                             getDraft={getAddressDraft}

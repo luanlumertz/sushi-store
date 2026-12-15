@@ -3,21 +3,24 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { updateDemoCustomerProfileAction } from "@/app/actions/demo/auth";
+import { updateCustomerProfileAction } from "@/app/actions/customer-auth";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { updateCustomerProfileInputSchema, type UpdateCustomerProfileInput } from "@/schemas/auth";
 import { useFormChanges } from "@/hooks/use-form-changes";
 
+import type { ContextType } from "@/generated/prisma/client";
+
 type Props = {
+    type: ContextType;
     contextId: string;
     userId: string;
     name: string;
     email: string;
 };
 
-export function DemoProfileForm({ contextId, userId, name, email }: Props) {
+export function CustomerProfileForm({ type, contextId, userId, name, email }: Props) {
     const form = useForm<UpdateCustomerProfileInput>({
         resolver: zodResolver(updateCustomerProfileInputSchema),
         defaultValues: { name },
@@ -27,7 +30,7 @@ export function DemoProfileForm({ contextId, userId, name, email }: Props) {
     async function onSubmit(values: UpdateCustomerProfileInput) {
         if (!hasChanges) return;
         try {
-            await updateDemoCustomerProfileAction(contextId, userId, values);
+            await updateCustomerProfileAction(type, contextId, userId, values);
 
             form.reset(values);
             toast.success("Nome atualizado.");

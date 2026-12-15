@@ -1,0 +1,90 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { AuthError } from "next-auth";
+import z from "zod";
+import { signIn, signOut } from "@/auth";
+import type { ContextType } from "@/generated/prisma/client";
+import { getCustomerContext } from "@/lib/auth/customer-context";
+import {
+    loginInputSchema,
+    type LoginInput,
+    type RegisterInput,
+    type UpdateCustomerProfileInput,
+} from "@/schemas/auth";
+import { updateCustomerProfile } from "@/services/customers/customer-profile";
+import { registerCustomer } from "@/services/customers/user";
+import { storeCustomerSignIn, storeCustomerSignOut } from "@/store-customer-auth";
+
+export async function registerCustomerAction(
+    type: ContextType,
+    expectedContextId: string,
+    data: RegisterInput,
+) {
+    return registerCustomer(type, data, z.uuid().parse(expectedContextId));
+}
+
+export async function loginCustomerAction(
+    type: ContextType,
+    expectedContextId: string,
+    data: LoginInput,
+): Promise<{ success: true } | { success: false; message: string }> {
+    const contextId = z.uuid().safeParse(expectedContextId);
+    const input = loginInputSchema.safeParse(data);
+    if (!contextId.success || !input.success) {
+        return { success: false, message: "Informe um e-mail e uma senha válidos." };
+    }
+
+    const changedMessage = "O ambiente mudou ou expirou. Atualize a página.";
+    const context = await getCustomerContext(type, contextId.data);
+    if (!context) return { success: false, message: changedMessage };
+
+    try {
+        if (context.type === "STORE") {
+            await storeCustomerSignIn("store-customer", {
+                ...input.data,
+                redirect: false,
+                redirectTo: "/conta",
+            });
+        } else {
+            await signIn("demo-customer", {
+                ...input.data,
+                contextId: context.contextId,
+                redirect: false,
+                redirectTo: "/demo",
+            });
+
+            // O novo cookie chega na resposta; auth() ainda leria a requisição anterior.
+            const current = await getCustomerContext("DEMO", context.contextId);
+            if (current?.type !== "DEMO" || current.demoSessionId !== context.demoSessionId) {
+                return { success: false, message: changedMessage };
+            }
+        }
+
+        return { success: true };
+    } catch (error) {
+        if (error instanceof AuthError && error.type === "CredentialsSignin") {
+            return { success: false, message: "E-mail ou senha inválidos." };
+        }
+
+        throw error;
+    }
+}
+
+export async function logoutCustomerAction(type: ContextType, expectedContextId: string) {
+    const context = await getCustomerContext(type, z.uuid().parse(expectedContextId));
+    if (!context) throw new Error("O ambiente mudou. Atualize a página.");
+
+    if (context.type === "STORE") await storeCustomerSignOut({ redirectTo: "/" });
+    else await signOut({ redirectTo: "/demo" });
+}
+
+export async function updateCustomerProfileAction(
+    type: ContextType,
+    contextId: string,
+    userId: string,
+    data: UpdateCustomerProfileInput,
+) {
+    await updateCustomerProfile(type, contextId, userId, data);
+    revalidatePath(type === "STORE" ? "/conta" : "/demo/conta");
+}

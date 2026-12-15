@@ -4,14 +4,17 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { registerDemoCustomerAction } from "@/app/actions/demo/auth";
+import { registerCustomerAction } from "@/app/actions/customer-auth";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/forms/password-input";
 import { registerInputSchema, type RegisterInput } from "@/schemas/auth";
 
+import type { ContextType } from "@/generated/prisma/client";
+
 type Props = {
+    type: ContextType;
     contextId: string;
 };
 
@@ -39,7 +42,7 @@ const fields = [
     },
 ] as const;
 
-export function DemoRegisterForm({ contextId }: Props) {
+export function CustomerRegisterForm({ type, contextId }: Props) {
     const router = useRouter();
 
     const form = useForm<RegisterInput>({
@@ -53,11 +56,11 @@ export function DemoRegisterForm({ contextId }: Props) {
 
     async function onSubmit(values: RegisterInput) {
         try {
-            await registerDemoCustomerAction(contextId, values);
+            await registerCustomerAction(type, contextId, values);
 
             form.reset();
             toast.success("Conta criada. Entre com seu e-mail e senha.");
-            router.push("/demo/login");
+            router.push(type === "STORE" ? "/login" : "/demo/login");
         } catch {
             toast.error("Não foi possível criar a conta. Confira os dados e tente novamente.");
         }

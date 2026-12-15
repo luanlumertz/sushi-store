@@ -3,6 +3,7 @@ import "server-only";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import z from "zod";
+import { getStoreAuthCookies } from "@/lib/auth/store-auth-cookies";
 import { STORE_CONTEXT_ID } from "@/data/store-context";
 import { authenticateStoreAdmin, getStoreAdminById } from "@/services/auth/store-admin";
 
@@ -11,10 +12,6 @@ const adminTokenSchema = z.object({
     contextId: z.literal(STORE_CONTEXT_ID),
     role: z.literal("ADMIN"),
 });
-
-const secure = process.env.NODE_ENV === "production";
-const cookiePrefix = secure ? "__Secure-" : "";
-const cookieOptions = { httpOnly: true, sameSite: "lax" as const, path: "/", secure };
 
 export const {
     handlers: adminHandlers,
@@ -26,21 +23,7 @@ export const {
     pages: { signIn: "/admin/login" },
     session: { strategy: "jwt", maxAge: 8 * 60 * 60 },
 
-    // Nomes próprios impedem que o login ou logout da Demo substitua a sessão da Loja.
-    cookies: {
-        sessionToken: {
-            name: `${cookiePrefix}sushi-store-admin.session-token`,
-            options: cookieOptions,
-        },
-        csrfToken: {
-            name: `${secure ? "__Host-" : ""}sushi-store-admin.csrf-token`,
-            options: cookieOptions,
-        },
-        callbackUrl: {
-            name: `${cookiePrefix}sushi-store-admin.callback-url`,
-            options: cookieOptions,
-        },
-    },
+    cookies: getStoreAuthCookies("admin"),
 
     providers: [
         Credentials({

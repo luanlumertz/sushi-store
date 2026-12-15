@@ -13,9 +13,9 @@ import {
 } from "@/schemas/checkout";
 import type { CustomerAddress } from "@/schemas/customer-address";
 import {
-    changeDemoCustomerAddresses,
+    changeCustomerAddresses,
     getDemoCustomerAddress,
-    getDemoCustomerAddresses,
+    getCustomerAddresses,
     savedAddressMissingMessage,
 } from "@/services/customers/customer-address";
 import { getDemoCheckoutCart, getDemoCheckoutReview } from "@/services/orders/checkout";
@@ -28,7 +28,7 @@ export async function getDemoCheckoutCartAction(input: CheckoutCartInput) {
     const addressBook = customer
         ? {
               userId: customer.id,
-              addresses: await getDemoCustomerAddresses({
+              addresses: await getCustomerAddresses("DEMO", {
                   contextId: cart.contextId,
                   userId: customer.id,
               }),
@@ -53,7 +53,7 @@ export async function getDemoCheckoutReviewAction(input: CheckoutReviewRequest) 
                     return {
                         ok: false as const,
                         error: savedAddressMissingMessage,
-                        addresses: await getDemoCustomerAddresses(owner),
+                        addresses: await getCustomerAddresses("DEMO", owner),
                     };
                 }
                 resolvedFulfillment = {
@@ -79,7 +79,8 @@ export async function getDemoCheckoutReviewAction(input: CheckoutReviewRequest) 
         let addressSaveWarning: string | undefined;
         if (saveForUserId && resolvedFulfillment.fulfillmentType === "DELIVERY") {
             try {
-                const result = await changeDemoCustomerAddresses(
+                const result = await changeCustomerAddresses(
+                    "DEMO",
                     { contextId, userId: saveForUserId },
                     { action: "create", address: resolvedFulfillment.address },
                     true,

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { changeDemoCustomerAddressAction } from "@/app/actions/demo/customer-address";
+import { changeCustomerAddressAction } from "@/app/actions/customer-address";
 import { DeliveryAddressForm } from "@/components/forms/delivery-address-form";
 import { DeliveryAddressText } from "@/components/forms/delivery-address-text";
 import { Button } from "@/components/ui/button";
@@ -23,9 +23,11 @@ import {
     type CustomerAddressMutation,
 } from "@/schemas/customer-address";
 
-type Props = { contextId: string; userId: string; addresses: CustomerAddress[] };
+import type { ContextType } from "@/generated/prisma/client";
 
-export function CustomerAddressBook({ contextId, userId, addresses }: Props) {
+type Props = { type: ContextType; contextId: string; userId: string; addresses: CustomerAddress[] };
+
+export function CustomerAddressBook({ type, contextId, userId, addresses }: Props) {
     const [showAll, setShowAll] = useState(false);
     const [editor, setEditor] = useState<CustomerAddress | "new" | null>(null);
     const [label, setLabel] = useState("");
@@ -43,7 +45,7 @@ export function CustomerAddressBook({ contextId, userId, addresses }: Props) {
     async function changeAddress(mutation: CustomerAddressMutation) {
         setIsSaving(true);
         try {
-            const result = await changeDemoCustomerAddressAction(contextId, userId, mutation);
+            const result = await changeCustomerAddressAction(type, contextId, userId, mutation);
             if (!result.ok) return result.message;
         } catch {
             return "Não foi possível salvar a alteração. Tente novamente.";
@@ -212,6 +214,7 @@ export function CustomerAddressBook({ contextId, userId, addresses }: Props) {
                             </DialogDescription>
                         </DialogHeader>
                         <DeliveryAddressForm
+                            type={type}
                             contextId={contextId}
                             key={editing?.id ?? "new"}
                             idPrefix="account-address"

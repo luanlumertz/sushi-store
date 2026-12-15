@@ -1,8 +1,7 @@
 import "server-only";
 
-import { auth } from "@/auth";
-import type { Prisma } from "@/generated/prisma/client";
-import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
+import type { ContextType, Prisma } from "@/generated/prisma/client";
+import { getCustomerWhere } from "@/lib/auth/customer-session";
 import { runSerializableTransaction } from "@/lib/prisma-transaction";
 import { deliveryAddressSchema, type DeliveryAddress } from "@/schemas/address";
 import { checkDeliveryPin, DeliveryPinError } from "@/services/delivery/geocoding";
@@ -33,33 +32,9 @@ type AddressOwner = { contextId: string; userId: string };
 type AddressChangeResult =
     { ok: true; addresses: CustomerAddress[] } | { ok: false; message: string };
 
-const accountChangedMessage =
-    "A conta ou a demonstração mudou. Atualize a página antes de continuar.";
+const accountChangedMessage = "A conta mudou. Atualize a página antes de continuar.";
 export const savedAddressMissingMessage =
     "Esse endereço salvo não está mais disponível. Escolha outro.";
-
-async function getActiveOwnerWhere({ contextId, userId }: AddressOwner) {
-    const [account, demo] = await Promise.all([auth(), getCurrentDemoSession()]);
-    if (
-        !demo ||
-        demo.contextId !== contextId ||
-        account?.user.id !== userId ||
-        account.user.contextId !== contextId ||
-        account.user.role !== "CUSTOMER"
-    ) {
-        return null;
-    }
-
-    return {
-        id: userId,
-        contextId,
-        role: "CUSTOMER",
-        context: {
-            type: "DEMO",
-            demoSession: { is: { id: demo.id, expiresAt: { gt: new Date() } } },
-        },
-    } satisfies Prisma.UserWhereUniqueInput;
-}
 
 function toAddress(row: AddressRow): CustomerAddress {
     return {
@@ -93,15 +68,18 @@ async function listAddresses(
     return rows.map(toAddress);
 }
 
-export async function getDemoCustomerAddresses(owner: AddressOwner): Promise<CustomerAddress[]> {
-    const user = await getActiveOwnerWhere(owner);
+export async function getCustomerAddresses(
+    type: ContextType,
+    owner: AddressOwner,
+): Promise<CustomerAddress[]> {
+    const user = await getCustomerWhere(type, owner);
     if (!user) return [];
     const { prisma } = await import("@/lib/prisma");
     return listAddresses(prisma, { ...owner, user });
 }
 
 export async function getDemoCustomerAddress(owner: AddressOwner, id: string) {
-    const user = await getActiveOwnerWhere(owner);
+    const user = await getCustomerWhere("DEMO", owner);
     if (!user) return null;
     const { prisma } = await import("@/lib/prisma");
     const row = await prisma.customerAddress.findFirst({
@@ -126,7 +104,8 @@ function addressKey(address: DeliveryAddress) {
     );
 }
 
-export async function changeDemoCustomerAddresses(
+export async function changeCustomerAddresses(
+    type: ContextType,
     owner: AddressOwner,
     input: unknown,
     reuseExisting = false,
@@ -135,7 +114,7 @@ export async function changeDemoCustomerAddresses(
     if (!parsed.success)
         return { ok: false, message: "Confira os dados do endereço e tente novamente." };
 
-    const user = await getActiveOwnerWhere(owner);
+    const user = await getCustomerWhere(type, owner);
     if (!user) return { ok: false, message: accountChangedMessage };
     const mutation = parsed.data;
 

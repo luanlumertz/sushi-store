@@ -13,7 +13,7 @@ import { getDemoStoreSettings } from "@/services/store/store-settings";
 import { auth } from "@/auth";
 import { getLinkableDemoOrders } from "@/services/orders/order-linking";
 import { RestaurantInformation } from "@/components/restaurant-information";
-import { DemoActiveOrders } from "@/components/demo/orders/active-orders";
+import { CustomerActiveOrders } from "@/components/orders/customer-active-orders";
 import { getDemoActiveOrders } from "@/services/orders/customer-orders";
 
 const Page = async () => {
@@ -66,7 +66,7 @@ const Page = async () => {
                         </p>
                     )}
 
-                    <DemoActiveOrders
+                    <CustomerActiveOrders
                         contextId={session.contextId}
                         userId={customer?.id}
                         orders={activeOrders}

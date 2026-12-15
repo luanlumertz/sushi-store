@@ -11,7 +11,13 @@ export function isActiveCustomerOrder(order: CustomerOrderListItem) {
     return activeOrderStatuses.some((status) => status === order.status);
 }
 
-export function DemoOrderCard({ order }: { order: CustomerOrderListItem }) {
+export function CustomerOrderCard({
+    order,
+    ordersPath = "/demo/pedidos",
+}: {
+    order: CustomerOrderListItem;
+    ordersPath?: "/demo/pedidos" | "/pedidos";
+}) {
     const active = isActiveCustomerOrder(order);
 
     return (
@@ -35,8 +41,8 @@ export function DemoOrderCard({ order }: { order: CustomerOrderListItem }) {
                 <span className="text-muted-foreground">· {getOrderPaymentStatusLabel(order)}</span>
             </p>
             <Button asChild variant={active ? "default" : "outline"} className="mt-auto w-full">
-                <Link href={`/demo/pedidos/${order.id}`}>
-                    {order.status === "AWAITING_PAYMENT"
+                <Link href={`${ordersPath}/${order.id}`}>
+                    {ordersPath === "/demo/pedidos" && order.status === "AWAITING_PAYMENT"
                         ? "Continuar para pagamento"
                         : active
                           ? "Acompanhar pedido"

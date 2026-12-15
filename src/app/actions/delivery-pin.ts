@@ -1,6 +1,8 @@
 "use server";
 
-import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
+import type { ContextType } from "@/generated/prisma/client";
+import { getCustomerContext } from "@/lib/auth/customer-context";
+import { getCurrentCustomer } from "@/lib/auth/customer-session";
 import { deliveryPinAddressDraftSchema, type DeliveryPinAddressDraft } from "@/schemas/address";
 import { coordinatesSchema, type Coordinates } from "@/schemas/location";
 import {
@@ -8,22 +10,31 @@ import {
     DeliveryPinError,
     findDeliveryMapCenter,
 } from "@/services/delivery/geocoding";
-import { getDemoStoreSettings } from "@/services/store/store-settings";
+import { getDemoStoreSettings, getStoreSettings } from "@/services/store/store-settings";
 
-const sessionChangedMessage = "A demonstração mudou ou expirou. Atualize a página.";
+const sessionChangedMessage = "A sessão mudou ou expirou. Atualize a página.";
 
-export async function getDemoDeliveryMapCenterAction(
+async function canUseDeliveryMap(type: ContextType, contextId: string) {
+    if (typeof contextId !== "string") return false;
+    if (type === "STORE") {
+        const customer = await getCurrentCustomer("STORE");
+        return customer?.context.contextId === contextId;
+    }
+    return Boolean(await getCustomerContext(type, contextId));
+}
+
+export async function getDeliveryMapCenterAction(
+    type: ContextType,
     contextId: string,
     input: DeliveryPinAddressDraft,
 ) {
-    const session = await getCurrentDemoSession();
-    if (!session || session.contextId !== contextId) {
+    if (!(await canUseDeliveryMap(type, contextId))) {
         return { ok: false as const, message: sessionChangedMessage };
     }
     const draft = deliveryPinAddressDraftSchema.safeParse(input);
     const [preferred, settings] = await Promise.all([
         draft.success ? findDeliveryMapCenter(draft.data).catch(() => null) : null,
-        getDemoStoreSettings(),
+        type === "STORE" ? getStoreSettings() : getDemoStoreSettings(),
     ]);
     if (settings.contextId !== contextId)
         return { ok: false as const, message: sessionChangedMessage };
@@ -36,13 +47,13 @@ export async function getDemoDeliveryMapCenterAction(
     };
 }
 
-export async function checkDemoDeliveryPinAction(
+export async function checkDeliveryPinAction(
+    type: ContextType,
     contextId: string,
     point: Coordinates,
     input: DeliveryPinAddressDraft,
 ) {
-    const session = await getCurrentDemoSession();
-    if (!session || session.contextId !== contextId) {
+    if (!(await canUseDeliveryMap(type, contextId))) {
         return { ok: false as const, message: sessionChangedMessage };
     }
 

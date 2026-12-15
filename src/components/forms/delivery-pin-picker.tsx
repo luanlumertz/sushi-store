@@ -5,10 +5,8 @@ import dynamic from "next/dynamic";
 import { MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
-import {
-    checkDemoDeliveryPinAction,
-    getDemoDeliveryMapCenterAction,
-} from "@/app/actions/demo/delivery-pin";
+import { checkDeliveryPinAction, getDeliveryMapCenterAction } from "@/app/actions/delivery-pin";
+import type { ContextType } from "@/generated/prisma/client";
 import type { DeliveryPinAddressDraft } from "@/schemas/address";
 import type { Coordinates } from "@/schemas/location";
 
@@ -22,6 +20,7 @@ const DeliveryPinMap = dynamic(() => import("@/components/forms/delivery-pin-map
 });
 
 type Props = {
+    type: ContextType;
     contextId: string;
     point: Coordinates | null;
     getDraft: () => DeliveryPinAddressDraft;
@@ -29,10 +28,17 @@ type Props = {
     onOpenChange: (open: boolean) => void;
 };
 
-type PinCheck = Extract<Awaited<ReturnType<typeof checkDemoDeliveryPinAction>>, { ok: true }>;
+type PinCheck = Extract<Awaited<ReturnType<typeof checkDeliveryPinAction>>, { ok: true }>;
 type VerifiedPoint = { result: PinCheck; draft: string };
 
-export function DeliveryPinPicker({ contextId, point, getDraft, onConfirm, onOpenChange }: Props) {
+export function DeliveryPinPicker({
+    type,
+    contextId,
+    point,
+    getDraft,
+    onConfirm,
+    onOpenChange,
+}: Props) {
     const [view, setView] = useState<{ center: Coordinates; zoom: number } | null>(null);
     const [candidate, setCandidate] = useState<Coordinates | null>(null);
     const [check, setCheck] = useState<VerifiedPoint | null>(null);
@@ -54,7 +60,7 @@ export function DeliveryPinPicker({ contextId, point, getDraft, onConfirm, onOpe
         }
         startTransition(async () => {
             try {
-                const result = await getDemoDeliveryMapCenterAction(contextId, getDraft());
+                const result = await getDeliveryMapCenterAction(type, contextId, getDraft());
                 if (!result.ok) setError(result.message);
                 else {
                     setView({ center: result.center, zoom: result.zoom });
@@ -78,7 +84,7 @@ export function DeliveryPinPicker({ contextId, point, getDraft, onConfirm, onOpe
         setError(undefined);
         startTransition(async () => {
             try {
-                const result = await checkDemoDeliveryPinAction(contextId, candidate, draft);
+                const result = await checkDeliveryPinAction(type, contextId, candidate, draft);
                 if (result.ok) setCheck({ result, draft: JSON.stringify(draft) });
                 else setError(result.message);
             } catch {

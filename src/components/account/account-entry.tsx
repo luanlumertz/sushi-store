@@ -1,15 +1,18 @@
 import type { ReactNode } from "react";
+import type { ContextType } from "@/generated/prisma/client";
 import Link from "next/link";
-import { CustomerPhoto } from "@/components/demo/customer-photo";
+import { CustomerPhoto } from "@/components/account/customer-photo";
 import { Footer } from "@/components/layout/footer";
 import { Button } from "@/components/ui/button";
 
-export function DemoAccountEntry({
+export function CustomerAccountEntry({
+    type,
     title,
     description,
     formTitle,
     children,
 }: {
+    type: ContextType;
     title: string;
     description: string;
     formTitle: string;
@@ -32,11 +35,14 @@ export function DemoAccountEntry({
                         <h2 className="text-xl font-semibold">Continue como visitante</h2>
                         <CustomerPhoto />
                         <p className="text-muted-foreground">
-                            Você pode fazer um pedido de teste e acompanhar as etapas nesta sessão
-                            sem criar uma conta.
+                            {type === "DEMO"
+                                ? "Você pode fazer um pedido de teste e acompanhar as etapas nesta sessão sem criar uma conta."
+                                : "Explore o cardápio da Loja sem criar uma conta."}
                         </p>
                         <Button asChild className="w-full">
-                            <Link href="/demo">Continuar sem entrar</Link>
+                            <Link href={type === "STORE" ? "/" : "/demo"}>
+                                Continuar sem entrar
+                            </Link>
                         </Button>
                     </aside>
                 </div>

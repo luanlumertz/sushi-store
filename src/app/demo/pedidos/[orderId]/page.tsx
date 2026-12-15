@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Footer } from "@/components/layout/footer";
 import { OrderBackButton } from "@/components/demo/orders/order-back-button";
 import { OrderAddresses, OrderSummary } from "@/components/orders/order-details-content";
-import { OrderProgress } from "@/components/demo/orders/order-progress";
+import { OrderProgress } from "@/components/orders/order-progress";
 import { OrderPaymentBadge, OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { OrderTrackingRefresh } from "@/components/orders/order-tracking-refresh";
 import { StartPaymentButton } from "@/components/demo/orders/start-payment-button";
