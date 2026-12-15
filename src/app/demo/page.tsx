@@ -71,6 +71,7 @@ const Page = async () => {
                         userId={customer?.id}
                         orders={activeOrders}
                         limit={2}
+                        collapseStorageKey="sushi-store:active-orders-collapsed:DEMO"
                     />
 
                     <div className="my-4 flex flex-wrap items-center gap-4">

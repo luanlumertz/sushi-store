@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ActiveOrdersDisclosure } from "@/components/orders/active-orders-disclosure";
 import { OrdersListRefresh } from "@/components/orders/orders-list-refresh";
 import { CustomerOrderCard } from "@/components/orders/customer-order-card";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ type Props = {
     limit?: number;
     showRefresh?: boolean;
     filtersQuery?: string;
+    collapseStorageKey?: string;
     className?: string;
 };
 
@@ -24,6 +26,7 @@ export function CustomerActiveOrders({
     limit,
     showRefresh = true,
     filtersQuery,
+    collapseStorageKey,
     className,
 }: Props) {
     const params = new URLSearchParams(filtersQuery);
@@ -33,18 +36,16 @@ export function CustomerActiveOrders({
     const visibleOrders = orders.slice(0, limit ?? orders.length);
     const remaining = orders.length - visibleOrders.length;
 
-    return (
-        <section
-            hidden={orders.length === 0}
-            id="pedidos-ativos"
-            aria-labelledby="pedidos-ativos-titulo"
-            className={cn("scroll-mt-40 space-y-4", className)}
-        >
+    const title = (
+        <h2 id="pedidos-ativos-titulo" className="text-xl font-semibold">
+            Pedidos ativos
+        </h2>
+    );
+    const content = (
+        <>
             <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 space-y-2">
-                    <h2 id="pedidos-ativos-titulo" className="text-xl font-semibold">
-                        Pedidos ativos
-                    </h2>
+                    {!collapseStorageKey && title}
                     <p className="text-sm text-muted-foreground">
                         Retome o acompanhamento dos pedidos em andamento. Horários de Brasília.
                     </p>
@@ -86,6 +87,23 @@ export function CustomerActiveOrders({
                         <CustomerOrderCard key={order.id} order={order} ordersPath={ordersPath} />
                     ))}
                 </ul>
+            )}
+        </>
+    );
+
+    return (
+        <section
+            hidden={orders.length === 0}
+            id="pedidos-ativos"
+            aria-labelledby="pedidos-ativos-titulo"
+            className={cn("scroll-mt-40 space-y-4", className)}
+        >
+            {collapseStorageKey ? (
+                <ActiveOrdersDisclosure storageKey={collapseStorageKey} heading={title}>
+                    {content}
+                </ActiveOrdersDisclosure>
+            ) : (
+                content
             )}
         </section>
     );
