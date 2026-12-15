@@ -92,6 +92,8 @@ export function CustomerSecurity({
                 toast.success("Senha alterada. Entre com sua nova senha.");
                 router.replace(basePath + "/login");
             }
+            // A navegação pode ter guardado um redirecionamento da sessão anterior.
+            router.refresh();
         } catch {
             setMessage("Não foi possível alterar a senha. Tente novamente.");
         } finally {

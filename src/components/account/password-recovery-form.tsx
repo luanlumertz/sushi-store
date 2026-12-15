@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -44,8 +43,8 @@ export function PasswordRecoveryForm({
     });
     const login = type === "DEMO" ? "/demo/login" : "/login";
     const back = (
-        <Button asChild variant="outline" className="w-full">
-            <Link href={login}>Voltar para entrar</Link>
+        <Button type="button" variant="outline" className="w-full" onClick={() => router.back()}>
+            Voltar
         </Button>
     );
 
