@@ -1,6 +1,6 @@
 import "server-only";
 
-import { hashPassword } from "@/lib/auth/password";
+import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { runSerializableTransaction } from "@/lib/prisma-transaction";
 import {
     EmailChallengeError,
@@ -44,8 +44,6 @@ export function authorizePasswordReset(contextId: string, id: string, code: stri
 }
 
 export async function resetCustomerPassword(contextId: string, id: string, password: string) {
-    const passwordHash = await hashPassword(password);
-
     return runSerializableTransaction(async (tx) => {
         const challenge = await tx.emailChallenge.findUnique({
             where: {
@@ -59,10 +57,24 @@ export async function resetCustomerPassword(contextId: string, id: string, passw
         if (!challenge?.userId)
             throw new EmailChallengeError("A autorização expirou. Solicite outro código.");
 
+        const userWhere = {
+            id: challenge.userId,
+            contextId,
+            email: challenge.email,
+            role: "CUSTOMER" as const,
+        };
+        const user = await tx.user.findUnique({
+            where: userWhere,
+            select: { passwordHash: true },
+        });
+        if (!user) throw new EmailChallengeError("A autorização expirou. Solicite outro código.");
+        if (await verifyPassword(password, user.passwordHash))
+            throw new EmailChallengeError("Escolha uma senha diferente da atual.");
+
         const updated = await tx.user.updateMany({
-            where: { id: challenge.userId, contextId, email: challenge.email, role: "CUSTOMER" },
+            where: userWhere,
             data: {
-                passwordHash,
+                passwordHash: await hashPassword(password),
                 credentialsVersion: { increment: 1 },
                 failedLoginAttempts: 0,
                 loginLockedUntil: null,
