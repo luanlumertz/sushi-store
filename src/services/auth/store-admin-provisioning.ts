@@ -2,7 +2,9 @@ import "server-only";
 
 import { STORE_CONTEXT_ID } from "@/data/store-context";
 import { hashPassword } from "@/lib/auth/password";
+import { runSerializableTransaction } from "@/lib/prisma-transaction";
 import { registerInputSchema } from "@/schemas/auth";
+import { deleteAccountKeepingOrders } from "@/services/auth/delete-account";
 import {
     issueEmailChallenge,
     sendEmailChallenge,
@@ -66,4 +68,35 @@ export function confirmStoreAdmin(id: string, code: string) {
             return admin;
         },
     );
+}
+
+export async function deleteStoreAdmin(email: string) {
+    return runSerializableTransaction(async (tx) => {
+        const scope = { contextId: STORE_CONTEXT_ID, role: "ADMIN" as const };
+        const admin = await tx.user.findUnique({
+            where: { contextId_email: { contextId: STORE_CONTEXT_ID, email }, role: scope.role },
+            select: { id: true, contextId: true, email: true },
+        });
+        if (!admin) throw new AdminProvisioningError("Administrador da Loja não encontrado.");
+
+        const otherAdmin = await tx.user.findFirst({
+            where: { ...scope, id: { not: admin.id } },
+            select: { id: true },
+        });
+        if (!otherAdmin) {
+            throw new AdminProvisioningError(
+                "Crie outro administrador antes de excluir o último administrador da Loja.",
+            );
+        }
+
+        await deleteAccountKeepingOrders(tx, admin);
+        await tx.emailChallenge.deleteMany({
+            where: {
+                contextId: admin.contextId,
+                email: admin.email,
+                purpose: "ADMIN_REGISTRATION",
+            },
+        });
+        return admin.email;
+    });
 }

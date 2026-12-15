@@ -8,6 +8,7 @@ import type { ContextType } from "@/generated/prisma/client";
 import { getCustomerContext } from "@/lib/auth/customer-context";
 import { loginInputSchema, type LoginInput, type UpdateCustomerProfileInput } from "@/schemas/auth";
 import { updateCustomerProfile } from "@/services/customers/customer-profile";
+import { deleteCustomerAccount } from "@/services/customers/delete-customer-account";
 import {
     resumeDemoRegistration,
     startExistingCustomerConfirmation,
@@ -115,4 +116,20 @@ export async function updateCustomerProfileAction(
 ) {
     await updateCustomerProfile(type, contextId, userId, data);
     revalidatePath(type === "STORE" ? "/conta" : "/demo/conta");
+}
+
+export async function deleteCustomerAccountAction(
+    type: ContextType,
+    expectedContextId: string,
+    expectedUserId: string,
+) {
+    const contextId = z.uuid().parse(expectedContextId);
+    const userId = z.uuid().parse(expectedUserId);
+    const deleted = await deleteCustomerAccount(type, contextId, userId);
+    if (!deleted) return { ok: false };
+
+    if (type === "STORE") await storeCustomerSignOut({ redirect: false, redirectTo: "/" });
+    else await signOut({ redirect: false, redirectTo: "/demo" });
+
+    return { ok: true };
 }

@@ -1,9 +1,14 @@
+param(
+    [ValidateSet("Create", "Delete")]
+    [string]$Operation = "Create"
+)
+
 $ErrorActionPreference = "Stop"
 
 $previousDatabaseUrl = [Environment]::GetEnvironmentVariable("DATABASE_URL", "Process")
 $previousOutputEncoding = $OutputEncoding
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$adminScript = Join-Path $PSScriptRoot "create-admin.ts"
+$adminScript = Join-Path $PSScriptRoot "store-admin.ts"
 $connection = $null
 $password = $null
 $confirmation = $null
@@ -33,7 +38,25 @@ try {
     }
 
     Write-Host "Host: $($target.host) | Porta: $($target.port) | Banco: $($target.database)"
-    if ((Read-Host "Criar administrador da Loja neste banco? (s/n)") -ine "s") {
+    if ($Operation -eq "Delete") {
+        $adminEmail = (Read-Host "E-mail do administrador que deseja excluir (Enter para cancelar)").Trim()
+        if ([string]::IsNullOrWhiteSpace($adminEmail)) {
+            Write-Host "Operacao cancelada."
+        }
+        else {
+            $confirmedEmail = (Read-Host "A exclusao e definitiva. Digite $adminEmail para confirmar").Trim()
+            if ($confirmedEmail -ine $adminEmail) { throw "Os e-mails informados nao coincidem." }
+
+            $inputData = @{ email = $adminEmail; confirmation = $confirmedEmail } | ConvertTo-Json -Compress
+            $OutputEncoding = [System.Text.UTF8Encoding]::new()
+            $ErrorActionPreference = "Continue"
+            $adminOutput = $inputData | & node @nodeArgs --delete 2>&1
+            $exitCode = $LASTEXITCODE
+            $ErrorActionPreference = "Stop"
+            foreach ($line in $adminOutput) { Write-Host "$line" }
+        }
+    }
+    elseif ((Read-Host "Criar administrador da Loja neste banco? (s/n)") -ine "s") {
         Write-Host "Operacao cancelada."
     }
     else {

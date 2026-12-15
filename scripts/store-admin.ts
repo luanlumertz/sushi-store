@@ -3,11 +3,12 @@ import z from "zod";
 import {
     beginStoreAdmin,
     confirmStoreAdmin,
+    deleteStoreAdmin,
     AdminProvisioningError,
 } from "@/services/auth/store-admin-provisioning";
 
 import { EmailChallengeError } from "@/services/auth/email-challenge";
-import { emailCodeSchema } from "@/schemas/auth";
+import { emailCodeSchema, emailSchema } from "@/schemas/auth";
 
 dotenv.config({ quiet: true });
 
@@ -45,11 +46,11 @@ async function main() {
     const mode = process.argv[2];
     if (
         process.argv.length !== 3 ||
-        (mode !== "--begin" && mode !== "--confirm") ||
+        (mode !== "--begin" && mode !== "--confirm" && mode !== "--delete") ||
         process.stdin.isTTY
     ) {
         throw new AdminProvisioningError(
-            "Execute npm run admin:create para informar os dados com segurança.",
+            "Execute npm run admin:create ou npm run admin:delete para informar os dados.",
         );
     }
 
@@ -71,10 +72,19 @@ async function main() {
                 throw new AdminProvisioningError("Defina BREVO_API_KEY nesta sessão do terminal.");
             }
             console.log(await beginStoreAdmin(input, useBrevo));
-        } else {
+        } else if (mode === "--confirm") {
             const { id, code } = z.object({ id: z.uuid(), code: emailCodeSchema }).parse(input);
             const admin = await confirmStoreAdmin(id, code);
             console.log("Administrador da Loja criado: " + admin.email);
+        } else {
+            const { email, confirmation } = z
+                .object({ email: emailSchema, confirmation: emailSchema })
+                .parse(input);
+            if (email !== confirmation)
+                throw new AdminProvisioningError("Os e-mails informados não coincidem.");
+
+            const removedEmail = await deleteStoreAdmin(email);
+            console.log("Administrador da Loja excluído: " + removedEmail);
         }
     } finally {
         await prisma.$disconnect();
@@ -88,7 +98,7 @@ main().catch((error: unknown) => {
         for (const issue of error.issues) console.error(issue.message);
     } else
         console.error(
-            "Não foi possível criar o administrador. Confira a conexão, as migrations e os dados informados.",
+            "Não foi possível concluir a operação. Confira a conexão, as migrations e os dados informados.",
         );
     process.exitCode = 1;
 });
