@@ -36,16 +36,17 @@ export function CustomerActiveOrders({
     const visibleOrders = orders.slice(0, limit ?? orders.length);
     const remaining = orders.length - visibleOrders.length;
 
-    const title = (
-        <h2 id="pedidos-ativos-titulo" className="text-xl font-semibold">
-            Pedidos ativos
-        </h2>
-    );
+    const title = "Pedidos ativos";
+    const titleId = "pedidos-ativos-titulo";
     const content = (
         <>
             <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 space-y-2">
-                    {!collapseStorageKey && title}
+                    {!collapseStorageKey && (
+                        <h2 id={titleId} className="text-xl font-semibold">
+                            {title}
+                        </h2>
+                    )}
                     <p className="text-sm text-muted-foreground">
                         Retome o acompanhamento dos pedidos em andamento. Horários de Brasília.
                     </p>
@@ -95,11 +96,15 @@ export function CustomerActiveOrders({
         <section
             hidden={orders.length === 0}
             id="pedidos-ativos"
-            aria-labelledby="pedidos-ativos-titulo"
+            aria-labelledby={titleId}
             className={cn("scroll-mt-40 space-y-4", className)}
         >
             {collapseStorageKey ? (
-                <ActiveOrdersDisclosure storageKey={collapseStorageKey} heading={title}>
+                <ActiveOrdersDisclosure
+                    storageKey={collapseStorageKey}
+                    headingId={titleId}
+                    title={title}
+                >
                     {content}
                 </ActiveOrdersDisclosure>
             ) : (

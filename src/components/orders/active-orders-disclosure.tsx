@@ -14,11 +14,13 @@ const getServerCollapsed = () => false;
 
 export function ActiveOrdersDisclosure({
     storageKey,
-    heading,
+    headingId,
+    title,
     children,
 }: {
     storageKey: string;
-    heading: ReactNode;
+    headingId: string;
+    title: string;
     children: ReactNode;
 }) {
     const contentId = useId();
@@ -50,26 +52,39 @@ export function ActiveOrdersDisclosure({
 
     return (
         <div>
-            <div className="flex items-center justify-between gap-3">
-                {heading}
+            <h2>
                 <Button
                     type="button"
-                    size="icon"
                     variant="ghost"
+                    className={cn(
+                        "h-auto min-h-11 w-full cursor-pointer justify-between gap-3 px-3 py-2 text-left whitespace-normal motion-reduce:transition-none",
+                        collapsed
+                            ? "border-border bg-muted/40"
+                            : "aria-expanded:bg-transparent aria-expanded:hover:bg-muted/50",
+                    )}
                     aria-label={collapsed ? "Expandir pedidos ativos" : "Recolher pedidos ativos"}
                     aria-expanded={!collapsed}
                     aria-controls={contentId}
                     onClick={toggleOrders}
                 >
-                    <ChevronDown
+                    <span id={headingId} className="text-xl font-semibold">
+                        {title}
+                    </span>
+                    <span
                         aria-hidden="true"
-                        className={cn(
-                            animate && "motion-safe:transition-transform motion-safe:duration-200",
-                            !collapsed && "rotate-180",
-                        )}
-                    />
+                        className="flex shrink-0 items-center gap-2 text-muted-foreground"
+                    >
+                        {collapsed && <span className="text-xs">Expandir</span>}
+                        <ChevronDown
+                            className={cn(
+                                animate &&
+                                    "motion-safe:transition-transform motion-safe:duration-200",
+                                !collapsed && "rotate-180",
+                            )}
+                        />
+                    </span>
                 </Button>
-            </div>
+            </h2>
             <div
                 id={contentId}
                 inert={collapsed}
