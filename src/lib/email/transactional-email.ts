@@ -9,8 +9,7 @@ const sender = {
 
 export async function sendTransactionalEmail(
     to: string,
-    subject: string,
-    body: string,
+    { subject, text, html }: { subject: string; text: string; html: string },
     useBrevo = process.env.NODE_ENV === "production" || process.env.VERCEL === "1",
 ) {
     if (useBrevo) {
@@ -20,7 +19,13 @@ export async function sendTransactionalEmail(
         const response = await fetch("https://api.brevo.com/v3/smtp/email", {
             method: "POST",
             headers: { "api-key": key, "Content-Type": "application/json" },
-            body: JSON.stringify({ sender, to: [{ email: to }], subject, textContent: body }),
+            body: JSON.stringify({
+                sender,
+                to: [{ email: to }],
+                subject,
+                textContent: text,
+                htmlContent: html,
+            }),
             signal: AbortSignal.timeout(8000),
         });
         if (!response.ok) throw new Error(`Falha no envio pela Brevo (${response.status}).`);
@@ -38,6 +43,7 @@ export async function sendTransactionalEmail(
         from: { name: sender.name, address: sender.email },
         to,
         subject,
-        text: body,
+        text,
+        html,
     });
 }

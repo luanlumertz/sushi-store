@@ -2,6 +2,7 @@ import "server-only";
 
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import type { EmailChallenge, EmailChallengePurpose, Prisma } from "@/generated/prisma/client";
+import { renderChallengeEmail } from "@/lib/email/challenge-email";
 import { sendTransactionalEmail } from "@/lib/email/transactional-email";
 import { runSerializableTransaction } from "@/lib/prisma-transaction";
 
@@ -107,13 +108,8 @@ export async function cleanupExpiredEmailChallenges() {
 
 export async function sendEmailChallenge(challenge: EmailChallenge, useBrevo?: boolean) {
     try {
-        const subjects: Partial<Record<EmailChallengePurpose, string>> = {
-            ADMIN_DELETION: "Confirme a exclusão da conta de administrador do Sushi Store",
-            PASSWORD_RESET: "Código para redefinir sua senha",
-        };
-        const subject = subjects[challenge.purpose] ?? "Confirme seu e-mail no Sushi Store";
-        const body = `Seu código é ${getEmailCode(challenge)}. Use-o em até 10 minutos.`;
-        await sendTransactionalEmail(challenge.email, subject, body, useBrevo);
+        const message = renderChallengeEmail(challenge.purpose, getEmailCode(challenge));
+        await sendTransactionalEmail(challenge.email, message, useBrevo);
     } catch (error) {
         // Só invalida a emissão que falhou, preservando um reenvio concorrente.
         const { prisma } = await import("@/lib/prisma");
