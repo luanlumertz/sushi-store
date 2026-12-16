@@ -13,7 +13,7 @@ export async function sendTransactionalEmail(
     useBrevo = process.env.NODE_ENV === "production" || process.env.VERCEL === "1",
 ) {
     if (useBrevo) {
-        const key = process.env.BREVO_API_KEY;
+        const key = process.env.BREVO_API_KEY?.trim();
         if (!key) throw new Error("BREVO_API_KEY não configurada.");
 
         const response = await fetch("https://api.brevo.com/v3/smtp/email", {
@@ -28,7 +28,24 @@ export async function sendTransactionalEmail(
             }),
             signal: AbortSignal.timeout(8000),
         });
-        if (!response.ok) throw new Error(`Falha no envio pela Brevo (${response.status}).`);
+        if (!response.ok) {
+            const error: { code?: unknown; message?: unknown } | null = await response
+                .json()
+                .catch(() => null);
+            const code =
+                typeof error?.code === "string" && /^[a-z_-]{1,50}$/i.test(error.code)
+                    ? error.code
+                    : undefined;
+            const message = typeof error?.message === "string" ? error.message : "";
+            const reason = /\bip address\b/i.test(message)
+                ? "IP de origem"
+                : /\bsender\b/i.test(message)
+                  ? "remetente"
+                  : undefined;
+            const details = [`HTTP ${response.status}`, code, reason].filter(Boolean).join(", ");
+            // A resposta do provedor pode incluir destinatários e outros dados privados.
+            throw new Error(`Falha no envio pela Brevo (${details}).`);
+        }
         return;
     }
 

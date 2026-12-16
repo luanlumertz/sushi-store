@@ -53,10 +53,10 @@ export async function beginCustomerRegistrationAction(
         const input = registerCustomerInputSchema.parse(data);
         const purpose = "CUSTOMER_REGISTRATION";
         const current = await readEmailChallengeCookie(type, purpose);
-        const { challenge, issued } = await startCustomerRegistration(contextId, input, current);
-        await setEmailChallengeCookie(type, purpose, challenge.id);
-        if (issued && type === "STORE") await sendEmailChallenge(challenge);
-        return customerEmailState(type, challenge);
+        const reservation = await startCustomerRegistration(contextId, input, current);
+        if (reservation.issued && type === "STORE") await sendEmailChallenge(reservation);
+        await setEmailChallengeCookie(type, purpose, reservation.challenge.id);
+        return customerEmailState(type, reservation.challenge);
     });
 }
 
@@ -73,8 +73,7 @@ export async function requestPasswordRecoveryAction(
         const reservation = await startPasswordRecovery(contextId, normalizedEmail, previous);
         await setEmailChallengeCookie(type, purpose, reservation?.challenge.id ?? randomUUID());
         if (type === "STORE" && reservation?.issued) {
-            const { challenge } = reservation;
-            after(() => sendEmailChallenge(challenge).catch(() => undefined));
+            after(() => sendEmailChallenge(reservation).catch(() => undefined));
         }
         return customerEmailState(type, type === "DEMO" ? (reservation?.challenge ?? null) : null);
     });
@@ -102,18 +101,18 @@ export async function resendCustomerCodeAction(
         }
 
         try {
-            const challenge = await issueEmailChallenge(
+            const issue = await issueEmailChallenge(
                 { contextId, email: current.email, purpose, userId: current.userId ?? undefined },
                 { resendId: current.id },
             );
             if (type === "STORE") {
                 if (purpose === "PASSWORD_RESET")
-                    after(() => sendEmailChallenge(challenge).catch(() => undefined));
-                else await sendEmailChallenge(challenge);
+                    after(() => sendEmailChallenge(issue).catch(() => undefined));
+                else await sendEmailChallenge(issue);
             }
             return customerEmailState(
                 type,
-                type === "STORE" && purpose === "PASSWORD_RESET" ? null : challenge,
+                type === "STORE" && purpose === "PASSWORD_RESET" ? null : issue.challenge,
             );
         } catch (error) {
             if (purpose === "PASSWORD_RESET" && error instanceof EmailChallengeError) {
