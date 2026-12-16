@@ -6,6 +6,7 @@ import { hashPassword } from "@/lib/auth/password";
 import { registerInputSchema, type LoginInput } from "@/schemas/auth";
 import { deleteAccountKeepingOrders } from "@/services/auth/delete-account";
 import {
+    EmailChallengeError,
     getEmailChallenge,
     issueEmailChallenge,
     sendEmailChallenge,
