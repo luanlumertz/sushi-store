@@ -218,7 +218,12 @@ export function EnvironmentNavigation() {
               {
                   href: "/demo/conta",
                   label: "Minha conta",
-                  isCurrentSection: pathname === "/demo/login" || pathname === "/demo/cadastro",
+                  isCurrentSection: [
+                      "/demo/login",
+                      "/demo/cadastro",
+                      "/demo/confirmar-email",
+                      "/demo/recuperar-senha",
+                  ].includes(pathname),
               },
           ]
         : [
@@ -232,7 +237,12 @@ export function EnvironmentNavigation() {
               {
                   href: "/conta",
                   label: "Minha conta",
-                  isCurrentSection: pathname === "/login" || pathname === "/cadastro",
+                  isCurrentSection: [
+                      "/login",
+                      "/cadastro",
+                      "/confirmar-email",
+                      "/recuperar-senha",
+                  ].includes(pathname),
               },
               { href: "/admin", label: "Administração", mobileLabel: "Admin" },
           ];

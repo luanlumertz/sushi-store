@@ -1,3 +1,4 @@
+import { cleanupExpiredEmailChallenges } from "@/services/auth/email-challenge";
 import { cleanupUnusedProductPhotos } from "@/services/catalog/product-photo-cleanup";
 import { cleanupExpiredDemoSessions } from "@/services/demo/cleanup/demo-session-cleanup";
 
@@ -18,10 +19,13 @@ export async function GET(request: Request) {
     }
 
     try {
-        const result = await cleanupExpiredDemoSessions();
+        const [result, emailChallenges] = await Promise.all([
+            cleanupExpiredDemoSessions(),
+            cleanupExpiredEmailChallenges(),
+        ]);
         const photos = await cleanupUnusedProductPhotos();
 
-        return Response.json({ ...result, photos });
+        return Response.json({ ...result, photos, emailChallenges: emailChallenges.count });
     } catch (error) {
         console.error("Erro ao limpar sessões Demo expiradas:", error);
 

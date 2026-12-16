@@ -2,7 +2,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CustomerAccountEntry } from "@/components/account/account-entry";
 import { CustomerLoginForm } from "@/components/account/login-form";
-import { CustomerRegisterForm } from "@/components/account/register-form";
+import { CustomerRegistrationFlow } from "@/components/account/customer-registration-flow";
+import { readEmailChallengeCookie } from "@/lib/auth/email-challenge-cookie";
+import { customerEmailState, getCustomerEmailChallenge } from "@/services/customers/customer-email";
 import { Button } from "@/components/ui/button";
 import type { ContextType } from "@/generated/prisma/client";
 import { getCustomerContext } from "@/lib/auth/customer-context";
@@ -30,6 +32,11 @@ export async function CustomerLoginPage({ type }: { type: ContextType }) {
             <Button asChild variant="outline" className="w-full">
                 <Link href={isDemo ? "/demo/cadastro" : "/cadastro"}>Criar conta</Link>
             </Button>
+            <Button asChild variant="ghost" className="w-full">
+                <Link href={isDemo ? "/demo/recuperar-senha" : "/recuperar-senha"}>
+                    Esqueci minha senha
+                </Link>
+            </Button>
         </CustomerAccountEntry>
     );
 }
@@ -41,25 +48,15 @@ export async function CustomerRegistrationPage({ type }: { type: ContextType }) 
     const isDemo = type === "DEMO";
     if (!isDemo && (await getCurrentCustomer(type))) redirect("/conta");
 
+    const purpose = "CUSTOMER_REGISTRATION";
+    const id = await readEmailChallengeCookie(type, purpose);
+    const challenge = await getCustomerEmailChallenge(type, purpose, id);
     return (
-        <CustomerAccountEntry
+        <CustomerRegistrationFlow
+            key={context.contextId}
             type={type}
-            title={isDemo ? "Criar conta na Demo" : "Criar conta na Loja"}
-            description={
-                isDemo
-                    ? "A conta pertence a esta demonstração e será removida quando a sessão for restaurada ou excluída."
-                    : "Crie sua conta para salvar seus dados e endereços na Loja."
-            }
-            formTitle="Criar minha conta"
-        >
-            <CustomerRegisterForm
-                key={context.contextId}
-                type={type}
-                contextId={context.contextId}
-            />
-            <Button asChild variant="outline" className="w-full">
-                <Link href={isDemo ? "/demo/login" : "/login"}>Já tenho uma conta</Link>
-            </Button>
-        </CustomerAccountEntry>
+            contextId={context.contextId}
+            initialDetails={challenge ? customerEmailState(type, challenge) : null}
+        />
     );
 }

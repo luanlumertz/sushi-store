@@ -57,6 +57,8 @@ export async function authenticateStoreUser(role: UserRole, data: unknown) {
                 name: true,
                 email: true,
                 role: true,
+                emailVerifiedAt: true,
+                credentialsVersion: true,
                 failedLoginAttempts: true,
                 loginLockedUntil: true,
             },
@@ -94,6 +96,8 @@ export async function authenticateStoreUser(role: UserRole, data: unknown) {
             name: currentUser.name,
             email: currentUser.email,
             role: currentUser.role,
+            emailVerifiedAt: currentUser.emailVerifiedAt,
+            credentialsVersion: currentUser.credentialsVersion,
             contextId: STORE_CONTEXT_ID,
         };
     });
