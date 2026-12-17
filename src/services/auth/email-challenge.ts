@@ -29,6 +29,10 @@ type EmailChallengeIssue = {
     rollback: Prisma.EmailChallengeUpdateManyMutationInput;
 };
 
+function runEmailChallengeTransaction<T>(operation: (tx: Prisma.TransactionClient) => Promise<T>) {
+    return runSerializableTransaction(operation, { maxWait: 5_000, retryOnStartTimeout: true });
+}
+
 function deliveryFailed(challenge: EmailChallenge) {
     return challenge.codeExpiresAt.getTime() === failedDelivery.getTime();
 }
@@ -56,7 +60,7 @@ export async function issueEmailChallenge(
     const { contextId, email, purpose } = target;
     const scope = { contextId, email, purpose };
 
-    return runSerializableTransaction(async (tx) => {
+    return runEmailChallengeTransaction(async (tx) => {
         const now = new Date();
         const previous = await tx.emailChallenge.findUnique({
             where: { contextId_email_purpose: scope },
@@ -172,7 +176,7 @@ export async function verifyEmailChallenge<T>(
     { id, contextId, purpose, code }: Verification,
     onVerified: (tx: Prisma.TransactionClient, challenge: EmailChallenge) => Promise<T>,
 ) {
-    const result = await runSerializableTransaction(async (tx) => {
+    const result = await runEmailChallengeTransaction(async (tx) => {
         const now = new Date();
         const challenge = await tx.emailChallenge.findUnique({ where: { id, contextId, purpose } });
         if (
