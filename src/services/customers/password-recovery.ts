@@ -17,9 +17,6 @@ export async function startPasswordRecovery(contextId: string, email: string, cu
     const current = currentId
         ? await getEmailChallenge({ id: currentId, contextId, purpose })
         : null;
-    if (current?.email === email && !current.verifiedAt && current.codeExpiresAt > new Date()) {
-        return { challenge: current, issued: false as const };
-    }
     const { prisma } = await import("@/lib/prisma");
     const user = await prisma.user.findUnique({
         where: { contextId_email: { contextId, email }, role: "CUSTOMER" },
@@ -28,11 +25,10 @@ export async function startPasswordRecovery(contextId: string, email: string, cu
     if (!user) return null;
 
     try {
-        const issue = await issueEmailChallenge(
+        return await issueEmailChallenge(
             { contextId, email, purpose, userId: user.id },
-            { replaceId: current?.email === email && current.verifiedAt ? current.id : undefined },
+            { replaceId: current?.email === email ? current.id : undefined },
         );
-        return { ...issue, issued: true as const };
     } catch (error) {
         if (error instanceof EmailChallengeError) return null;
         throw error;

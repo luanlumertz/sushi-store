@@ -20,18 +20,15 @@ import { emailSchema, newPasswordInputSchema } from "@/schemas/auth";
 export function PasswordRecoveryForm({
     type,
     contextId,
-    initialStep,
-    initialDetails,
 }: {
     type: ContextType;
     contextId: string;
-    initialStep: "email" | "code";
-    initialDetails: EmailCodeDetails;
 }) {
     const router = useRouter();
-    const [step, setStep] = useState(initialStep);
+    const [request, setRequest] = useState<{ email: string; details: EmailCodeDetails } | null>(
+        null,
+    );
     const [resetToken, setResetToken] = useState<string | null>(null);
-    const [details, setDetails] = useState(initialDetails);
     const [email, setEmail] = useState("");
     const [message, setMessage] = useState("");
     const [pending, setPending] = useState(false);
@@ -44,20 +41,21 @@ export function PasswordRecoveryForm({
     });
 
     useEffect(() => {
-        if (!resetToken) return;
+        if (!request) return;
 
         function restartAfterRestore(event: PageTransitionEvent) {
             if (!event.persisted) return;
             setResetToken(null);
-            setStep("email");
+            setRequest(null);
             setEmail("");
             setMessage("");
         }
         window.addEventListener("pageshow", restartAfterRestore);
         return () => window.removeEventListener("pageshow", restartAfterRestore);
-    }, [resetToken]);
+    }, [request]);
 
-    const login = type === "DEMO" ? "/demo/login" : "/login";
+    const isDemo = type === "DEMO";
+    const login = isDemo ? "/demo/login" : "/login";
     const back = (
         <Button type="button" variant="outline" className="w-full" onClick={() => router.back()}>
             Voltar
@@ -79,11 +77,14 @@ export function PasswordRecoveryForm({
                 setMessage(response.message);
                 return;
             }
-            setDetails({
-                ...response.value,
-                resendAt: response.value.resendAt ?? new Date(Date.now() + 60_000).toISOString(),
+            setRequest({
+                email: result.data,
+                details: {
+                    ...response.value,
+                    resendAt:
+                        response.value.resendAt ?? new Date(Date.now() + 60_000).toISOString(),
+                },
             });
-            setStep("code");
         } catch {
             setMessage("Não foi possível solicitar o código. Tente novamente.");
         } finally {
@@ -130,7 +131,7 @@ export function PasswordRecoveryForm({
         }
     }
 
-    if (!resetToken && step === "email") {
+    if (!request) {
         return (
             <CustomerAccountEntry
                 type={type}
@@ -167,30 +168,42 @@ export function PasswordRecoveryForm({
     if (!resetToken) {
         return (
             <EmailFlowLayout
-                title={type === "DEMO" ? "Código de recuperação" : "Confira seu e-mail"}
-                description="Você está a um passo de recuperar o acesso."
+                title={isDemo ? "Código de recuperação" : "Confira seu e-mail"}
+                description={
+                    <>
+                        {isDemo
+                            ? "E-mail informado "
+                            : "Se houver uma conta cadastrada, enviaremos o código para "}
+                        <strong className="font-semibold wrap-anywhere text-foreground">
+                            {request.email}
+                        </strong>
+                        .
+                    </>
+                }
                 aside={
                     <>
-                        <h2 className="text-xl font-semibold">Precisa de ajuda?</h2>
+                        <h2 className="text-xl font-semibold">Não encontrou o código?</h2>
                         <p className="text-sm text-muted-foreground">
-                            {type === "DEMO"
-                                ? "Use o código simulado mostrado no formulário."
-                                : "Confira também a pasta de spam. Nunca pedimos sua senha por e-mail."}
+                            {isDemo ? (
+                                "Se o e-mail estiver cadastrado na Demo, o código aparece nesta página."
+                            ) : (
+                                <>
+                                    Confira também a pasta de{" "}
+                                    <strong>spam ou lixo eletrônico</strong>. Se precisar, selecione
+                                    Reenviar código.
+                                </>
+                            )}
                         </p>
                     </>
                 }
             >
-                <h2 className="text-xl font-semibold">Instruções de recuperação</h2>
-                <p className="text-sm text-muted-foreground">
-                    {type === "DEMO"
-                        ? "Se houver uma conta nessa demonstração, o código estará disponível nesta página."
-                        : "Se o e-mail estiver cadastrado, você receberá um código."}
-                </p>
+                <h2 className="text-xl font-semibold">Código de recuperação</h2>
                 <EmailCodeForm
                     type={type}
                     contextId={contextId}
                     purpose="PASSWORD_RESET"
-                    details={details}
+                    details={request.details}
+                    codeHint="O código vale por até 10 minutos. Se pedir outro, use o mais recente."
                     onConfirmed={(token) => {
                         if (token) setResetToken(token);
                     }}
@@ -199,7 +212,10 @@ export function PasswordRecoveryForm({
                         type="button"
                         variant="ghost"
                         className="w-full"
-                        onClick={() => setStep("email")}
+                        onClick={() => {
+                            setRequest(null);
+                            setEmail("");
+                        }}
                     >
                         Usar outro e-mail
                     </Button>

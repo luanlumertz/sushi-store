@@ -74,7 +74,7 @@ export async function requestPasswordRecoveryAction(
         const previous = await readEmailChallengeCookie(type, purpose);
         const reservation = await startPasswordRecovery(contextId, normalizedEmail, previous);
         await setEmailChallengeCookie(type, purpose, reservation?.challenge.id ?? randomUUID());
-        if (type === "STORE" && reservation?.issued) {
+        if (type === "STORE" && reservation) {
             after(() => sendEmailChallenge(reservation).catch(() => undefined));
         }
         return customerEmailState(type, type === "DEMO" ? (reservation?.challenge ?? null) : null);

@@ -72,7 +72,7 @@ export async function issueEmailChallenge(
         const replacesOwnChallenge =
             active &&
             active.id === options.replaceId &&
-            (options.pending || (purpose === "PASSWORD_RESET" && active.verifiedAt));
+            (options.pending || purpose === "PASSWORD_RESET");
         const resendAt = active ? getEmailChallengeResendAt(active) : undefined;
         if (!replacesOwnChallenge && resendAt && now < resendAt) {
             throw new EmailChallengeError("Aguarde um minuto antes de pedir outro código.");
