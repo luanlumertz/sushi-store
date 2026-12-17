@@ -4,7 +4,10 @@ import { CustomerAccountEntry } from "@/components/account/account-entry";
 import { CustomerLoginForm } from "@/components/account/login-form";
 import { CustomerRegistrationFlow } from "@/components/account/customer-registration-flow";
 import { readEmailChallengeCookie } from "@/lib/auth/email-challenge-cookie";
-import { customerEmailState, getCustomerEmailChallenge } from "@/services/customers/customer-email";
+import {
+    customerEmailConfirmationState,
+    getCustomerEmailChallenge,
+} from "@/services/customers/customer-email";
 import { Button } from "@/components/ui/button";
 import type { ContextType } from "@/generated/prisma/client";
 import { getCustomerContext } from "@/lib/auth/customer-context";
@@ -41,7 +44,14 @@ export async function CustomerLoginPage({ type }: { type: ContextType }) {
     );
 }
 
-export async function CustomerRegistrationPage({ type }: { type: ContextType }) {
+export type CustomerRegistrationPageProps = {
+    searchParams: Promise<{ etapa?: string | string[] }>;
+};
+
+export async function CustomerRegistrationPage({
+    type,
+    searchParams,
+}: CustomerRegistrationPageProps & { type: ContextType }) {
     const context = await getCustomerContext(type);
     if (!context) redirect("/");
 
@@ -49,14 +59,15 @@ export async function CustomerRegistrationPage({ type }: { type: ContextType }) 
     if (!isDemo && (await getCurrentCustomer(type))) redirect("/conta");
 
     const purpose = "CUSTOMER_REGISTRATION";
-    const id = await readEmailChallengeCookie(type, purpose);
+    const { etapa } = await searchParams;
+    const id = etapa === "dados" ? undefined : await readEmailChallengeCookie(type, purpose);
     const challenge = await getCustomerEmailChallenge(type, purpose, id);
     return (
         <CustomerRegistrationFlow
             key={context.contextId}
             type={type}
             contextId={context.contextId}
-            initialDetails={challenge ? customerEmailState(type, challenge) : null}
+            initialDetails={challenge ? customerEmailConfirmationState(type, challenge) : null}
         />
     );
 }

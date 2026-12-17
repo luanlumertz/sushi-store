@@ -1,22 +1,24 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { beginCustomerRegistrationAction } from "@/app/actions/customer-email";
-import type { EmailCodeDetails } from "@/components/account/email-code-form";
+import type { CustomerEmailConfirmationDetails } from "@/services/customers/customer-email";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/forms/password-input";
 import { registerCustomerInputSchema, type RegisterCustomerInput } from "@/schemas/auth";
+import { readCustomerAuthDraft, saveCustomerAuthDraft } from "@/utils/customer-auth-draft";
 
 import type { ContextType } from "@/generated/prisma/client";
 
 type Props = {
     type: ContextType;
     contextId: string;
-    onRegistered: (details: EmailCodeDetails) => void;
+    onRegistered: (details: CustomerEmailConfirmationDetails) => void;
 };
 
 const fields = [
@@ -61,6 +63,25 @@ export function CustomerRegisterForm({ type, contextId, onRegistered }: Props) {
             confirmPassword: "",
         },
     });
+    const { resetField, subscribe } = form;
+
+    useEffect(() => {
+        const draft = readCustomerAuthDraft("cadastro", contextId);
+        if (draft) {
+            resetField("name", { defaultValue: draft.name ?? "" });
+            resetField("email", { defaultValue: draft.email });
+        }
+        return subscribe({
+            name: ["name", "email"],
+            exact: true,
+            formState: { values: true },
+            callback: ({ values }) =>
+                saveCustomerAuthDraft("cadastro", contextId, {
+                    name: values.name,
+                    email: values.email,
+                }),
+        });
+    }, [contextId, resetField, subscribe]);
 
     async function onSubmit(values: RegisterCustomerInput) {
         try {

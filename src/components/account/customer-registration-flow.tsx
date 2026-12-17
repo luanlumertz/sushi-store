@@ -5,7 +5,7 @@ import { useState } from "react";
 import { CustomerAccountEntry } from "@/components/account/account-entry";
 import { CustomerRegisterForm } from "@/components/account/register-form";
 import { EmailConfirmation } from "@/components/account/email-confirmation";
-import type { EmailCodeDetails } from "@/components/account/email-code-form";
+import type { CustomerEmailConfirmationDetails } from "@/services/customers/customer-email";
 import { Button } from "@/components/ui/button";
 import type { ContextType } from "@/generated/prisma/client";
 
@@ -16,10 +16,18 @@ export function CustomerRegistrationFlow({
 }: {
     type: ContextType;
     contextId: string;
-    initialDetails: EmailCodeDetails | null;
+    initialDetails: CustomerEmailConfirmationDetails | null;
 }) {
     const [details, setDetails] = useState(initialDetails);
     const isDemo = type === "DEMO";
+
+    function showStep(nextDetails: CustomerEmailConfirmationDetails | null) {
+        const url = new URL(window.location.href);
+        if (nextDetails) url.searchParams.delete("etapa");
+        else url.searchParams.set("etapa", "dados");
+        window.history.replaceState(null, "", url);
+        setDetails(nextDetails);
+    }
 
     return (
         <>
@@ -37,7 +45,7 @@ export function CustomerRegistrationFlow({
                     <CustomerRegisterForm
                         type={type}
                         contextId={contextId}
-                        onRegistered={setDetails}
+                        onRegistered={showStep}
                     />
                     <Button asChild variant="outline" className="w-full">
                         <Link href={isDemo ? "/demo/login" : "/login"}>Já tenho uma conta</Link>
@@ -55,7 +63,7 @@ export function CustomerRegistrationFlow({
                         type="button"
                         variant="ghost"
                         className="w-full"
-                        onClick={() => setDetails(null)}
+                        onClick={() => showStep(null)}
                     >
                         Voltar para o cadastro
                     </Button>

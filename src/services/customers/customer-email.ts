@@ -6,6 +6,7 @@ import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import {
     EmailChallengeError,
     getEmailChallenge,
+    getEmailChallengeResendAt,
     getEmailCode,
     issueEmailChallenge,
     verifyEmailChallenge,
@@ -34,9 +35,7 @@ export async function getCustomerEmailChallenge(
 export function customerEmailState(type: ContextType, challenge: EmailChallenge | null) {
     return {
         expiresAt: challenge?.expiresAt.toISOString(),
-        resendAt: challenge
-            ? new Date(challenge.lastSentAt.getTime() + 60_000).toISOString()
-            : undefined,
+        resendAt: challenge ? getEmailChallengeResendAt(challenge)?.toISOString() : undefined,
         demoCode:
             type === "DEMO" &&
             challenge &&
@@ -46,6 +45,12 @@ export function customerEmailState(type: ContextType, challenge: EmailChallenge 
                 : undefined,
     };
 }
+
+export function customerEmailConfirmationState(type: ContextType, challenge: EmailChallenge) {
+    return { ...customerEmailState(type, challenge), email: challenge.email };
+}
+
+export type CustomerEmailConfirmationDetails = ReturnType<typeof customerEmailConfirmationState>;
 
 export async function startCustomerRegistration(
     contextId: string,
@@ -72,18 +77,21 @@ export async function startCustomerRegistration(
         current.pending?.name === input.name &&
         (await verifyPassword(input.password, current.pending.passwordHash))
     ) {
-        return { challenge: current, issued: false };
+        if (current.codeExpiresAt > new Date())
+            return { challenge: current, issued: false as const };
+        const issue = await issueEmailChallenge({ ...scope, purpose }, { resendId: current.id });
+        return { ...issue, issued: true as const };
     }
 
     const passwordHash = await hashPassword(input.password);
-    const challenge = await issueEmailChallenge(
+    const issue = await issueEmailChallenge(
         { ...scope, purpose },
         {
             pending: { name: input.name, passwordHash },
             replaceId: current ? current.id : undefined,
         },
     );
-    return { challenge, issued: true };
+    return { ...issue, issued: true as const };
 }
 
 export async function resumeDemoRegistration(contextId: string, email: string, password: string) {
@@ -117,10 +125,14 @@ export async function startExistingCustomerConfirmation(
     const current = currentId
         ? await getEmailChallenge({ id: currentId, contextId, purpose })
         : null;
-    if (current?.userId === user.id) return { challenge: current, issued: false };
+    if (current?.userId === user.id && current.codeExpiresAt > new Date())
+        return { challenge: current, issued: false as const };
 
-    const challenge = await issueEmailChallenge({ contextId, email, purpose, userId: user.id });
-    return { challenge, issued: true };
+    const issue = await issueEmailChallenge(
+        { contextId, email, purpose, userId: user.id },
+        { resendId: current?.userId === user.id ? current.id : undefined },
+    );
+    return { ...issue, issued: true as const };
 }
 
 export function confirmCustomerEmail(

@@ -8,7 +8,7 @@ export function EmailFlowLayout({
     aside,
 }: {
     title: string;
-    description: string;
+    description: ReactNode;
     children: ReactNode;
     aside: ReactNode;
 }) {

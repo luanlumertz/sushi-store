@@ -50,6 +50,7 @@ type NavigationLink = {
     label: string;
     mobileLabel?: string;
     isCurrentSection?: boolean;
+    keepCurrentPage?: boolean;
 };
 
 const noticeDismissalKeys = {
@@ -202,6 +203,19 @@ export function EnvironmentNavigation() {
         else setRequestedMode(target);
     }
 
+    const accountBase = isDemo ? "/demo" : "";
+    const accountHref = accountBase + "/conta";
+    const accountEntryPaths = [accountBase + "/login", accountBase + "/cadastro"];
+    const accountLink: NavigationLink = {
+        href: accountHref,
+        label: "Minha conta",
+        isCurrentSection: [
+            ...accountEntryPaths,
+            accountBase + "/confirmar-email",
+            accountBase + "/recuperar-senha",
+        ].includes(pathname),
+        keepCurrentPage: pathname === accountHref || accountEntryPaths.includes(pathname),
+    };
     const links: NavigationLink[] = isDemo
         ? [
               {
@@ -215,16 +229,7 @@ export function EnvironmentNavigation() {
                   mobileLabel: "Pedidos",
                   isCurrentSection: pathname.startsWith("/demo/pedidos/"),
               },
-              {
-                  href: "/demo/conta",
-                  label: "Minha conta",
-                  isCurrentSection: [
-                      "/demo/login",
-                      "/demo/cadastro",
-                      "/demo/confirmar-email",
-                      "/demo/recuperar-senha",
-                  ].includes(pathname),
-              },
+              accountLink,
           ]
         : [
               { href: "/", label: "Cardápio", isCurrentSection: pathname.startsWith("/produtos/") },
@@ -234,16 +239,7 @@ export function EnvironmentNavigation() {
                   mobileLabel: "Pedidos",
                   isCurrentSection: pathname.startsWith("/pedidos/"),
               },
-              {
-                  href: "/conta",
-                  label: "Minha conta",
-                  isCurrentSection: [
-                      "/login",
-                      "/cadastro",
-                      "/confirmar-email",
-                      "/recuperar-senha",
-                  ].includes(pathname),
-              },
+              accountLink,
               { href: "/admin", label: "Administração", mobileLabel: "Admin" },
           ];
 
@@ -372,32 +368,49 @@ export function EnvironmentNavigation() {
                         aria-label="Navegação principal"
                         className="-ml-2.5 flex min-h-4.75 flex-wrap items-center gap-x-1.5 gap-y-3 text-[13px]"
                     >
-                        {links.map(({ href, label, mobileLabel, isCurrentSection }) => (
-                            <Link
-                                key={href}
-                                href={href}
-                                aria-label={label}
-                                aria-current={
+                        {links.map(
+                            ({ href, label, mobileLabel, isCurrentSection, keepCurrentPage }) => {
+                                const current =
                                     pathname === href
                                         ? "page"
                                         : isCurrentSection
                                           ? "location"
-                                          : undefined
-                                }
-                                className="group -my-2 inline-flex min-h-11 items-center rounded-md font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground aria-[current]:text-foreground"
-                            >
-                                <span className="relative rounded-md px-2.5 py-1.5 whitespace-nowrap motion-safe:transition-colors group-hover:bg-muted/80 group-focus-visible:bg-muted/80 group-aria-[current]:bg-muted after:pointer-events-none after:absolute after:bottom-0.5 after:left-1/2 after:h-0.5 after:w-5 after:-translate-x-1/2 after:rounded-full after:bg-current after:opacity-0 motion-safe:after:transition-opacity group-hover:after:opacity-25 group-focus-visible:after:opacity-25 group-aria-[current]:after:bg-ring group-aria-[current]:after:opacity-100">
-                                    {mobileLabel ? (
-                                        <>
-                                            <span className="md:hidden">{mobileLabel}</span>
-                                            <span className="hidden md:inline">{label}</span>
-                                        </>
-                                    ) : (
-                                        label
-                                    )}
-                                </span>
-                            </Link>
-                        ))}
+                                          : undefined;
+                                const className =
+                                    "group -my-2 inline-flex min-h-11 items-center rounded-md font-medium text-muted-foreground transition-colors aria-[current]:text-foreground";
+                                const content = (
+                                    <span className="relative rounded-md px-2.5 py-1.5 whitespace-nowrap motion-safe:transition-colors group-hover:bg-muted/80 group-focus-visible:bg-muted/80 group-aria-[current]:bg-muted after:pointer-events-none after:absolute after:bottom-0.5 after:left-1/2 after:h-0.5 after:w-5 after:-translate-x-1/2 after:rounded-full after:bg-current after:opacity-0 motion-safe:after:transition-opacity group-hover:after:opacity-25 group-focus-visible:after:opacity-25 group-aria-[current]:after:bg-ring group-aria-[current]:after:opacity-100">
+                                        {mobileLabel ? (
+                                            <>
+                                                <span className="md:hidden">{mobileLabel}</span>
+                                                <span className="hidden md:inline">{label}</span>
+                                            </>
+                                        ) : (
+                                            label
+                                        )}
+                                    </span>
+                                );
+                                return keepCurrentPage ? (
+                                    <span
+                                        key={href}
+                                        aria-current={current}
+                                        className={`${className} cursor-pointer`}
+                                    >
+                                        {content}
+                                    </span>
+                                ) : (
+                                    <Link
+                                        key={href}
+                                        href={href}
+                                        aria-label={label}
+                                        aria-current={current}
+                                        className={`${className} hover:text-foreground focus-visible:text-foreground`}
+                                    >
+                                        {content}
+                                    </Link>
+                                );
+                            },
+                        )}
                     </nav>
                 )}
                 {isPending && (

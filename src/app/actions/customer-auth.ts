@@ -75,13 +75,13 @@ export async function loginCustomerAction(
             try {
                 const purpose = "EMAIL_VERIFICATION";
                 const previous = await readEmailChallengeCookie(type, purpose);
-                const { challenge, issued } = await startExistingCustomerConfirmation(
+                const reservation = await startExistingCustomerConfirmation(
                     context.contextId,
                     input.data.email,
                     previous,
                 );
-                await setEmailChallengeCookie(type, purpose, challenge.id);
-                if (issued && type === "STORE") await sendEmailChallenge(challenge);
+                if (reservation.issued && type === "STORE") await sendEmailChallenge(reservation);
+                await setEmailChallengeCookie(type, purpose, reservation.challenge.id);
                 return {
                     success: true,
                     confirmationPath:

@@ -11,6 +11,7 @@ const codeDuration = 10 * 60_000;
 const resendDelay = 60_000;
 const maxAttempts = 5;
 const maxSends = 5;
+const failedDelivery = new Date(0);
 
 export class EmailChallengeError extends Error {}
 
@@ -22,6 +23,24 @@ type ChallengeTarget = {
 };
 
 type PendingData = { name: string; passwordHash: string };
+
+type EmailChallengeIssue = {
+    challenge: EmailChallenge;
+    rollback: Prisma.EmailChallengeUpdateManyMutationInput;
+};
+
+function runEmailChallengeTransaction<T>(operation: (tx: Prisma.TransactionClient) => Promise<T>) {
+    return runSerializableTransaction(operation, { maxWait: 5_000, retryOnStartTimeout: true });
+}
+
+function deliveryFailed(challenge: EmailChallenge) {
+    return challenge.codeExpiresAt.getTime() === failedDelivery.getTime();
+}
+
+export function getEmailChallengeResendAt(challenge: EmailChallenge) {
+    if (deliveryFailed(challenge)) return undefined;
+    return new Date(challenge.lastSentAt.getTime() + resendDelay);
+}
 
 export function getEmailCode(challenge: Pick<EmailChallenge, "codeNonce">) {
     const secret = process.env.AUTH_SECRET;
@@ -37,11 +56,11 @@ export function getEmailCode(challenge: Pick<EmailChallenge, "codeNonce">) {
 export async function issueEmailChallenge(
     target: ChallengeTarget,
     options: { pending?: PendingData; resendId?: string; replaceId?: string } = {},
-) {
+): Promise<EmailChallengeIssue> {
     const { contextId, email, purpose } = target;
     const scope = { contextId, email, purpose };
 
-    return runSerializableTransaction(async (tx) => {
+    return runEmailChallengeTransaction(async (tx) => {
         const now = new Date();
         const previous = await tx.emailChallenge.findUnique({
             where: { contextId_email_purpose: scope },
@@ -50,16 +69,19 @@ export async function issueEmailChallenge(
         if (options.resendId && active?.id !== options.resendId) {
             throw new EmailChallengeError("Esta solicitação expirou. Comece novamente.");
         }
-        const replacesOwnRegistration =
-            active && options.pending && active.id === options.replaceId;
-        if (
+        const replacesOwnChallenge =
             active &&
-            !replacesOwnRegistration &&
-            now.getTime() - active.lastSentAt.getTime() < resendDelay
-        ) {
+            active.id === options.replaceId &&
+            (options.pending || purpose === "PASSWORD_RESET");
+        const resendAt = active ? getEmailChallengeResendAt(active) : undefined;
+        if (!replacesOwnChallenge && resendAt && now < resendAt) {
             throw new EmailChallengeError("Aguarde um minuto antes de pedir outro código.");
         }
-        if (active && active.sendCount >= maxSends) {
+        const previousSendCount = active?.sendCount ?? 0;
+        // As emissões inválidas anteriores à correção ainda incluem a tentativa que falhou.
+        const legacyFailure = active && deliveryFailed(active) && active.lastSentAt.getTime() !== 0;
+        const sendCount = legacyFailure ? Math.max(0, previousSendCount - 1) : previousSendCount;
+        if (sendCount >= maxSends) {
             throw new EmailChallengeError("Limite de envios atingido. Tente mais tarde.");
         }
 
@@ -69,16 +91,37 @@ export async function issueEmailChallenge(
             codeExpiresAt: new Date(Math.min(now.getTime() + codeDuration, expiresAt.getTime())),
             lastSentAt: now,
             attempts: 0,
-            sendCount: (active?.sendCount ?? 0) + 1,
+            sendCount: sendCount + 1,
             verifiedAt: null,
+        };
+        const failedCode = {
+            codeExpiresAt: failedDelivery,
+            lastSentAt: failedDelivery,
+            sendCount,
         };
 
         if (active && options.resendId) {
-            return tx.emailChallenge.update({ where: { id: active.id }, data: codeData });
+            const challenge = await tx.emailChallenge.update({
+                where: { id: active.id },
+                data: codeData,
+            });
+            return {
+                challenge,
+                rollback: deliveryFailed(active)
+                    ? failedCode
+                    : {
+                          codeNonce: active.codeNonce,
+                          codeExpiresAt: active.codeExpiresAt,
+                          lastSentAt: active.lastSentAt,
+                          attempts: active.attempts,
+                          sendCount,
+                          verifiedAt: active.verifiedAt,
+                      },
+            };
         }
         if (previous) await tx.emailChallenge.delete({ where: { id: previous.id } });
 
-        return tx.emailChallenge.create({
+        const challenge = await tx.emailChallenge.create({
             data: {
                 ...scope,
                 ...codeData,
@@ -87,6 +130,7 @@ export async function issueEmailChallenge(
                 pending: options.pending ? { create: options.pending } : undefined,
             },
         });
+        return { challenge, rollback: failedCode };
     });
 }
 
@@ -106,21 +150,24 @@ export async function cleanupExpiredEmailChallenges() {
     return prisma.emailChallenge.deleteMany({ where: { expiresAt: { lte: new Date() } } });
 }
 
-export async function sendEmailChallenge(challenge: EmailChallenge, useBrevo?: boolean) {
+export async function sendEmailChallenge(
+    { challenge, rollback }: EmailChallengeIssue,
+    useBrevo?: boolean,
+) {
     try {
         const message = renderChallengeEmail(challenge.purpose, getEmailCode(challenge));
         await sendTransactionalEmail(challenge.email, message, useBrevo);
     } catch (error) {
-        // Só invalida a emissão que falhou, preservando um reenvio concorrente.
-        const { prisma } = await import("@/lib/prisma");
-        await prisma.emailChallenge.updateMany({
-            where: { id: challenge.id, codeNonce: challenge.codeNonce },
-            data: { codeExpiresAt: new Date(0) },
-        });
         console.error(
             "Falha no envio do código transacional.",
             error instanceof Error ? error.message : "",
         );
+        // Restaura a emissão anterior sem sobrescrever uma solicitação mais recente.
+        const { prisma } = await import("@/lib/prisma");
+        await prisma.emailChallenge.updateMany({
+            where: { id: challenge.id, codeNonce: challenge.codeNonce },
+            data: rollback,
+        });
         throw new EmailChallengeError("Não foi possível enviar o código. Tente novamente.");
     }
 }
@@ -131,7 +178,7 @@ export async function verifyEmailChallenge<T>(
     { id, contextId, purpose, code }: Verification,
     onVerified: (tx: Prisma.TransactionClient, challenge: EmailChallenge) => Promise<T>,
 ) {
-    const result = await runSerializableTransaction(async (tx) => {
+    const result = await runEmailChallengeTransaction(async (tx) => {
         const now = new Date();
         const challenge = await tx.emailChallenge.findUnique({ where: { id, contextId, purpose } });
         if (

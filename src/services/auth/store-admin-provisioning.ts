@@ -36,12 +36,12 @@ export async function beginStoreAdmin(input: unknown, useBrevo: boolean) {
     });
     if (existing) throw new AdminProvisioningError("Já existe uma conta com este e-mail na Loja.");
 
-    const challenge = await issueEmailChallenge(
+    const issue = await issueEmailChallenge(
         { contextId: context.id, email: data.email, purpose },
         { pending: { name: data.name, passwordHash: await hashPassword(data.password) } },
     );
-    await sendEmailChallenge(challenge, useBrevo);
-    return challenge.id;
+    await sendEmailChallenge(issue, useBrevo);
+    return issue.challenge.id;
 }
 
 export function confirmStoreAdmin(id: string, code: string) {
@@ -115,14 +115,14 @@ export async function beginStoreAdminDeletion(input: LoginInput, useBrevo: boole
     const identity = await confirmAdminPassword(input);
     const { prisma } = await import("@/lib/prisma");
     const admin = await findRemovableAdmin(prisma, identity);
-    const challenge = await issueEmailChallenge({
+    const issue = await issueEmailChallenge({
         contextId: admin.contextId,
         email: admin.email,
         purpose: deletionPurpose,
         userId: admin.id,
     });
-    await sendEmailChallenge(challenge, useBrevo);
-    return challenge.id;
+    await sendEmailChallenge(issue, useBrevo);
+    return issue.challenge.id;
 }
 
 export async function confirmStoreAdminDeletion(id: string, code: string, password: string) {

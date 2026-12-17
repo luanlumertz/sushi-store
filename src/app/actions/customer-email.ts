@@ -2,6 +2,7 @@
 
 import { after } from "next/server";
 import { randomUUID } from "node:crypto";
+import z from "zod";
 import type { ContextType } from "@/generated/prisma/client";
 import {
     clearEmailChallengeCookie,
@@ -21,6 +22,7 @@ import {
 } from "@/services/auth/email-challenge";
 import {
     confirmCustomerEmail,
+    customerEmailConfirmationState,
     customerEmailState,
     getCustomerEmailChallenge,
     getCustomerEmailTarget,
@@ -53,10 +55,10 @@ export async function beginCustomerRegistrationAction(
         const input = registerCustomerInputSchema.parse(data);
         const purpose = "CUSTOMER_REGISTRATION";
         const current = await readEmailChallengeCookie(type, purpose);
-        const { challenge, issued } = await startCustomerRegistration(contextId, input, current);
-        await setEmailChallengeCookie(type, purpose, challenge.id);
-        if (issued && type === "STORE") await sendEmailChallenge(challenge);
-        return customerEmailState(type, challenge);
+        const reservation = await startCustomerRegistration(contextId, input, current);
+        if (reservation.issued && type === "STORE") await sendEmailChallenge(reservation);
+        await setEmailChallengeCookie(type, purpose, reservation.challenge.id);
+        return customerEmailConfirmationState(type, reservation.challenge);
     });
 }
 
@@ -72,9 +74,8 @@ export async function requestPasswordRecoveryAction(
         const previous = await readEmailChallengeCookie(type, purpose);
         const reservation = await startPasswordRecovery(contextId, normalizedEmail, previous);
         await setEmailChallengeCookie(type, purpose, reservation?.challenge.id ?? randomUUID());
-        if (type === "STORE" && reservation?.issued) {
-            const { challenge } = reservation;
-            after(() => sendEmailChallenge(challenge).catch(() => undefined));
+        if (type === "STORE" && reservation) {
+            after(() => sendEmailChallenge(reservation).catch(() => undefined));
         }
         return customerEmailState(type, type === "DEMO" ? (reservation?.challenge ?? null) : null);
     });
@@ -102,18 +103,18 @@ export async function resendCustomerCodeAction(
         }
 
         try {
-            const challenge = await issueEmailChallenge(
+            const issue = await issueEmailChallenge(
                 { contextId, email: current.email, purpose, userId: current.userId ?? undefined },
                 { resendId: current.id },
             );
             if (type === "STORE") {
                 if (purpose === "PASSWORD_RESET")
-                    after(() => sendEmailChallenge(challenge).catch(() => undefined));
-                else await sendEmailChallenge(challenge);
+                    after(() => sendEmailChallenge(issue).catch(() => undefined));
+                else await sendEmailChallenge(issue);
             }
             return customerEmailState(
                 type,
-                type === "STORE" && purpose === "PASSWORD_RESET" ? null : challenge,
+                type === "STORE" && purpose === "PASSWORD_RESET" ? null : issue.challenge,
             );
         } catch (error) {
             if (purpose === "PASSWORD_RESET" && error instanceof EmailChallengeError) {
@@ -139,7 +140,9 @@ export async function submitCustomerCodeAction(
         if (purpose === "PASSWORD_RESET") {
             if (!id) throw new EmailChallengeError("Código inválido ou expirado.");
             try {
-                await authorizePasswordReset(contextId, id, code.data);
+                const resetToken = await authorizePasswordReset(contextId, id, code.data);
+                await setEmailChallengeCookie(type, purpose, id);
+                return resetToken;
             } catch (error) {
                 if (error instanceof EmailChallengeError)
                     throw new EmailChallengeError(
@@ -147,8 +150,6 @@ export async function submitCustomerCodeAction(
                     );
                 throw error;
             }
-            await setEmailChallengeCookie(type, purpose, id);
-            return;
         }
 
         if ((purpose !== "CUSTOMER_REGISTRATION" && purpose !== "EMAIL_VERIFICATION") || !id) {
@@ -162,6 +163,7 @@ export async function submitCustomerCodeAction(
 export async function updateRecoveredPasswordAction(
     type: ContextType,
     contextId: string,
+    resetToken: unknown,
     input: unknown,
 ) {
     return runAction(async () => {
@@ -169,8 +171,13 @@ export async function updateRecoveredPasswordAction(
         const { password } = newPasswordInputSchema.parse(input);
         const purpose = "PASSWORD_RESET";
         const id = await readEmailChallengeCookie(type, purpose);
-        if (!id) throw new EmailChallengeError("A autorização expirou. Solicite outro código.");
-        await resetCustomerPassword(contextId, id, password);
+        const token = z
+            .string()
+            .regex(/^[A-Za-z0-9_-]{43}$/)
+            .safeParse(resetToken);
+        if (!id || !token.success)
+            throw new EmailChallengeError("A autorização expirou. Solicite outro código.");
+        await resetCustomerPassword(contextId, id, token.data, password);
         await clearEmailChallengeCookie(type, purpose);
     });
 }
