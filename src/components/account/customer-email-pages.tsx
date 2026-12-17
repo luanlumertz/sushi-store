@@ -43,7 +43,7 @@ export async function RecoverCustomerPasswordPage({ type }: { type: ContextType 
     const purpose = "PASSWORD_RESET";
     const id = await readEmailChallengeCookie(type, purpose);
     const challenge = await getCustomerEmailChallenge(type, purpose, id);
-    const initialStep = challenge?.verifiedAt ? "password" : id ? "code" : "email";
+    const initialStep = id && !challenge?.verifiedAt ? "code" : "email";
 
     return (
         <PasswordRecoveryForm

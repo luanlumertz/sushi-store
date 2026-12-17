@@ -1,6 +1,7 @@
 import "server-only";
 
 import { verifyPassword } from "@/lib/auth/password";
+import { generateSessionToken, hashSessionToken } from "@/lib/auth/session-token";
 import { runSerializableTransaction } from "@/lib/prisma-transaction";
 import {
     EmailChallengeError,
@@ -27,7 +28,10 @@ export async function startPasswordRecovery(contextId: string, email: string, cu
     if (!user) return null;
 
     try {
-        const issue = await issueEmailChallenge({ contextId, email, purpose, userId: user.id });
+        const issue = await issueEmailChallenge(
+            { contextId, email, purpose, userId: user.id },
+            { replaceId: current?.email === email && current.verifiedAt ? current.id : undefined },
+        );
         return { ...issue, issued: true as const };
     } catch (error) {
         if (error instanceof EmailChallengeError) return null;
@@ -37,20 +41,33 @@ export async function startPasswordRecovery(contextId: string, email: string, cu
 
 export function authorizePasswordReset(contextId: string, id: string, code: string) {
     return verifyEmailChallenge({ contextId, id, purpose, code }, async (tx) => {
+        // O código é consumido e a autorização passa a depender do token devolvido ao formulário.
+        const resetToken = generateSessionToken();
         await tx.emailChallenge.update({
             where: { id },
-            data: { verifiedAt: new Date(), expiresAt: new Date(Date.now() + 10 * 60_000) },
+            data: {
+                codeNonce: hashSessionToken(resetToken),
+                verifiedAt: new Date(),
+                expiresAt: new Date(Date.now() + 10 * 60_000),
+            },
         });
+        return resetToken;
     });
 }
 
-export async function resetCustomerPassword(contextId: string, id: string, password: string) {
+export async function resetCustomerPassword(
+    contextId: string,
+    id: string,
+    resetToken: string,
+    password: string,
+) {
     return runSerializableTransaction(async (tx) => {
         const challenge = await tx.emailChallenge.findUnique({
             where: {
                 id,
                 contextId,
                 purpose,
+                codeNonce: hashSessionToken(resetToken),
                 verifiedAt: { not: null },
                 expiresAt: { gt: new Date() },
             },

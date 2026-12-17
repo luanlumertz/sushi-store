@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import {
     requestPasswordRecoveryAction,
@@ -25,11 +25,12 @@ export function PasswordRecoveryForm({
 }: {
     type: ContextType;
     contextId: string;
-    initialStep: "email" | "code" | "password";
+    initialStep: "email" | "code";
     initialDetails: EmailCodeDetails;
 }) {
     const router = useRouter();
     const [step, setStep] = useState(initialStep);
+    const [resetToken, setResetToken] = useState<string | null>(null);
     const [details, setDetails] = useState(initialDetails);
     const [email, setEmail] = useState("");
     const [message, setMessage] = useState("");
@@ -41,6 +42,21 @@ export function PasswordRecoveryForm({
         password: [],
         confirmPassword: [],
     });
+
+    useEffect(() => {
+        if (!resetToken) return;
+
+        function restartAfterRestore(event: PageTransitionEvent) {
+            if (!event.persisted) return;
+            setResetToken(null);
+            setStep("email");
+            setEmail("");
+            setMessage("");
+        }
+        window.addEventListener("pageshow", restartAfterRestore);
+        return () => window.removeEventListener("pageshow", restartAfterRestore);
+    }, [resetToken]);
+
     const login = type === "DEMO" ? "/demo/login" : "/login";
     const back = (
         <Button type="button" variant="outline" className="w-full" onClick={() => router.back()}>
@@ -77,6 +93,7 @@ export function PasswordRecoveryForm({
 
     async function savePassword(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (!resetToken) return;
         setMessage("");
         const fields = new FormData(event.currentTarget);
         const result = newPasswordInputSchema.safeParse({
@@ -94,7 +111,12 @@ export function PasswordRecoveryForm({
         setPasswordErrors({ password: [], confirmPassword: [] });
         setPending(true);
         try {
-            const response = await updateRecoveredPasswordAction(type, contextId, result.data);
+            const response = await updateRecoveredPasswordAction(
+                type,
+                contextId,
+                resetToken,
+                result.data,
+            );
             if (response.ok) {
                 toast.success("Senha atualizada. Entre com sua nova senha.");
                 router.replace(login);
@@ -108,7 +130,7 @@ export function PasswordRecoveryForm({
         }
     }
 
-    if (step === "email") {
+    if (!resetToken && step === "email") {
         return (
             <CustomerAccountEntry
                 type={type}
@@ -142,7 +164,7 @@ export function PasswordRecoveryForm({
         );
     }
 
-    if (step === "code") {
+    if (!resetToken) {
         return (
             <EmailFlowLayout
                 title={type === "DEMO" ? "Código de recuperação" : "Confira seu e-mail"}
@@ -169,7 +191,9 @@ export function PasswordRecoveryForm({
                     contextId={contextId}
                     purpose="PASSWORD_RESET"
                     details={details}
-                    onConfirmed={() => setStep("password")}
+                    onConfirmed={(token) => {
+                        if (token) setResetToken(token);
+                    }}
                 >
                     <Button
                         type="button"

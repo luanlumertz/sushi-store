@@ -69,10 +69,12 @@ export async function issueEmailChallenge(
         if (options.resendId && active?.id !== options.resendId) {
             throw new EmailChallengeError("Esta solicitação expirou. Comece novamente.");
         }
-        const replacesOwnRegistration =
-            active && options.pending && active.id === options.replaceId;
+        const replacesOwnChallenge =
+            active &&
+            active.id === options.replaceId &&
+            (options.pending || (purpose === "PASSWORD_RESET" && active.verifiedAt));
         const resendAt = active ? getEmailChallengeResendAt(active) : undefined;
-        if (!replacesOwnRegistration && resendAt && now < resendAt) {
+        if (!replacesOwnChallenge && resendAt && now < resendAt) {
             throw new EmailChallengeError("Aguarde um minuto antes de pedir outro código.");
         }
         const previousSendCount = active?.sendCount ?? 0;

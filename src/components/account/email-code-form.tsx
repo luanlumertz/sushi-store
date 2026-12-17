@@ -16,7 +16,7 @@ type Props = {
     purpose: CustomerEmailPurpose;
     details: EmailCodeDetails;
     codeHint?: string;
-    onConfirmed: () => void;
+    onConfirmed: (resetToken?: string) => void;
     children?: ReactNode;
 };
 
@@ -60,7 +60,7 @@ export function EmailCodeForm({
         setPending(true);
         try {
             const result = await submitCustomerCodeAction(type, contextId, purpose, code);
-            if (result.ok) onConfirmed();
+            if (result.ok) onConfirmed(result.value);
             else setMessage(result.message);
         } catch {
             setMessage("Não foi possível validar o código. Tente novamente.");

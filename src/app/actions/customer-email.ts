@@ -2,6 +2,7 @@
 
 import { after } from "next/server";
 import { randomUUID } from "node:crypto";
+import z from "zod";
 import type { ContextType } from "@/generated/prisma/client";
 import {
     clearEmailChallengeCookie,
@@ -139,7 +140,9 @@ export async function submitCustomerCodeAction(
         if (purpose === "PASSWORD_RESET") {
             if (!id) throw new EmailChallengeError("Código inválido ou expirado.");
             try {
-                await authorizePasswordReset(contextId, id, code.data);
+                const resetToken = await authorizePasswordReset(contextId, id, code.data);
+                await setEmailChallengeCookie(type, purpose, id);
+                return resetToken;
             } catch (error) {
                 if (error instanceof EmailChallengeError)
                     throw new EmailChallengeError(
@@ -147,8 +150,6 @@ export async function submitCustomerCodeAction(
                     );
                 throw error;
             }
-            await setEmailChallengeCookie(type, purpose, id);
-            return;
         }
 
         if ((purpose !== "CUSTOMER_REGISTRATION" && purpose !== "EMAIL_VERIFICATION") || !id) {
@@ -162,6 +163,7 @@ export async function submitCustomerCodeAction(
 export async function updateRecoveredPasswordAction(
     type: ContextType,
     contextId: string,
+    resetToken: unknown,
     input: unknown,
 ) {
     return runAction(async () => {
@@ -169,8 +171,13 @@ export async function updateRecoveredPasswordAction(
         const { password } = newPasswordInputSchema.parse(input);
         const purpose = "PASSWORD_RESET";
         const id = await readEmailChallengeCookie(type, purpose);
-        if (!id) throw new EmailChallengeError("A autorização expirou. Solicite outro código.");
-        await resetCustomerPassword(contextId, id, password);
+        const token = z
+            .string()
+            .regex(/^[A-Za-z0-9_-]{43}$/)
+            .safeParse(resetToken);
+        if (!id || !token.success)
+            throw new EmailChallengeError("A autorização expirou. Solicite outro código.");
+        await resetCustomerPassword(contextId, id, token.data, password);
         await clearEmailChallengeCookie(type, purpose);
     });
 }
