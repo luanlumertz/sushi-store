@@ -6,7 +6,11 @@ import { Button } from "@/components/ui/button";
 import type { ContextType } from "@/generated/prisma/client";
 import { getCustomerContext } from "@/lib/auth/customer-context";
 import { readEmailChallengeCookie } from "@/lib/auth/email-challenge-cookie";
-import { customerEmailState, getCustomerEmailChallenge } from "@/services/customers/customer-email";
+import {
+    customerEmailConfirmationState,
+    customerEmailState,
+    getCustomerEmailChallenge,
+} from "@/services/customers/customer-email";
 
 export async function ConfirmCustomerEmailPage({ type }: { type: ContextType }) {
     const context = await getCustomerContext(type);
@@ -22,7 +26,7 @@ export async function ConfirmCustomerEmailPage({ type }: { type: ContextType }) 
         <EmailConfirmation
             type={type}
             contextId={context.contextId}
-            details={customerEmailState(type, challenge)}
+            details={customerEmailConfirmationState(type, challenge)}
             purpose={purpose}
         >
             <Button asChild variant="ghost" className="w-full">

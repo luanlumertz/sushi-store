@@ -3,7 +3,7 @@
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { resendCustomerCodeAction, submitCustomerCodeAction } from "@/app/actions/customer-email";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { ContextType } from "@/generated/prisma/client";
 import type { CustomerEmailPurpose, customerEmailState } from "@/services/customers/customer-email";
@@ -15,11 +15,26 @@ type Props = {
     contextId: string;
     purpose: CustomerEmailPurpose;
     details: EmailCodeDetails;
+    codeHint?: string;
     onConfirmed: () => void;
     children?: ReactNode;
 };
 
-export function EmailCodeForm({ type, contextId, purpose, details, onConfirmed, children }: Props) {
+const confirmLabels = {
+    CUSTOMER_REGISTRATION: "Confirmar e criar conta",
+    EMAIL_VERIFICATION: "Confirmar e-mail",
+    PASSWORD_RESET: "Validar código",
+} satisfies Record<CustomerEmailPurpose, string>;
+
+export function EmailCodeForm({
+    type,
+    contextId,
+    purpose,
+    details,
+    codeHint,
+    onConfirmed,
+    children,
+}: Props) {
     const inputId = useId();
     const [code, setCode] = useState("");
     const [demoCode, setDemoCode] = useState(details.demoCode);
@@ -95,8 +110,13 @@ export function EmailCodeForm({ type, contextId, purpose, details, onConfirmed, 
                     maxLength={6}
                     placeholder="000000"
                     aria-invalid={Boolean(message)}
-                    aria-describedby={message ? inputId + "-error" : undefined}
+                    aria-describedby={
+                        [codeHint && inputId + "-hint", message && inputId + "-error"]
+                            .filter(Boolean)
+                            .join(" ") || undefined
+                    }
                 />
+                {codeHint && <FieldDescription id={inputId + "-hint"}>{codeHint}</FieldDescription>}
                 <FieldError id={inputId + "-error"}>{message}</FieldError>
             </Field>
             {status && (
@@ -105,7 +125,7 @@ export function EmailCodeForm({ type, contextId, purpose, details, onConfirmed, 
                 </p>
             )}
             <Button type="submit" className="w-full" disabled={pending || code.length !== 6}>
-                {purpose === "PASSWORD_RESET" ? "Validar código" : "Confirmar e-mail"}
+                {confirmLabels[purpose]}
             </Button>
             <Button
                 type="button"

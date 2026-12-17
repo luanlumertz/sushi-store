@@ -21,6 +21,7 @@ import {
 } from "@/services/auth/email-challenge";
 import {
     confirmCustomerEmail,
+    customerEmailConfirmationState,
     customerEmailState,
     getCustomerEmailChallenge,
     getCustomerEmailTarget,
@@ -56,7 +57,7 @@ export async function beginCustomerRegistrationAction(
         const reservation = await startCustomerRegistration(contextId, input, current);
         if (reservation.issued && type === "STORE") await sendEmailChallenge(reservation);
         await setEmailChallengeCookie(type, purpose, reservation.challenge.id);
-        return customerEmailState(type, reservation.challenge);
+        return customerEmailConfirmationState(type, reservation.challenge);
     });
 }
 

@@ -4,8 +4,9 @@ import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { ContextType } from "@/generated/prisma/client";
 import { EmailFlowLayout } from "@/components/account/email-flow-layout";
-import { EmailCodeForm, type EmailCodeDetails } from "@/components/account/email-code-form";
+import { EmailCodeForm } from "@/components/account/email-code-form";
 import { toast } from "sonner";
+import type { CustomerEmailConfirmationDetails } from "@/services/customers/customer-email";
 import { clearCustomerAuthDraft } from "@/utils/customer-auth-draft";
 
 export function EmailConfirmation({
@@ -17,23 +18,39 @@ export function EmailConfirmation({
 }: {
     type: ContextType;
     contextId: string;
-    details: EmailCodeDetails;
+    details: CustomerEmailConfirmationDetails;
     purpose: "CUSTOMER_REGISTRATION" | "EMAIL_VERIFICATION";
     children?: ReactNode;
 }) {
     const router = useRouter();
+    const isDemo = type === "DEMO";
 
     return (
         <EmailFlowLayout
             title="Confirme seu e-mail"
-            description="Digite o código de seis dígitos para concluir a confirmação."
+            description={
+                <>
+                    {isDemo
+                        ? "Use o código de seis dígitos exibido nesta página para confirmar "
+                        : "Enviamos um código de seis dígitos para "}
+                    <strong className="font-semibold wrap-anywhere text-foreground">
+                        {details.email}
+                    </strong>
+                    .
+                </>
+            }
             aside={
                 <>
-                    <h2 className="text-xl font-semibold">Precisa de ajuda?</h2>
+                    <h2 className="text-xl font-semibold">Não encontrou o código?</h2>
                     <p className="text-sm text-muted-foreground">
-                        {type === "DEMO"
-                            ? "Use o código exibido nesta página."
-                            : "Confira a caixa de entrada e a pasta de spam. Se precisar, solicite outro código."}
+                        {isDemo ? (
+                            "Use Reenviar código para gerar outro código de demonstração."
+                        ) : (
+                            <>
+                                Confira também a pasta de <strong>spam ou lixo eletrônico</strong>.
+                                Se precisar, selecione Reenviar código.
+                            </>
+                        )}
                     </p>
                 </>
             }
@@ -44,6 +61,7 @@ export function EmailConfirmation({
                 contextId={contextId}
                 purpose={purpose}
                 details={details}
+                codeHint="O código vale por até 10 minutos. Se pedir outro, use o mais recente."
                 onConfirmed={() => {
                     if (purpose === "CUSTOMER_REGISTRATION")
                         clearCustomerAuthDraft("cadastro", contextId);

@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { beginCustomerRegistrationAction } from "@/app/actions/customer-email";
-import type { EmailCodeDetails } from "@/components/account/email-code-form";
+import type { CustomerEmailConfirmationDetails } from "@/services/customers/customer-email";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -18,7 +18,7 @@ import type { ContextType } from "@/generated/prisma/client";
 type Props = {
     type: ContextType;
     contextId: string;
-    onRegistered: (details: EmailCodeDetails) => void;
+    onRegistered: (details: CustomerEmailConfirmationDetails) => void;
 };
 
 const fields = [

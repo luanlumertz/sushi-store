@@ -5,7 +5,7 @@ import { useState } from "react";
 import { CustomerAccountEntry } from "@/components/account/account-entry";
 import { CustomerRegisterForm } from "@/components/account/register-form";
 import { EmailConfirmation } from "@/components/account/email-confirmation";
-import type { EmailCodeDetails } from "@/components/account/email-code-form";
+import type { CustomerEmailConfirmationDetails } from "@/services/customers/customer-email";
 import { Button } from "@/components/ui/button";
 import type { ContextType } from "@/generated/prisma/client";
 
@@ -16,12 +16,12 @@ export function CustomerRegistrationFlow({
 }: {
     type: ContextType;
     contextId: string;
-    initialDetails: EmailCodeDetails | null;
+    initialDetails: CustomerEmailConfirmationDetails | null;
 }) {
     const [details, setDetails] = useState(initialDetails);
     const isDemo = type === "DEMO";
 
-    function showStep(nextDetails: EmailCodeDetails | null) {
+    function showStep(nextDetails: CustomerEmailConfirmationDetails | null) {
         const url = new URL(window.location.href);
         if (nextDetails) url.searchParams.delete("etapa");
         else url.searchParams.set("etapa", "dados");

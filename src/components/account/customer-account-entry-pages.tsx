@@ -4,7 +4,10 @@ import { CustomerAccountEntry } from "@/components/account/account-entry";
 import { CustomerLoginForm } from "@/components/account/login-form";
 import { CustomerRegistrationFlow } from "@/components/account/customer-registration-flow";
 import { readEmailChallengeCookie } from "@/lib/auth/email-challenge-cookie";
-import { customerEmailState, getCustomerEmailChallenge } from "@/services/customers/customer-email";
+import {
+    customerEmailConfirmationState,
+    getCustomerEmailChallenge,
+} from "@/services/customers/customer-email";
 import { Button } from "@/components/ui/button";
 import type { ContextType } from "@/generated/prisma/client";
 import { getCustomerContext } from "@/lib/auth/customer-context";
@@ -64,7 +67,7 @@ export async function CustomerRegistrationPage({
             key={context.contextId}
             type={type}
             contextId={context.contextId}
-            initialDetails={challenge ? customerEmailState(type, challenge) : null}
+            initialDetails={challenge ? customerEmailConfirmationState(type, challenge) : null}
         />
     );
 }

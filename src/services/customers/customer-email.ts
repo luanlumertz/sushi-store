@@ -46,6 +46,12 @@ export function customerEmailState(type: ContextType, challenge: EmailChallenge 
     };
 }
 
+export function customerEmailConfirmationState(type: ContextType, challenge: EmailChallenge) {
+    return { ...customerEmailState(type, challenge), email: challenge.email };
+}
+
+export type CustomerEmailConfirmationDetails = ReturnType<typeof customerEmailConfirmationState>;
+
 export async function startCustomerRegistration(
     contextId: string,
     input: RegisterCustomerInput,
