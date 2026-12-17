@@ -21,6 +21,14 @@ export function CustomerRegistrationFlow({
     const [details, setDetails] = useState(initialDetails);
     const isDemo = type === "DEMO";
 
+    function showStep(nextDetails: EmailCodeDetails | null) {
+        const url = new URL(window.location.href);
+        if (nextDetails) url.searchParams.delete("etapa");
+        else url.searchParams.set("etapa", "dados");
+        window.history.replaceState(null, "", url);
+        setDetails(nextDetails);
+    }
+
     return (
         <>
             <div hidden={Boolean(details)} className={details ? "hidden" : "contents"}>
@@ -37,7 +45,7 @@ export function CustomerRegistrationFlow({
                     <CustomerRegisterForm
                         type={type}
                         contextId={contextId}
-                        onRegistered={setDetails}
+                        onRegistered={showStep}
                     />
                     <Button asChild variant="outline" className="w-full">
                         <Link href={isDemo ? "/demo/login" : "/login"}>Já tenho uma conta</Link>
@@ -55,7 +63,7 @@ export function CustomerRegistrationFlow({
                         type="button"
                         variant="ghost"
                         className="w-full"
-                        onClick={() => setDetails(null)}
+                        onClick={() => showStep(null)}
                     >
                         Voltar para o cadastro
                     </Button>

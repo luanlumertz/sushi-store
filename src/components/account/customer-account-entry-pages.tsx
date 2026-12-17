@@ -41,7 +41,14 @@ export async function CustomerLoginPage({ type }: { type: ContextType }) {
     );
 }
 
-export async function CustomerRegistrationPage({ type }: { type: ContextType }) {
+export type CustomerRegistrationPageProps = {
+    searchParams: Promise<{ etapa?: string | string[] }>;
+};
+
+export async function CustomerRegistrationPage({
+    type,
+    searchParams,
+}: CustomerRegistrationPageProps & { type: ContextType }) {
     const context = await getCustomerContext(type);
     if (!context) redirect("/");
 
@@ -49,7 +56,8 @@ export async function CustomerRegistrationPage({ type }: { type: ContextType }) 
     if (!isDemo && (await getCurrentCustomer(type))) redirect("/conta");
 
     const purpose = "CUSTOMER_REGISTRATION";
-    const id = await readEmailChallengeCookie(type, purpose);
+    const { etapa } = await searchParams;
+    const id = etapa === "dados" ? undefined : await readEmailChallengeCookie(type, purpose);
     const challenge = await getCustomerEmailChallenge(type, purpose, id);
     return (
         <CustomerRegistrationFlow

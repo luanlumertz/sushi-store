@@ -6,6 +6,7 @@ import type { ContextType } from "@/generated/prisma/client";
 import { EmailFlowLayout } from "@/components/account/email-flow-layout";
 import { EmailCodeForm, type EmailCodeDetails } from "@/components/account/email-code-form";
 import { toast } from "sonner";
+import { clearCustomerAuthDraft } from "@/utils/customer-auth-draft";
 
 export function EmailConfirmation({
     type,
@@ -44,6 +45,8 @@ export function EmailConfirmation({
                 purpose={purpose}
                 details={details}
                 onConfirmed={() => {
+                    if (purpose === "CUSTOMER_REGISTRATION")
+                        clearCustomerAuthDraft("cadastro", contextId);
                     toast.success("E-mail confirmado. Entre para acessar sua conta.");
                     router.replace(type === "DEMO" ? "/demo/login" : "/login");
                 }}

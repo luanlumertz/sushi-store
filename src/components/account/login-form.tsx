@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { loginCustomerAction } from "@/app/actions/customer-auth";
@@ -10,6 +11,11 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/forms/password-input";
 import { loginInputSchema, type LoginInput } from "@/schemas/auth";
+import {
+    clearCustomerAuthDraft,
+    readCustomerAuthDraft,
+    saveCustomerAuthDraft,
+} from "@/utils/customer-auth-draft";
 
 import type { ContextType } from "@/generated/prisma/client";
 
@@ -45,6 +51,19 @@ export function CustomerLoginForm({ type, contextId }: Props) {
             password: "",
         },
     });
+    const { resetField, subscribe } = form;
+
+    useEffect(() => {
+        const draft = readCustomerAuthDraft("login", contextId);
+        if (draft) resetField("email", { defaultValue: draft.email });
+        return subscribe({
+            name: "email",
+            exact: true,
+            formState: { values: true },
+            callback: ({ values }) =>
+                saveCustomerAuthDraft("login", contextId, { email: values.email }),
+        });
+    }, [contextId, resetField, subscribe]);
 
     async function onSubmit(values: LoginInput) {
         try {
@@ -56,6 +75,7 @@ export function CustomerLoginForm({ type, contextId }: Props) {
             }
 
             form.reset();
+            clearCustomerAuthDraft("login", contextId);
             if (result.confirmationPath) {
                 router.replace(result.confirmationPath);
                 return;

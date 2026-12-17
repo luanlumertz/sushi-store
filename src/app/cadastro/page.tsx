@@ -1,5 +1,8 @@
-import { CustomerRegistrationPage } from "@/components/account/customer-account-entry-pages";
+import {
+    CustomerRegistrationPage,
+    type CustomerRegistrationPageProps,
+} from "@/components/account/customer-account-entry-pages";
 
-export default function Page() {
-    return <CustomerRegistrationPage type="STORE" />;
+export default function Page({ searchParams }: CustomerRegistrationPageProps) {
+    return <CustomerRegistrationPage type="STORE" searchParams={searchParams} />;
 }
