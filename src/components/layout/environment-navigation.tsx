@@ -391,7 +391,11 @@ export function EnvironmentNavigation() {
                                     </span>
                                 );
                                 return keepCurrentPage ? (
-                                    <span key={href} aria-current={current} className={className}>
+                                    <span
+                                        key={href}
+                                        aria-current={current}
+                                        className={`${className} cursor-pointer`}
+                                    >
                                         {content}
                                     </span>
                                 ) : (
