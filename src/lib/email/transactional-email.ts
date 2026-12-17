@@ -4,7 +4,7 @@ import { createTransport } from "smtp-mailer";
 
 const sender = {
     name: "Sushi Store",
-    email: "questlog.notificacoes@outlook.com",
+    email: "notificacoes.dev@outlook.com",
 };
 
 export async function sendTransactionalEmail(
