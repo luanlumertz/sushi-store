@@ -2,6 +2,7 @@
 
 import { after } from "next/server";
 import { randomUUID } from "node:crypto";
+import { sendAccountNotification } from "@/services/auth/account-notification";
 import z from "zod";
 import type { ContextType } from "@/generated/prisma/client";
 import {
@@ -177,7 +178,8 @@ export async function updateRecoveredPasswordAction(
             .safeParse(resetToken);
         if (!id || !token.success)
             throw new EmailChallengeError("A autorização expirou. Solicite outro código.");
-        await resetCustomerPassword(contextId, id, token.data, password);
+        const email = await resetCustomerPassword(contextId, id, token.data, password);
+        if (type === "STORE") after(() => sendAccountNotification(email, "PASSWORD_RESET"));
         await clearEmailChallengeCookie(type, purpose);
     });
 }

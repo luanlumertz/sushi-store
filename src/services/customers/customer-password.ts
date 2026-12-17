@@ -28,14 +28,18 @@ export async function saveCustomerPassword(
         where: {
             contextId: where.contextId,
             userId: where.id,
-            purpose: { in: ["PASSWORD_RESET", "EMAIL_VERIFICATION"] },
+            purpose: { in: ["PASSWORD_RESET", "EMAIL_VERIFICATION", "LOGIN_VERIFICATION"] },
         },
     });
     return true;
 }
 
 type ChangePasswordResult =
-    | { ok: true; email: string }
+    | {
+          ok: true;
+          email: string;
+          identity: { id: string; contextId: string; credentialsVersion: number };
+      }
     | { ok: false; message: string; field?: "currentPassword" | "password" };
 
 export async function changeCustomerPassword(
@@ -82,5 +86,14 @@ export async function changeCustomerPassword(
             input.password,
         ),
     );
-    return updated ? { ok: true, email: authenticated.email } : changed;
+    if (!updated) return changed;
+    return {
+        ok: true,
+        email: authenticated.email,
+        identity: {
+            id: authenticated.id,
+            contextId: context.contextId,
+            credentialsVersion: authenticated.credentialsVersion + 1,
+        },
+    };
 }

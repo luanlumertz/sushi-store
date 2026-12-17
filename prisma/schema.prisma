@@ -94,6 +94,7 @@ enum EmailChallengePurpose {
   EMAIL_VERIFICATION
   PASSWORD_RESET
   ADMIN_DELETION
+  LOGIN_VERIFICATION
 }
 
 model User {
@@ -106,6 +107,7 @@ model User {
   loginLockedUntil    DateTime?
   emailVerifiedAt     DateTime?
   credentialsVersion  Int       @default(0)
+  loginVerificationEnabled Boolean @default(false)
   role                UserRole  @default(CUSTOMER)
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
@@ -125,6 +127,7 @@ model EmailChallenge {
   email         String
   purpose       EmailChallengePurpose
   userId        String?
+  credentialsVersion Int?
   codeNonce     String
   codeExpiresAt DateTime
   expiresAt     DateTime

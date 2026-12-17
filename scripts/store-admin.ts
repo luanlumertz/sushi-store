@@ -9,6 +9,7 @@ import {
 } from "@/services/auth/store-admin-provisioning";
 
 import { EmailChallengeError } from "@/services/auth/email-challenge";
+import { sendAccountNotification } from "@/services/auth/account-notification";
 import { emailCodeSchema, emailSchema, loginInputSchema } from "@/schemas/auth";
 
 dotenv.config({ quiet: true });
@@ -68,10 +69,10 @@ async function main() {
     }
 
     const { prisma } = await import("@/lib/prisma");
+    const useBrevo = !["localhost", "127.0.0.1", "[::1]"].includes(target.hostname);
     try {
         const input: unknown = JSON.parse(Buffer.concat(chunks).toString("utf8"));
         if (mode === "--begin" || mode === "--begin-delete") {
-            const useBrevo = !["localhost", "127.0.0.1", "[::1]"].includes(target.hostname);
             if (useBrevo && !process.env.BREVO_API_KEY) {
                 throw new AdminProvisioningError("Defina BREVO_API_KEY nesta sessão do terminal.");
             }
@@ -100,6 +101,7 @@ async function main() {
                 .extend({ password: loginInputSchema.shape.password })
                 .parse(input);
             const removedEmail = await confirmStoreAdminDeletion(id, code, password);
+            await sendAccountNotification(removedEmail, "ADMIN_DELETED", useBrevo);
             console.log("Administrador da Loja excluído: " + removedEmail);
         }
     } finally {

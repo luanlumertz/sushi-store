@@ -5,7 +5,8 @@ import Credentials from "next-auth/providers/credentials";
 import z from "zod";
 import { getStoreAuthCookies } from "@/lib/auth/store-auth-cookies";
 import { STORE_CONTEXT_ID } from "@/data/store-context";
-import { authenticateStoreAdmin, getStoreAdminById } from "@/services/auth/store-admin";
+import { authorizeLoginGrant } from "@/lib/auth/login-grant";
+import { getStoreAdminById } from "@/services/auth/store-admin";
 
 const adminTokenSchema = z.object({
     sub: z.uuid(),
@@ -29,11 +30,8 @@ export const {
         Credentials({
             id: "store-admin",
             name: "Administrador da Loja",
-            credentials: {
-                email: { label: "E-mail", type: "email" },
-                password: { label: "Senha", type: "password" },
-            },
-            authorize: authenticateStoreAdmin,
+            credentials: { grant: { type: "hidden" } },
+            authorize: ({ grant }) => authorizeLoginGrant("STORE_ADMIN", grant),
         }),
     ],
 

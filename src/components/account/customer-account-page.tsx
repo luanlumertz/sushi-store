@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ContextType } from "@/generated/prisma/client";
 import { getCurrentCustomer } from "@/lib/auth/customer-session";
+import { prisma } from "@/lib/prisma";
 import { getCurrentDemoSession } from "@/lib/auth/demo-session-cookie";
 import { CustomerProfileForm } from "@/components/account/profile-form";
 import { CustomerAddressBook } from "@/components/account/customer-address-book";
@@ -21,7 +22,14 @@ export async function CustomerAccountPage({ type }: { type: ContextType }) {
 
     const customer = account.user;
     const contextId = account.context.contextId;
-    const addresses = await getCustomerAddresses(type, { contextId, userId: customer.id });
+    const [addresses, security] = await Promise.all([
+        getCustomerAddresses(type, { contextId, userId: customer.id }),
+        prisma.user.findUnique({
+            where: { id_contextId: { id: customer.id, contextId }, role: "CUSTOMER" },
+            select: { loginVerificationEnabled: true },
+        }),
+    ]);
+    if (!security) redirect(isDemo ? "/demo/login" : "/login");
 
     return (
         <>
@@ -71,6 +79,7 @@ export async function CustomerAccountPage({ type }: { type: ContextType }) {
                         type={type}
                         contextId={contextId}
                         userId={customer.id}
+                        loginVerificationEnabled={security.loginVerificationEnabled}
                     />
                     <section className="section-card min-w-0 space-y-4 lg:col-start-1 lg:row-start-3">
                         <h2 className="text-xl font-semibold">Gerenciar conta</h2>

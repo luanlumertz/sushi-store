@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { changeCustomerPasswordAction } from "@/app/actions/customer-auth";
+import { CustomerLoginVerification } from "@/components/account/customer-login-verification";
 import { PasswordInput } from "@/components/forms/password-input";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -41,10 +42,12 @@ export function CustomerSecurity({
     type,
     contextId,
     userId,
+    loginVerificationEnabled,
 }: {
     type: ContextType;
     contextId: string;
     userId: string;
+    loginVerificationEnabled: boolean;
 }) {
     const router = useRouter();
     const [open, setOpen] = useState(false);
@@ -163,6 +166,12 @@ export function CustomerSecurity({
                     </Link>
                 </form>
             )}
+            <CustomerLoginVerification
+                type={type}
+                contextId={contextId}
+                userId={userId}
+                enabled={loginVerificationEnabled}
+            />
         </section>
     );
 }

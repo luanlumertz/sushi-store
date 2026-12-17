@@ -32,20 +32,30 @@ const messages = {
         description: "Digite o código abaixo na tela de recuperação para escolher uma nova senha.",
         footer: "Se você não pediu a redefinição, pode ignorar este e-mail.",
     },
+    LOGIN_VERIFICATION: {
+        subject: "Código para entrar no Sushi Store",
+        title: "Confirme seu login",
+        description: "Digite o código abaixo na tela de login para acessar sua conta.",
+        footer: "Se você não tentou entrar, não compartilhe o código e altere sua senha.",
+    },
 } satisfies Record<EmailChallengePurpose, typeof confirmEmail>;
 
 export function renderChallengeEmail(purpose: EmailChallengePurpose, code: string) {
-    const { subject, title, description, footer } = messages[purpose];
+    return renderAccountEmail(messages[purpose], code);
+}
+
+export function renderAccountEmail(
+    { subject, title, description, footer }: typeof confirmEmail,
+    code?: string,
+) {
     const validity = "Válido por até 10 minutos.";
     const codeHint = "Use o código somente na tela onde você iniciou a solicitação.";
-    const displayCode = code.replace(/[^0-9]/g, "");
+    const displayCode = code?.replace(/[^0-9]/g, "");
     const text = [
         "Sushi Store",
         title,
         description,
-        `Código de verificação ${displayCode}`,
-        validity,
-        codeHint,
+        ...(displayCode ? [`Código de verificação ${displayCode}`, validity, codeHint] : []),
         footer,
     ].join("\n\n");
 
@@ -80,7 +90,9 @@ export function renderChallengeEmail(purpose: EmailChallengePurpose, code: strin
               <td class="email-card" bgcolor="#141414" style="padding:32px;border:1px solid #323232;border-top:3px solid #f2a68c;border-radius:16px;">
                 <h1 class="email-title" style="margin:0 0 12px;font-size:32px;line-height:1.2;letter-spacing:-0.7px;color:#fafafa;">${title}</h1>
                 <p style="margin:0 0 24px;font-size:15px;line-height:24px;color:#c2c2c2;">${description}</p>
-                <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                ${
+                    displayCode
+                        ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                   <tr>
                     <td align="center" bgcolor="#241a17" style="padding:20px 12px;border:1px solid #604138;border-radius:12px;">
                       <p style="margin:0 0 8px;font-size:12px;line-height:18px;font-weight:700;color:#f2a68c;">Código de verificação</p>
@@ -89,7 +101,9 @@ export function renderChallengeEmail(purpose: EmailChallengePurpose, code: strin
                     </td>
                   </tr>
                 </table>
-                <p style="margin:18px 0 0;font-size:13px;line-height:21px;color:#b6b6b6;">${codeHint}</p>
+                <p style="margin:18px 0 0;font-size:13px;line-height:21px;color:#b6b6b6;">${codeHint}</p>`
+                        : ""
+                }
                 <p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #323232;font-size:13px;line-height:21px;color:#b6b6b6;">${footer}</p>
               </td>
             </tr>

@@ -5,6 +5,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import {
     requestPasswordRecoveryAction,
+    resendCustomerCodeAction,
+    submitCustomerCodeAction,
     updateRecoveredPasswordAction,
 } from "@/app/actions/customer-email";
 import { CustomerAccountEntry } from "@/components/account/account-entry";
@@ -199,9 +201,11 @@ export function PasswordRecoveryForm({
             >
                 <h2 className="text-xl font-semibold">Código de recuperação</h2>
                 <EmailCodeForm
-                    type={type}
-                    contextId={contextId}
-                    purpose="PASSWORD_RESET"
+                    confirmLabel="Validar código"
+                    submitCode={(code) =>
+                        submitCustomerCodeAction(type, contextId, "PASSWORD_RESET", code)
+                    }
+                    resendCode={() => resendCustomerCodeAction(type, contextId, "PASSWORD_RESET")}
                     details={request.details}
                     codeHint="O código vale por até 10 minutos. Se pedir outro, use o mais recente."
                     onConfirmed={(token) => {

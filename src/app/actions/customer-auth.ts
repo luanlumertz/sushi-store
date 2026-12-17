@@ -1,11 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { AuthError, CredentialsSignin } from "next-auth";
+import { after } from "next/server";
 import z from "zod";
-import { signIn, signOut } from "@/auth";
+import { signOut } from "@/auth";
 import type { ContextType } from "@/generated/prisma/client";
 import { getCustomerContext } from "@/lib/auth/customer-context";
+import { customerLoginFlow } from "@/lib/auth/login-flow";
 import {
     changeCustomerPasswordInputSchema,
     loginInputSchema,
@@ -24,25 +25,12 @@ import {
     setEmailChallengeCookie,
 } from "@/lib/auth/email-challenge-cookie";
 import { EmailChallengeError, sendEmailChallenge } from "@/services/auth/email-challenge";
-import { storeCustomerSignIn, storeCustomerSignOut } from "@/store-customer-auth";
-
-async function signInCustomer(type: ContextType, contextId: string, input: LoginInput) {
-    if (type === "STORE") {
-        await storeCustomerSignIn("store-customer", {
-            ...input,
-            redirect: false,
-            redirectTo: "/conta",
-        });
-        return;
-    }
-
-    await signIn("demo-customer", {
-        ...input,
-        contextId,
-        redirect: false,
-        redirectTo: "/demo",
-    });
-}
+import { sendAccountNotification } from "@/services/auth/account-notification";
+import { beginLoginVerification } from "@/services/auth/login-verification";
+import { openLoginSession } from "@/services/auth/open-login-session";
+import { authenticateCustomer } from "@/services/customers/user";
+import { setCustomerLoginVerification } from "@/services/customers/customer-login-settings";
+import { storeCustomerSignOut } from "@/store-customer-auth";
 
 export async function loginCustomerAction(
     type: ContextType,
@@ -59,55 +47,49 @@ export async function loginCustomerAction(
     const context = await getCustomerContext(type, contextId.data);
     if (!context) return { success: false, message: changedMessage };
 
-    try {
-        await signInCustomer(type, context.contextId, input.data);
+    const customer = await authenticateCustomer(type, input.data, context.contextId);
+    if (!customer) {
         if (context.type === "DEMO") {
-            // O novo cookie chega na resposta; auth() ainda leria a requisição anterior.
-            const current = await getCustomerContext("DEMO", context.contextId);
-            if (current?.type !== "DEMO" || current.demoSessionId !== context.demoSessionId) {
-                return { success: false, message: changedMessage };
+            const pending = await resumeDemoRegistration(
+                context.contextId,
+                input.data.email,
+                input.data.password,
+            );
+            if (pending) {
+                await setEmailChallengeCookie(type, "CUSTOMER_REGISTRATION", pending.id);
+                return { success: true, confirmationPath: "/demo/cadastro" };
             }
         }
+        return { success: false, message: "E-mail ou senha inválidos." };
+    }
 
+    try {
+        if (!customer.emailVerifiedAt) {
+            const purpose = "EMAIL_VERIFICATION";
+            const previous = await readEmailChallengeCookie(type, purpose);
+            const reservation = await startExistingCustomerConfirmation(
+                context.contextId,
+                customer.email,
+                previous,
+            );
+            if (reservation.issued && type === "STORE") await sendEmailChallenge(reservation);
+            await setEmailChallengeCookie(type, purpose, reservation.challenge.id);
+            return {
+                success: true,
+                confirmationPath: type === "DEMO" ? "/demo/confirmar-email" : "/confirmar-email",
+            };
+        }
+
+        const flow = customerLoginFlow(type);
+        if (customer.loginVerificationEnabled) {
+            const confirmationPath = await beginLoginVerification(flow, customer);
+            return { success: true, confirmationPath };
+        }
+
+        await openLoginSession(flow, customer, "password");
         return { success: true };
     } catch (error) {
-        if (error instanceof CredentialsSignin && error.code === "email_unverified") {
-            try {
-                const purpose = "EMAIL_VERIFICATION";
-                const previous = await readEmailChallengeCookie(type, purpose);
-                const reservation = await startExistingCustomerConfirmation(
-                    context.contextId,
-                    input.data.email,
-                    previous,
-                );
-                if (reservation.issued && type === "STORE") await sendEmailChallenge(reservation);
-                await setEmailChallengeCookie(type, purpose, reservation.challenge.id);
-                return {
-                    success: true,
-                    confirmationPath:
-                        type === "DEMO" ? "/demo/confirmar-email" : "/confirmar-email",
-                };
-            } catch (confirmationError) {
-                if (confirmationError instanceof EmailChallengeError)
-                    return { success: false, message: confirmationError.message };
-                throw confirmationError;
-            }
-        }
-        if (error instanceof AuthError && error.type === "CredentialsSignin") {
-            if (type === "DEMO") {
-                const pending = await resumeDemoRegistration(
-                    context.contextId,
-                    input.data.email,
-                    input.data.password,
-                );
-                if (pending) {
-                    await setEmailChallengeCookie(type, "CUSTOMER_REGISTRATION", pending.id);
-                    return { success: true, confirmationPath: "/demo/cadastro" };
-                }
-            }
-            return { success: false, message: "E-mail ou senha inválidos." };
-        }
-
+        if (error instanceof EmailChallengeError) return { success: false, message: error.message };
         throw error;
     }
 }
@@ -130,6 +112,32 @@ export async function updateCustomerProfileAction(
     revalidatePath(type === "STORE" ? "/conta" : "/demo/conta");
 }
 
+export async function setCustomerLoginVerificationAction(
+    type: ContextType,
+    contextId: string,
+    userId: string,
+    data: unknown,
+) {
+    const input = z
+        .object({
+            type: z.enum(["STORE", "DEMO"]),
+            contextId: z.uuid(),
+            userId: z.uuid(),
+            data: z.object({ enabled: z.boolean(), password: loginInputSchema.shape.password }),
+        })
+        .safeParse({ type, contextId, userId, data });
+    if (!input.success) return { ok: false, message: "Informe sua senha atual." } as const;
+
+    const result = await setCustomerLoginVerification(
+        input.data.type,
+        { contextId: input.data.contextId, userId: input.data.userId },
+        input.data.data.enabled,
+        input.data.data.password,
+    );
+    if (result.ok) revalidatePath(type === "STORE" ? "/conta" : "/demo/conta");
+    return result;
+}
+
 export async function changeCustomerPasswordAction(
     type: ContextType,
     contextId: string,
@@ -146,16 +154,22 @@ export async function changeCustomerPasswordAction(
     const result = await changeCustomerPassword(type, target.data, input.data);
     if (!result.ok) return result;
 
+    let sessionRenewed = false;
     try {
-        await signInCustomer(type, contextId, {
-            email: result.email,
-            password: input.data.password,
-        });
-        return { ok: true, sessionRenewed: true } as const;
+        await openLoginSession(customerLoginFlow(type), result.identity, "renewal");
+        sessionRenewed = true;
     } catch {
         // A troca já foi salva. Se o cookie falhar, o cliente entra com a nova senha.
-        return { ok: true, sessionRenewed: false } as const;
     }
+    if (type === "STORE") {
+        after(() =>
+            sendAccountNotification(
+                result.email,
+                sessionRenewed ? "PASSWORD_CHANGED" : "PASSWORD_CHANGED_SIGNED_OUT",
+            ),
+        );
+    }
+    return { ok: true, sessionRenewed } as const;
 }
 
 export async function deleteCustomerAccountAction(
@@ -168,8 +182,12 @@ export async function deleteCustomerAccountAction(
     const deleted = await deleteCustomerAccount(type, contextId, userId);
     if (!deleted) return { ok: false };
 
-    if (type === "STORE") await storeCustomerSignOut({ redirect: false, redirectTo: "/" });
-    else await signOut({ redirect: false, redirectTo: "/demo" });
+    if (type === "STORE") {
+        after(() => sendAccountNotification(deleted.email, "CUSTOMER_DELETED"));
+        await storeCustomerSignOut({ redirect: false, redirectTo: "/" });
+    } else {
+        await signOut({ redirect: false, redirectTo: "/demo" });
+    }
 
     return { ok: true };
 }
