@@ -46,6 +46,13 @@ export async function sendTransactionalEmail(
             // A resposta do provedor pode incluir destinatários e outros dados privados.
             throw new Error(`Falha no envio pela Brevo (${details}).`);
         }
+        const result: { messageId?: unknown } | null = await response.json().catch(() => null);
+        const messageId =
+            typeof result?.messageId === "string" &&
+            /^<[\w.+-]{1,128}@[\w.-]{1,128}>$/.test(result.messageId)
+                ? result.messageId
+                : undefined;
+        console.info("Brevo aceitou e-mail transacional.", { status: response.status, messageId });
         return;
     }
 
