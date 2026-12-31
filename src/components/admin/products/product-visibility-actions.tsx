@@ -16,6 +16,7 @@ import {
     Dialog,
     DialogContent,
     DialogDescription,
+    DialogFooter,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
@@ -175,7 +176,7 @@ export function ProductVisibilityActions({ mode, product, compact = false }: Pro
             >
                 {selected && (
                     <DialogContent
-                        className="gap-5 border bg-card p-6 sm:max-w-lg"
+                        className="sm:max-w-lg"
                         showCloseButton={false}
                         onCloseAutoFocus={(event) => {
                             if (lastTrigger.current?.isConnected) {
@@ -198,7 +199,7 @@ export function ProductVisibilityActions({ mode, product, compact = false }: Pro
                                 <span className="mt-2 block">{selected.description}</span>
                             </DialogDescription>
                         </DialogHeader>
-                        <div className="grid gap-3">
+                        <DialogFooter className="flex-col sm:flex-row-reverse sm:justify-start">
                             <Button
                                 type="button"
                                 variant={selected.destructive ? "destructive" : "default"}
@@ -215,7 +216,7 @@ export function ProductVisibilityActions({ mode, product, compact = false }: Pro
                             >
                                 Cancelar
                             </Button>
-                        </div>
+                        </DialogFooter>
                     </DialogContent>
                 )}
             </Dialog>

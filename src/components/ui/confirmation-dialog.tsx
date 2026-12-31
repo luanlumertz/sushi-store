@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactElement } from "react";
+import { TriangleAlertIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -33,12 +34,15 @@ export function ConfirmationDialog({
     return (
         <Dialog>
             <DialogTrigger asChild>{trigger}</DialogTrigger>
-            <DialogContent showCloseButton={false} className="gap-5 p-5 sm:max-w-md sm:p-6">
+            <DialogContent showCloseButton={false}>
                 <DialogHeader>
+                    <span className="mb-1 flex size-9 items-center justify-center rounded-lg bg-destructive-surface text-destructive">
+                        <TriangleAlertIcon aria-hidden="true" className="size-[18px]" />
+                    </span>
                     <DialogTitle>{title}</DialogTitle>
                     <DialogDescription>{description}</DialogDescription>
                 </DialogHeader>
-                <DialogFooter className="-mx-5 -mb-5 px-5 sm:-mx-6 sm:-mb-6 sm:px-6">
+                <DialogFooter>
                     <DialogClose asChild>
                         <Button type="button" variant="outline">
                             {cancelLabel}

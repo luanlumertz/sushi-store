@@ -438,10 +438,7 @@ export function EnvironmentNavigation() {
                     }
                 }}
             >
-                <DialogContent
-                    showCloseButton={false}
-                    className="border bg-card p-5 sm:max-w-lg md:p-7"
-                >
+                <DialogContent showCloseButton={false} className="sm:max-w-lg">
                     <DialogHeader>
                         <DialogTitle>
                             {requestedMode === "DEMO"
