@@ -8,5 +8,11 @@ export default defineConfig({
     test: {
         environment: "node",
         include: ["tests/unit/**/*.test.ts"],
+        coverage: {
+            provider: "v8",
+            include: ["src/rules/**/*.ts"],
+            reportsDirectory: "./coverage",
+            reporter: ["text", "lcovonly"],
+        },
     },
 });
