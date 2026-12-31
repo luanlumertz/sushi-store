@@ -193,7 +193,7 @@ export function CustomerAddressBook({ type, contextId, userId, addresses }: Prop
                 {editor && (
                     <DialogContent
                         showCloseButton={!isSaving}
-                        className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-5 sm:max-w-xl sm:p-6"
+                        className="sm:max-w-xl"
                         onEscapeKeyDown={(event) => {
                             if (
                                 event.target instanceof HTMLElement &&
@@ -205,7 +205,7 @@ export function CustomerAddressBook({ type, contextId, userId, addresses }: Prop
                             }
                         }}
                     >
-                        <DialogHeader className="pr-6">
+                        <DialogHeader className="pr-9">
                             <DialogTitle>
                                 {editing ? "Editar endereço" : "Adicionar endereço"}
                             </DialogTitle>

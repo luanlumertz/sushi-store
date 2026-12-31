@@ -33,6 +33,7 @@ export async function authenticateCustomer(
             passwordHash: true,
             emailVerifiedAt: true,
             credentialsVersion: true,
+            loginVerificationEnabled: true,
         },
     });
 
@@ -55,6 +56,7 @@ export async function authenticateCustomer(
         role: user.role,
         emailVerifiedAt: user.emailVerifiedAt,
         credentialsVersion: user.credentialsVersion,
+        loginVerificationEnabled: user.loginVerificationEnabled,
         contextId: context.contextId,
     };
 }

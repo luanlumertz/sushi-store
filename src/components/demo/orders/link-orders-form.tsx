@@ -124,7 +124,7 @@ export function LinkOrdersForm({ contextId, userId, email, orders }: Props) {
                 }}
             >
                 <DialogContent showCloseButton={!isPending}>
-                    <DialogHeader>
+                    <DialogHeader className="pr-9">
                         <DialogTitle>Confirmar vinculação</DialogTitle>
                         <DialogDescription className="wrap-break-word">
                             Vincular {selection.length} pedido(s) à conta {email}? Eles passarão a

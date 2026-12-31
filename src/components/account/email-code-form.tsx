@@ -1,37 +1,30 @@
 "use client";
 
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
-import { resendCustomerCodeAction, submitCustomerCodeAction } from "@/app/actions/customer-email";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import type { ContextType } from "@/generated/prisma/client";
-import type { CustomerEmailPurpose, customerEmailState } from "@/services/customers/customer-email";
 
-export type EmailCodeDetails = ReturnType<typeof customerEmailState>;
+export type EmailCodeDetails = { demoCode?: string; resendAt?: string };
+
+type CodeResult<T> = { ok: true; value: T } | { ok: false; message: string };
 
 type Props = {
-    type: ContextType;
-    contextId: string;
-    purpose: CustomerEmailPurpose;
     details: EmailCodeDetails;
+    confirmLabel: string;
     codeHint?: string;
+    submitCode: (code: string) => Promise<CodeResult<string | void>>;
+    resendCode: () => Promise<CodeResult<EmailCodeDetails>>;
     onConfirmed: (resetToken?: string) => void;
     children?: ReactNode;
 };
 
-const confirmLabels = {
-    CUSTOMER_REGISTRATION: "Confirmar e criar conta",
-    EMAIL_VERIFICATION: "Confirmar e-mail",
-    PASSWORD_RESET: "Validar código",
-} satisfies Record<CustomerEmailPurpose, string>;
-
 export function EmailCodeForm({
-    type,
-    contextId,
-    purpose,
     details,
+    confirmLabel,
     codeHint,
+    submitCode,
+    resendCode,
     onConfirmed,
     children,
 }: Props) {
@@ -59,8 +52,8 @@ export function EmailCodeForm({
         setStatus("");
         setPending(true);
         try {
-            const result = await submitCustomerCodeAction(type, contextId, purpose, code);
-            if (result.ok) onConfirmed(result.value);
+            const result = await submitCode(code);
+            if (result.ok) onConfirmed(result.value ?? undefined);
             else setMessage(result.message);
         } catch {
             setMessage("Não foi possível validar o código. Tente novamente.");
@@ -74,7 +67,7 @@ export function EmailCodeForm({
         setStatus("");
         setPending(true);
         try {
-            const result = await resendCustomerCodeAction(type, contextId, purpose);
+            const result = await resendCode();
             if (!result.ok) {
                 setMessage(result.message);
                 return;
@@ -125,7 +118,7 @@ export function EmailCodeForm({
                 </p>
             )}
             <Button type="submit" className="w-full" disabled={pending || code.length !== 6}>
-                {confirmLabels[purpose]}
+                {confirmLabel}
             </Button>
             <Button
                 type="button"

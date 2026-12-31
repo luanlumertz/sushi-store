@@ -71,6 +71,7 @@ export async function CustomerAccountPage({ type }: { type: ContextType }) {
                         type={type}
                         contextId={contextId}
                         userId={customer.id}
+                        loginVerificationEnabled={customer.loginVerificationEnabled ?? false}
                     />
                     <section className="section-card min-w-0 space-y-4 lg:col-start-1 lg:row-start-3">
                         <h2 className="text-xl font-semibold">Gerenciar conta</h2>

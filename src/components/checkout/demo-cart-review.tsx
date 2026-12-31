@@ -78,7 +78,7 @@ function ReviewButton({ input, cartRevision }: { input: CheckoutCartInput; cartR
             </DialogTrigger>
 
             <DialogContent
-                className="max-h-[calc(100dvh-1.5rem)] max-w-[calc(100%-1.5rem)] gap-6 overflow-y-auto border p-5 sm:max-w-[calc(100%-3rem)] md:p-8 lg:max-w-[1104px]"
+                className="max-h-[calc(100dvh-1.5rem)] max-w-[calc(100%-1.5rem)] gap-6 sm:max-w-[calc(100%-3rem)] md:p-8 lg:max-w-[1104px]"
                 showCloseButton={!isCreatingOrder}
                 onEscapeKeyDown={(event) => {
                     if (

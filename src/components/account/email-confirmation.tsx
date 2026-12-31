@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { resendCustomerCodeAction, submitCustomerCodeAction } from "@/app/actions/customer-email";
 import type { ContextType } from "@/generated/prisma/client";
 import { EmailFlowLayout } from "@/components/account/email-flow-layout";
 import { EmailCodeForm } from "@/components/account/email-code-form";
@@ -57,9 +58,13 @@ export function EmailConfirmation({
         >
             <h2 className="text-xl font-semibold">Código de confirmação</h2>
             <EmailCodeForm
-                type={type}
-                contextId={contextId}
-                purpose={purpose}
+                confirmLabel={
+                    purpose === "CUSTOMER_REGISTRATION"
+                        ? "Confirmar e criar conta"
+                        : "Confirmar e-mail"
+                }
+                submitCode={(code) => submitCustomerCodeAction(type, contextId, purpose, code)}
+                resendCode={() => resendCustomerCodeAction(type, contextId, purpose)}
                 details={details}
                 codeHint="O código vale por até 10 minutos. Se pedir outro, use o mais recente."
                 onConfirmed={() => {

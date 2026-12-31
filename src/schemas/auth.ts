@@ -56,6 +56,9 @@ export const changeCustomerPasswordInputSchema = newPasswordInputSchema.and(
 
 export const emailCodeSchema = z.string().regex(/^[0-9]{6}$/, "Digite os seis números do código.");
 
+export const loginFlowSchema = z.enum(["STORE_ADMIN", "STORE_CUSTOMER", "DEMO_CUSTOMER"]);
+export type LoginFlow = z.infer<typeof loginFlowSchema>;
+
 export const updateCustomerProfileInputSchema = registerInputSchema.pick({
     name: true,
 });

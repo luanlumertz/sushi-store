@@ -93,5 +93,6 @@ export async function resetCustomerPassword(
             where: { id: challenge.userId, contextId, emailVerifiedAt: null },
             data: { emailVerifiedAt: new Date() },
         });
+        return challenge.email;
     });
 }

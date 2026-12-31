@@ -2,7 +2,7 @@ import "server-only";
 
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import type { EmailChallenge, EmailChallengePurpose, Prisma } from "@/generated/prisma/client";
-import { renderChallengeEmail } from "@/lib/email/challenge-email";
+import { renderChallengeEmail } from "@/lib/email/account-email";
 import { sendTransactionalEmail } from "@/lib/email/transactional-email";
 import { runSerializableTransaction } from "@/lib/prisma-transaction";
 
@@ -20,6 +20,7 @@ type ChallengeTarget = {
     email: string;
     purpose: EmailChallengePurpose;
     userId?: string;
+    credentialsVersion?: number;
 };
 
 type PendingData = { name: string; passwordHash: string };
@@ -127,6 +128,7 @@ export async function issueEmailChallenge(
                 ...codeData,
                 expiresAt,
                 userId: target.userId,
+                credentialsVersion: target.credentialsVersion,
                 pending: options.pending ? { create: options.pending } : undefined,
             },
         });

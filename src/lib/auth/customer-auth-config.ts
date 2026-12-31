@@ -1,12 +1,13 @@
 import "server-only";
 
-import { CredentialsSignin, type NextAuthConfig } from "next-auth";
+import type { NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import z from "zod";
 import type { ContextType } from "@/generated/prisma/client";
 import { buildCustomerContextWhere, getCustomerContext } from "@/lib/auth/customer-context";
 import { getStoreAuthCookies } from "@/lib/auth/store-auth-cookies";
-import { authenticateCustomer } from "@/services/customers/user";
+import { customerLoginFlow } from "@/lib/auth/login-flow";
+import { authorizeLoginGrant } from "@/lib/auth/login-grant";
 
 const customerTokenSchema = z.object({
     sub: z.uuid(),
@@ -15,17 +16,13 @@ const customerTokenSchema = z.object({
     credentialsVersion: z.number().int().nonnegative().default(0),
 });
 
-class CustomerEmailUnverified extends CredentialsSignin {
-    code = "email_unverified";
-}
-
 export function getCustomerAuthConfig(type: ContextType): NextAuthConfig {
     const isDemo = type === "DEMO";
 
     return {
+        pages: { signIn: isDemo ? "/demo/login" : "/login" },
         ...(!isDemo && {
             basePath: "/api/customer-auth",
-            pages: { signIn: "/login" },
             cookies: getStoreAuthCookies("customer"),
         }),
         session: { strategy: "jwt", maxAge: 24 * 60 * 60 },
@@ -33,22 +30,8 @@ export function getCustomerAuthConfig(type: ContextType): NextAuthConfig {
             Credentials({
                 id: isDemo ? "demo-customer" : "store-customer",
                 name: isDemo ? "Cliente Demo" : "Cliente da Loja",
-                credentials: {
-                    ...(isDemo && { contextId: { type: "hidden" } }),
-                    email: { label: "E-mail", type: "email" },
-                    password: { label: "Senha", type: "password" },
-                },
-                async authorize(credentials) {
-                    if (isDemo && typeof credentials.contextId !== "string") return null;
-
-                    const customer = await authenticateCustomer(
-                        type,
-                        credentials,
-                        isDemo ? String(credentials.contextId) : undefined,
-                    );
-                    if (customer && !customer.emailVerifiedAt) throw new CustomerEmailUnverified();
-                    return customer;
-                },
+                credentials: { grant: { type: "hidden" } },
+                authorize: ({ grant }) => authorizeLoginGrant(customerLoginFlow(type), grant),
             }),
         ],
         callbacks: {
@@ -76,12 +59,13 @@ export function getCustomerAuthConfig(type: ContextType): NextAuthConfig {
                         credentialsVersion: identity.data.credentialsVersion,
                         context: buildCustomerContextWhere(context),
                     },
-                    select: { name: true, email: true },
+                    select: { name: true, email: true, loginVerificationEnabled: true },
                 });
 
                 if (!currentUser) return null;
                 token.name = currentUser.name;
                 token.email = currentUser.email;
+                token.loginVerificationEnabled = currentUser.loginVerificationEnabled;
                 return token;
             },
             session({ session, token }) {
@@ -92,6 +76,7 @@ export function getCustomerAuthConfig(type: ContextType): NextAuthConfig {
                     contextId: identity.contextId,
                     role: identity.role,
                     credentialsVersion: identity.credentialsVersion,
+                    loginVerificationEnabled: token.loginVerificationEnabled,
                 };
                 return session;
             },

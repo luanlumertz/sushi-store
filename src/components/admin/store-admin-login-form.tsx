@@ -43,7 +43,7 @@ export function StoreAdminLoginForm() {
                 return;
             }
             form.reset();
-            router.replace("/admin");
+            router.replace(result.confirmationPath);
             router.refresh();
         } catch {
             toast.error("Não foi possível entrar. Tente novamente.");

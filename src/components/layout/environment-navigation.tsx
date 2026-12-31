@@ -131,7 +131,7 @@ export function EnvironmentNavigation() {
     const isDemoAdmin = pathname === "/demo/admin" || pathname.startsWith("/demo/admin/");
     const isStoreAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
     const isAdmin = isDemoAdmin || isStoreAdmin;
-    const isStoreAdminLogin = pathname === "/admin/login";
+    const isStoreAdminLogin = pathname === "/admin/login" || pathname.startsWith("/admin/login/");
     const mode: Mode = isDemo ? "DEMO" : "STORE";
     const [requestedMode, setRequestedMode] = useState<Mode | null>(null);
     const [dismissedNotices, setDismissedNotices] = useState<Partial<Record<Mode, boolean>>>({});
@@ -205,7 +205,11 @@ export function EnvironmentNavigation() {
 
     const accountBase = isDemo ? "/demo" : "";
     const accountHref = accountBase + "/conta";
-    const accountEntryPaths = [accountBase + "/login", accountBase + "/cadastro"];
+    const accountEntryPaths = [
+        accountBase + "/login",
+        accountBase + "/login/verificar",
+        accountBase + "/cadastro",
+    ];
     const accountLink: NavigationLink = {
         href: accountHref,
         label: "Minha conta",
@@ -434,10 +438,7 @@ export function EnvironmentNavigation() {
                     }
                 }}
             >
-                <DialogContent
-                    showCloseButton={false}
-                    className="border bg-card p-5 sm:max-w-lg md:p-7"
-                >
+                <DialogContent showCloseButton={false} className="sm:max-w-lg">
                     <DialogHeader>
                         <DialogTitle>
                             {requestedMode === "DEMO"
