@@ -59,12 +59,13 @@ export function getCustomerAuthConfig(type: ContextType): NextAuthConfig {
                         credentialsVersion: identity.data.credentialsVersion,
                         context: buildCustomerContextWhere(context),
                     },
-                    select: { name: true, email: true },
+                    select: { name: true, email: true, loginVerificationEnabled: true },
                 });
 
                 if (!currentUser) return null;
                 token.name = currentUser.name;
                 token.email = currentUser.email;
+                token.loginVerificationEnabled = currentUser.loginVerificationEnabled;
                 return token;
             },
             session({ session, token }) {
@@ -75,6 +76,7 @@ export function getCustomerAuthConfig(type: ContextType): NextAuthConfig {
                     contextId: identity.contextId,
                     role: identity.role,
                     credentialsVersion: identity.credentialsVersion,
+                    loginVerificationEnabled: token.loginVerificationEnabled,
                 };
                 return session;
             },

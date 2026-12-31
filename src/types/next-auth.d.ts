@@ -15,6 +15,7 @@ declare module "next-auth" {
             contextId: string;
             role: UserRole;
             credentialsVersion?: number;
+            loginVerificationEnabled?: boolean;
         } & DefaultSession["user"];
     }
 }
@@ -24,5 +25,6 @@ declare module "next-auth/jwt" {
         contextId?: string;
         role?: UserRole;
         credentialsVersion?: number;
+        loginVerificationEnabled?: boolean;
     }
 }
