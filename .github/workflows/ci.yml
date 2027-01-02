@@ -59,14 +59,11 @@ jobs:
             - name: Verificar tipos TypeScript
               run: npx tsc --noEmit
 
-            - name: Executar testes unitários
-              run: npm run test:unit
-
             - name: Gerar build de produção
               run: npm run build
 
-    integration:
-        name: Testes de integração
+    tests:
+        name: Testes e cobertura
         runs-on: ubuntu-latest
         timeout-minutes: 10
         env:
@@ -101,5 +98,13 @@ jobs:
             - name: Instalar dependências
               run: npm ci
 
-            - name: Executar testes de integração
-              run: npm run test:integration
+            - name: Executar testes com cobertura
+              run: npm run test:coverage
+
+            - name: Publicar relatório de cobertura
+              uses: actions/upload-artifact@v7
+              with:
+                  name: sushi-store-coverage
+                  path: coverage/
+                  if-no-files-found: error
+                  retention-days: 7
