@@ -64,3 +64,42 @@ jobs:
 
             - name: Gerar build de produção
               run: npm run build
+
+    integration:
+        name: Testes de integração
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        env:
+            HUSKY: "0"
+            TEST_DATABASE_URL: postgresql://sushi_store_test:sushi_store_test@127.0.0.1:5433/sushi_store_test
+
+        services:
+            postgres:
+                image: postgres:17-alpine
+                env:
+                    POSTGRES_DB: sushi_store_test
+                    POSTGRES_USER: sushi_store_test
+                    POSTGRES_PASSWORD: sushi_store_test
+                ports:
+                    - 5433:5432
+                options: >-
+                    --health-cmd "pg_isready -U sushi_store_test -d sushi_store_test"
+                    --health-interval 2s
+                    --health-timeout 3s
+                    --health-retries 15
+
+        steps:
+            - name: Obter código
+              uses: actions/checkout@v7
+
+            - name: Configurar Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - name: Instalar dependências
+              run: npm ci
+
+            - name: Executar testes de integração
+              run: npm run test:integration
