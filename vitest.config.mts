@@ -40,7 +40,8 @@ export default defineConfig({
         ],
         coverage: {
             provider: "v8",
-            include: ["src/rules/**/*.ts"],
+            include: ["src"],
+            exclude: ["src/generated/**", "src/**/*.d.ts"],
             reportsDirectory: "./coverage",
             reporter: ["text", "lcovonly"],
         },
