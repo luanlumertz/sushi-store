@@ -60,7 +60,7 @@ jobs:
               run: npx tsc --noEmit
 
             - name: Executar testes unitários
-              run: npm test
+              run: npm run test:unit
 
             - name: Gerar build de produção
               run: npm run build
